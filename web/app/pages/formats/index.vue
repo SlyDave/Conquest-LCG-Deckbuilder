@@ -78,19 +78,19 @@ useSeoMeta({
         </div>
       </PlatePanel>
       <PlatePanel title="Which should I play?" eyebrow="Field advice">
-        <ul class="space-y-3 text-toned">
+        <ul class="space-y-3 text-toned" data-testid="format-advice">
           <li>
             <strong class="text-highlighted">New or returning?</strong> Play
             <NuxtLink to="/formats/apoka" class="text-primary hover:underline">Apoka</NuxtLink>: it
             is what most events and online games use.
           </li>
           <li>
-            <strong class="text-highlighted">Only own the official boxes?</strong>
-            <NuxtLink to="/formats/ffg" class="text-primary hover:underline">FFG</NuxtLink> keeps to
-            them.
+            <strong class="text-highlighted">Only own the official boxes?</strong> Play
+            <NuxtLink to="/formats/ffg" class="text-primary hover:underline">FFG</NuxtLink>: it
+            keeps to them.
           </li>
           <li>
-            <strong class="text-highlighted">Casual night with friends?</strong>
+            <strong class="text-highlighted">Casual night with friends?</strong> Try
             <NuxtLink to="/formats/anything-goes" class="text-primary hover:underline"
               >Anything Goes</NuxtLink
             >.

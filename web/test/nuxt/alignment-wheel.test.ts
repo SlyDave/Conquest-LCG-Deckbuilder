@@ -50,3 +50,16 @@ describe('alignment wheel', () => {
     expect(eldar.attributes('aria-pressed')).toBe('false')
   })
 })
+
+describe('alignment wheel caption', () => {
+  it('reserves room for the longest caption so the layout does not move', async () => {
+    const wrapper = await mountSuspended(AlignmentWheel)
+    const ghosts = wrapper.findAll('figcaption [aria-hidden="true"]')
+    // The prompt plus one caption per faction, all laid in the same grid cell.
+    expect(ghosts).toHaveLength(8)
+    expect(ghosts.map((g) => g.text())).toContain(
+      'Astra Militarum may take Orks or Space Marines as its ally.',
+    )
+    expect(ghosts.every((g) => g.classes('invisible'))).toBe(true)
+  })
+})

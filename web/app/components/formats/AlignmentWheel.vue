@@ -58,11 +58,18 @@ const edges = computed(() =>
   }),
 )
 
-const description = computed(() => {
-  if (!active.value) return 'Choose a faction to see which factions it may ally with.'
-  const [a, b] = allies.value
-  return `${FACTIONS[active.value].name} may take ${FACTIONS[a!].name} or ${FACTIONS[b!].name} as its ally.`
-})
+const PROMPT = 'Choose a faction to see which factions it may ally with.'
+function describe(slug: FactionSlug | null): string {
+  if (!slug) return PROMPT
+  const [a, b] = wheelNeighbours(slug) as FactionSlug[]
+  return `${FACTIONS[slug].name} may take ${FACTIONS[a!].name} or ${FACTIONS[b!].name} as its ally.`
+}
+const description = computed(() => describe(active.value))
+/**
+ * Every caption the wheel can show. They are laid in the same grid cell, invisibly, so the caption
+ * is always as tall as the longest one at the current width and nothing below it moves.
+ */
+const captions = [PROMPT, ...ALIGNMENT_WHEEL.map((slug) => describe(slug as FactionSlug))]
 
 function toggle(slug: FactionSlug) {
   selected.value = selected.value === slug ? null : slug
@@ -159,13 +166,20 @@ function onKey(event: KeyboardEvent, slug: FactionSlug) {
         </text>
       </g>
     </svg>
-    <figcaption class="mt-4 text-center text-toned" aria-live="polite" data-testid="wheel-caption">
-      {{ description }}
+    <figcaption class="wheel-caption mt-4 text-center text-toned">
+      <span v-for="c in captions" :key="c" class="invisible" aria-hidden="true">{{ c }}</span>
+      <span aria-live="polite" data-testid="wheel-caption">{{ description }}</span>
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
+.wheel-caption {
+  display: grid;
+}
+.wheel-caption > * {
+  grid-area: 1 / 1;
+}
 .wheel-ring {
   fill: none;
   stroke: var(--rule);
