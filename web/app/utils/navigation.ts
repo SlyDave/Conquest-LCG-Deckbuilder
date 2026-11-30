@@ -19,6 +19,7 @@ export const MAIN_NAV: NavItem[] = [
     children: [
       { label: 'Planets', to: '/planets', icon: 'i-fas-earth-europe' },
       { label: 'Packs & cycles', to: '/packs', icon: 'i-fas-layer-group' },
+      { label: 'Card creator', to: '/card-creator', icon: 'i-fas-paintbrush' },
       { label: 'About this site', to: '/about', icon: 'i-fas-circle-info' },
       { label: 'Style guide', to: '/styleguide', icon: 'i-fas-gear' },
     ],
