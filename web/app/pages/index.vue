@@ -115,7 +115,7 @@ const heroCards = [
             label="All decks"
           />
         </div>
-        <div class="grid gap-4 md:grid-cols-[2fr_1fr]">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <PlatePanel
             title="Deck archive"
             eyebrow="Fresh from the forge"

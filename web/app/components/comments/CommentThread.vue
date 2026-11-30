@@ -169,7 +169,7 @@ const signInTo = computed(() => ({ path: '/sign-in', query: { redirect: route.fu
         @click="() => refresh()"
       />
     </div>
-    <div v-else-if="!data && status === 'pending'" class="space-y-3">
+    <div v-else-if="!data" class="space-y-3">
       <USkeleton v-for="n in 2" :key="n" class="h-16 w-full" />
     </div>
     <p v-else-if="total === 0" class="text-sm text-muted">
