@@ -8,9 +8,16 @@ services:
       secrets:
         - fontawesome_token
     environment:
+      # Font Awesome Pro registry token, used by `bun install` inside the container.
       FONTAWESOME_PACKAGE_TOKEN: ${FONTAWESOME_PACKAGE_TOKEN:?Set FONTAWESOME_PACKAGE_TOKEN in .env}
+      # Seals the session cookie; 32+ characters (openssl rand -base64 32). Empty in development
+      # lets Nuxt generate one, so sessions reset on restart. Always set it in production.
       NUXT_APP_SECRET: ${NUXT_APP_SECRET:-}
+      # Trust X-Forwarded-For for client IPs (rate limiting). true only behind a reverse proxy
+      # you control; otherwise clients could forge their address.
       NUXT_TRUST_PROXY: ${NUXT_TRUST_PROXY:-false}
+      # Reload the card reference data (data/seed, data/rules) on every start; false skips it.
+      SEED_ON_START: ${SEED_ON_START:-true}
       DATABASE_URL: /app/.data/conquest.sqlite
     ports:
       - '3000:3000'
