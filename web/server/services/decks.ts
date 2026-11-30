@@ -76,6 +76,15 @@ export function findDeckByPublicKey(db: Db, publicKey: string): NormalisedDeck |
     .from(deckCards)
     .where(eq(deckCards.deckId, deck.id))
     .all()
+  // The pledge and synapse live in their own columns (older rows may still carry sections).
+  for (const [cardId, section] of [
+    [deck.pledgeCardId, 'pledge'],
+    [deck.synapseCardId, 'synapse'],
+  ] as const) {
+    if (cardId && !rows.some((r) => r.section === section)) {
+      rows.push({ cardId, quantity: 1, section })
+    }
+  }
   if (!rows.some((r) => r.section === 'signature')) {
     const squad = db
       .select({ cardId: signatureSquads.cardId, quantity: signatureSquads.quantity })

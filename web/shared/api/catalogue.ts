@@ -28,6 +28,25 @@ export const Cycle = component(
   }),
 )
 
+export const FormatRules = component(
+  'FormatRules',
+  z.object({
+    allowedPacks: z
+      .array(z.string())
+      .nullable()
+      .describe('Slugs of the packs whose cards are legal; null means every pack'),
+    banMode: z
+      .enum(['warn', 'error', 'ignore'])
+      .describe('`warn`: banned cards may stay in a deck but cannot be played (Apoka)'),
+    errata: z.enum(['none', 'latest', 'optional']).describe('Which card text applies in play'),
+    minimumDeckSize: z.number().int(),
+    maxCopies: z.number().int(),
+    deckNameMax: z.number().int(),
+    pledgeCountsTowardsMinimum: z.boolean(),
+  }),
+  'The deck-construction settings of a format (from the shared rules engine).',
+)
+
 export const FormatSummary = component(
   'FormatSummary',
   z.object({
@@ -35,6 +54,8 @@ export const FormatSummary = component(
     name: z.string(),
     description: z.string().nullable(),
     bannedCount: z.number().int(),
+    isDefault: z.boolean().describe('The format new decks use unless told otherwise'),
+    rules: FormatRules,
   }),
 )
 

@@ -3,7 +3,26 @@ import type { z } from 'zod'
 import type { Cycle, FormatDetail, FormatSummary, Pack } from '../../shared/api/catalogue'
 import type { Db } from '../db/client'
 import { cards, cycles, formatBans, formats, packs } from '../db/schema'
+import { DEFAULT_FORMAT, FORMAT_SLUGS, isFormatSlug, type Format } from '../../shared/rules'
 import { loadCardSummaries } from './cards'
+import { getRulesData } from './rules-data'
+
+function formatRules(format: Format): z.infer<typeof FormatSummary>['rules'] {
+  return {
+    allowedPacks: format.allowedPacks ? [...format.allowedPacks].sort() : null,
+    banMode: format.banMode,
+    errata: format.errata,
+    minimumDeckSize: format.minimumDeckSize,
+    maxCopies: format.maxCopies,
+    deckNameMax: format.deckNameMax,
+    pledgeCountsTowardsMinimum: format.pledgeCountsTowardsMinimum,
+  }
+}
+
+function formatExtras(db: Db, slug: string) {
+  if (!isFormatSlug(slug)) return null
+  return { isDefault: slug === DEFAULT_FORMAT, rules: formatRules(getRulesData(db).formats[slug]) }
+}
 
 export function listPacks(db: Db): z.infer<typeof Pack>[] {
   const counts = new Map(
@@ -56,22 +75,31 @@ export function listFormats(db: Db): z.infer<typeof FormatSummary>[] {
       .all()
       .map((r) => [r.formatId, r.n]),
   )
+  const order = (slug: string) => (FORMAT_SLUGS as readonly string[]).indexOf(slug)
   return db
     .select()
     .from(formats)
-    .orderBy(asc(formats.name))
     .all()
-    .map((f) => ({
-      slug: f.slug,
-      name: f.name,
-      description: f.description,
-      bannedCount: counts.get(f.id) ?? 0,
-    }))
+    .sort((a, b) => order(a.slug) - order(b.slug))
+    .flatMap((f) => {
+      const extras = formatExtras(db, f.slug)
+      if (!extras) return []
+      return [
+        {
+          slug: f.slug,
+          name: f.name,
+          description: f.description,
+          bannedCount: counts.get(f.id) ?? 0,
+          ...extras,
+        },
+      ]
+    })
 }
 
 export function getFormatDetail(db: Db, slug: string): z.infer<typeof FormatDetail> | null {
   const format = db.select().from(formats).where(eq(formats.slug, slug)).get()
-  if (!format) return null
+  const extras = format && formatExtras(db, format.slug)
+  if (!format || !extras) return null
   const bans = db
     .select({ cardId: formatBans.cardId, category: formatBans.category })
     .from(formatBans)
@@ -88,6 +116,7 @@ export function getFormatDetail(db: Db, slug: string): z.infer<typeof FormatDeta
     name: format.name,
     description: format.description,
     bannedCount: bans.length,
+    ...extras,
     banned: bans.flatMap((b) => {
       const card = summaries.get(b.cardId)
       return card ? [{ category: b.category, card }] : []

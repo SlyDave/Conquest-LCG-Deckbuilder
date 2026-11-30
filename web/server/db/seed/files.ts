@@ -155,7 +155,7 @@ export function parseBanList(source: string): BanList {
     if (m?.[1]) meta[m[1].toLowerCase()] = (m[2] ?? '').trim()
   }
   const slugs = [...source.matchAll(/^\s*[-*]\s+.*`([a-z0-9-]+)`\s*$/gm)].map((m) => m[1]!)
-  return { format: meta.format ?? 'Standard', updated: meta.updated ?? null, slugs }
+  return { format: meta.format ?? 'apoka', updated: meta.updated ?? null, slugs }
 }
 
 export async function readSeedData(dataDir: string): Promise<SeedData> {

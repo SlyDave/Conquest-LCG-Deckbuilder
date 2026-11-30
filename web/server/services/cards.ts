@@ -23,7 +23,7 @@ import {
 import { loadFaqsMentioningCard, loadRulings } from './rulings'
 
 /** The format whose ban list sets `banned` on cards. */
-export const DEFAULT_FORMAT = 'standard'
+export const DEFAULT_FORMAT = 'apoka'
 
 /** Loads card summaries by id, in one query per child table. Missing ids are skipped. */
 export function loadCardSummaries(db: Db, ids: readonly string[]): Map<string, CardSummary> {

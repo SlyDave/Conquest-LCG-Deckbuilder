@@ -1,4 +1,11 @@
-import { eq, sql } from 'drizzle-orm'
+import { eq, inArray, notInArray, sql } from 'drizzle-orm'
+import {
+  DEFAULT_FORMAT,
+  FORMAT_SLUGS,
+  buildFormats,
+  isFormatSlug,
+  isOfficialPack,
+} from '../../../shared/rules'
 import type { Db } from '../client'
 import {
   cardErrata,
@@ -7,6 +14,7 @@ import {
   cards,
   clarifications,
   cycles,
+  decks,
   faqRelated,
   faqs,
   formatBans,
@@ -70,6 +78,7 @@ export function loadSeedData(db: Db, data: SeedData): SeedSummary {
         name: pack.name,
         cycleId,
         releaseOrder: pack.releaseOrder,
+        official: isOfficialPack({ slug: pack.slug, cycle: pack.cycle }),
       }
       const [row] = tx
         .insert(packs)
@@ -258,19 +267,48 @@ export function loadSeedData(db: Db, data: SeedData): SeedSummary {
         .run()
     }
 
-    const formatSlug = toSlug(data.banlist.format)
-    const [format] = tx
-      .insert(formats)
-      .values({ slug: formatSlug, name: data.banlist.format })
-      .onConflictDoUpdate({ target: formats.slug, set: { name: data.banlist.format } })
-      .returning({ id: formats.id })
+    // Formats come from the rules engine (decision 17); the ban list file names the format it
+    // applies to. Formats no longer defined (the old 'standard') are removed, moving their decks.
+    const banFormat = toSlug(data.banlist.format)
+    if (!isFormatSlug(banFormat)) {
+      throw new SeedError(
+        `Ban list format ${data.banlist.format} is not one of ${FORMAT_SLUGS.join(', ')}`,
+      )
+    }
+    const defined = buildFormats({
+      banList: data.banlist.slugs,
+      packs: data.packs.map((p) => ({ slug: p.slug, cycle: p.cycle })),
+    })
+    const formatIds = new Map<string, string>()
+    for (const slug of FORMAT_SLUGS) {
+      const { name, description } = defined[slug]
+      const [row] = tx
+        .insert(formats)
+        .values({ slug, name, description })
+        .onConflictDoUpdate({ target: formats.slug, set: { name, description } })
+        .returning({ id: formats.id })
+        .all()
+      formatIds.set(slug, row!.id)
+    }
+    const stale = tx
+      .select({ id: formats.id })
+      .from(formats)
+      .where(notInArray(formats.slug, [...FORMAT_SLUGS]))
       .all()
-    tx.delete(formatBans).where(eq(formatBans.formatId, format!.id)).run()
+    if (stale.length > 0) {
+      const ids = stale.map((f) => f.id)
+      tx.update(decks)
+        .set({ formatId: formatIds.get(DEFAULT_FORMAT)! })
+        .where(inArray(decks.formatId, ids))
+        .run()
+      tx.delete(formats).where(inArray(formats.id, ids)).run()
+    }
+    tx.delete(formatBans).run()
     if (data.banlist.slugs.length > 0) {
       tx.insert(formatBans)
         .values(
           [...new Set(data.banlist.slugs)].map((slug) => ({
-            formatId: format!.id,
+            formatId: formatIds.get(banFormat)!,
             cardId: cardId(slug, 'Ban list'),
           })),
         )

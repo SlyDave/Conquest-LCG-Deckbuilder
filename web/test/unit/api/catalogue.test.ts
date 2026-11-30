@@ -24,16 +24,30 @@ describe('catalogue', () => {
     expect(body.items.every((c: { packs: unknown[] }) => c.packs.length > 0)).toBe(true)
   })
 
-  it('lists formats and a format’s ban list', async () => {
+  it('lists the three formats with their rules, and the Apoka ban list', async () => {
     const list = await api.get('/api/v1/formats')
-    expect(list.body.items).toEqual([
-      expect.objectContaining({ slug: 'standard', name: 'Standard', bannedCount: 15 }),
+    expect(list.body.items.map((f: { slug: string }) => f.slug)).toEqual([
+      'ffg',
+      'apoka',
+      'anything-goes',
     ])
-    const standard = await api.get('/api/v1/formats/standard')
-    expect(standard.body.banned).toHaveLength(15)
-    expect(standard.body.banned.every((b: { card: { banned: boolean } }) => b.card.banned)).toBe(
-      true,
-    )
+    const [ffg, apoka, anything] = list.body.items
+    expect(apoka).toMatchObject({
+      name: 'Apoka',
+      bannedCount: 15,
+      isDefault: true,
+      rules: { allowedPacks: null, banMode: 'warn', errata: 'latest', minimumDeckSize: 50 },
+    })
+    expect(ffg).toMatchObject({ bannedCount: 0, isDefault: false, rules: { banMode: 'ignore' } })
+    expect(ffg.rules.allowedPacks).toContain('core-set')
+    expect(ffg.rules.allowedPacks).not.toContain('last-stand')
+    expect(anything).toMatchObject({ bannedCount: 0, rules: { allowedPacks: null } })
+
+    const detail = await api.get('/api/v1/formats/apoka')
+    expect(detail.body.banned).toHaveLength(15)
+    expect(detail.body.rules.deckNameMax).toBe(27)
+    expect(detail.body.banned.every((b: { card: { banned: boolean } }) => b.card.banned)).toBe(true)
+    expect((await api.get('/api/v1/formats/standard')).status).toBe(404)
     const missing = await api.get('/api/v1/formats/highlander')
     expect(missing.status).toBe(404)
     const invalid = await api.get('/api/v1/formats/Not%20A%20Slug')

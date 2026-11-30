@@ -11,6 +11,7 @@ import {
 import {
   CARD_TYPES,
   DECK_SECTIONS,
+  DECK_TAGS,
   DECK_VISIBILITY,
   FACTIONS,
   LOYALTIES,
@@ -34,7 +35,7 @@ const updatedAt = () =>
     .$defaultFn(() => new Date())
     .$onUpdateFn(() => new Date())
 
-export { CARD_TYPES, DECK_SECTIONS, DECK_VISIBILITY, FACTIONS, LOYALTIES, USER_ROLES }
+export { CARD_TYPES, DECK_SECTIONS, DECK_TAGS, DECK_VISIBILITY, FACTIONS, LOYALTIES, USER_ROLES }
 export type { CardType, Faction, Loyalty } from '../../shared/domain'
 
 // ---------------------------------------------------------------------------
@@ -322,6 +323,13 @@ export const decks = sqliteTable(
       .notNull()
       .references(() => cards.id),
     allyFaction: text('ally_faction', { enum: FACTIONS }),
+    /**
+     * The pledge and synapse are single slots (decision 4; the rules engine's DeckInput has them
+     * apart from the main deck), so they are columns rather than deck_cards rows: the schema then
+     * guarantees at most one of each and keeps them out of the copy counts.
+     */
+    pledgeCardId: text('pledge_card_id').references(() => cards.id),
+    synapseCardId: text('synapse_card_id').references(() => cards.id),
     formatId: text('format_id').references(() => formats.id),
     visibility: text('visibility', { enum: DECK_VISIBILITY }).notNull().default('private'),
     publishedAt: integer('published_at', { mode: 'timestamp_ms' }),
@@ -333,6 +341,9 @@ export const decks = sqliteTable(
     index('decks_owner_idx').on(t.ownerId),
     index('decks_visibility_published_idx').on(t.visibility, t.publishedAt),
     index('decks_warlord_idx').on(t.warlordId),
+    index('decks_updated_idx').on(t.updatedAt),
+    // Decision 20: deck names are 1–27 characters.
+    check('decks_name_length', sql`length(${t.name}) between 1 and 27`),
   ],
 )
 
@@ -354,14 +365,6 @@ export const deckCards = sqliteTable(
     check('deck_cards_quantity_positive', sql`${t.quantity} > 0`),
   ],
 )
-
-export const DECK_TAGS = [
-  'mono-core',
-  'three-cores',
-  'casual',
-  'competitive',
-  'historical',
-] as const
 
 export const deckTags = sqliteTable(
   'deck_tags',
@@ -522,6 +525,8 @@ export const authIdentitiesRelations = relations(authIdentities, ({ one }) => ({
 export const decksRelations = relations(decks, ({ one, many }) => ({
   owner: one(users, { fields: [decks.ownerId], references: [users.id] }),
   warlord: one(cards, { fields: [decks.warlordId], references: [cards.id] }),
+  pledge: one(cards, { fields: [decks.pledgeCardId], references: [cards.id] }),
+  synapse: one(cards, { fields: [decks.synapseCardId], references: [cards.id] }),
   format: one(formats, { fields: [decks.formatId], references: [formats.id] }),
   cards: many(deckCards),
   tags: many(deckTags),

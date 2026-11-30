@@ -61,3 +61,21 @@ export const DECK_SECTIONS = [
   'support',
 ] as const
 export type DeckSection = (typeof DECK_SECTIONS)[number]
+
+/** Deck tags an owner may set (the old site's `valid_tags`, as slugs). */
+export const DECK_TAGS = [
+  'mono-core',
+  'three-cores',
+  'casual',
+  'competitive',
+  'historical',
+] as const
+export type DeckTag = (typeof DECK_TAGS)[number]
+
+export const DECK_TAG_NAMES: Record<DeckTag, string> = {
+  'mono-core': 'Mono-Core',
+  'three-cores': 'Three Cores',
+  casual: 'Casual',
+  competitive: 'Competitive',
+  historical: 'Historical',
+}

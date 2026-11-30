@@ -1,12 +1,14 @@
 ---
-format: Standard
+format: apoka
 updated: 2026-11-30
 source: conquestdb/cards/views.py (hard-coded banned_cards)
 ---
 
 # Ban list
 
-Cards that may not be included in a deck. To edit, add or remove a bullet: one card per line,
+The Apoka format's ban list (the `format:` line names the format it applies to: `ffg`, `apoka`
+or `anything-goes`). In Apoka, banned cards may stay in a deck but cannot be played, so the deck
+builder shows a warning rather than an error. To edit, add or remove a bullet: one card per line,
 the card name followed by its slug in backticks (the slug is what the app reads; see
 `web/data/seed/cards.json`). Update `updated:` in the front matter when you change the list.
 
