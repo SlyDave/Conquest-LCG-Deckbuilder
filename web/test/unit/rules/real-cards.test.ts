@@ -3,6 +3,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { parseBanList } from '../../../server/db/seed/files'
 import { describe, expect, it } from 'vitest'
 import {
   buildFormats,
@@ -22,9 +23,7 @@ const readJson = <T>(file: string): T => JSON.parse(readFileSync(resolve(dataDir
 
 const cards = readJson<RulesCard[]>('seed/cards.json')
 const packs = readJson<{ slug: string; cycle: string }[]>('seed/packs.json')
-const banList = [
-  ...readFileSync(resolve(dataDir, 'banlist.md'), 'utf8').matchAll(/^- [^`\n]*`([^`\n]+)`/gm),
-].map((match) => match[1]!)
+const banList = parseBanList(readFileSync(resolve(dataDir, 'banlist.md'), 'utf8')).slugs
 const formats = buildFormats({ banList, packs })
 const lookup = createCardLookup(cards)
 const bySlug = (slug: string) => {

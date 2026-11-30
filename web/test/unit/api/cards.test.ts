@@ -294,8 +294,10 @@ describe('GET /api/v1/cards/{slug}', () => {
     expect(doom.banned).toBe(true)
     expect(doom.bans.length).toBeGreaterThan(0)
     expect(doom.bans[0]).toEqual({
-      format: { slug: expect.any(String), name: expect.any(String) },
-      category: null,
+      format: { slug: 'apoka', name: expect.any(String) },
+      category: 'Virgin Dusk',
+      explanation: expect.stringContaining('Virgin Dusk'),
+      reason: null,
     })
     const cato = (await api.get<CardDetail>('/api/v1/cards/captain-cato-sicarius')).body
     expect(cato.bans).toEqual([])

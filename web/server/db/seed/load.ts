@@ -316,9 +316,12 @@ export function loadSeedData(db: Db, data: SeedData): SeedSummary {
     if (data.banlist.slugs.length > 0) {
       tx.insert(formatBans)
         .values(
-          [...new Set(data.banlist.slugs)].map((slug) => ({
+          [...new Map(data.banlist.entries.map((e) => [e.slug, e])).values()].map((e) => ({
             formatId: formatIds.get(banFormat)!,
-            cardId: cardId(slug, 'Ban list'),
+            cardId: cardId(e.slug, 'Ban list'),
+            category: e.category,
+            explanation: e.explanation,
+            reason: e.reason,
           })),
         )
         .run()

@@ -259,6 +259,10 @@ export const formatBans = sqliteTable(
       .references(() => cards.id, { onDelete: 'cascade' }),
     /** Grouping shown on the ban list page, e.g. the Cycle card that bans it. */
     category: text('category'),
+    /** How the grouping's ban works, shared by every card in it (Markdown). */
+    explanation: text('explanation'),
+    /** Why this card in particular is banned, when the ban list says. */
+    reason: text('reason'),
   },
   (t) => [primaryKey({ columns: [t.formatId, t.cardId] })],
 )

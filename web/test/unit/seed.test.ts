@@ -22,11 +22,68 @@ describe('seed file parsing', () => {
     const list = parseBanList(
       '---\nformat: Standard\nupdated: 2026-11-30\n---\n\n- Doom `doom`\n- Gun Drones `gun-drones`\n',
     )
-    expect(list).toEqual({
+    expect(list).toMatchObject({
       format: 'Standard',
       updated: '2026-11-30',
       slugs: ['doom', 'gun-drones'],
     })
+    expect(list.entries[0]).toEqual({
+      slug: 'doom',
+      category: null,
+      explanation: null,
+      reason: null,
+    })
+  })
+
+  it('reads the banning card, its explanation and per-card reasons from sections', () => {
+    const list = parseBanList(
+      [
+        '---',
+        'format: apoka',
+        '---',
+        '# Ban list',
+        'Intro text that belongs to no section.',
+        '## First Dawn',
+        'Removes these cards',
+        'when they enter play.',
+        '',
+        '- Doom `doom` — Too strong a board wipe.',
+        '- Gun Drones `gun-drones`',
+        '## Last Dawn',
+        'Cannot be played.',
+        '- Sowing Chaos `sowing-chaos`',
+      ].join('\n'),
+    )
+    expect(list.slugs).toEqual(['doom', 'gun-drones', 'sowing-chaos'])
+    expect(list.entries).toEqual([
+      {
+        slug: 'doom',
+        category: 'First Dawn',
+        explanation: 'Removes these cards when they enter play.',
+        reason: 'Too strong a board wipe.',
+      },
+      {
+        slug: 'gun-drones',
+        category: 'First Dawn',
+        explanation: 'Removes these cards when they enter play.',
+        reason: null,
+      },
+      {
+        slug: 'sowing-chaos',
+        category: 'Last Dawn',
+        explanation: 'Cannot be played.',
+        reason: null,
+      },
+    ])
+  })
+
+  it('keeps all 15 cards of the real ban list, each under its Cycle card', async () => {
+    const { banlist } = await readSeedData(dataDir)
+    expect(banlist.slugs).toHaveLength(15)
+    expect(new Set(banlist.entries.map((e) => e.category))).toEqual(
+      new Set(['First Dawn', 'Last Dawn', 'Virgin Dusk']),
+    )
+    expect(banlist.entries.every((e) => e.explanation)).toBe(true)
   })
 })
 

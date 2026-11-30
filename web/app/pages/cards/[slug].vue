@@ -350,6 +350,37 @@ useHead({
           />
         </PlatePanel>
 
+        <PlatePanel
+          v-if="c.bans.length > 0"
+          title="Why it's banned"
+          :rivets="false"
+          class="ban-reason"
+          data-testid="ban-reason"
+        >
+          <div class="space-y-4">
+            <section v-for="b in c.bans" :key="b.format.slug" class="space-y-2">
+              <p class="flex flex-wrap items-center gap-2">
+                <BannedMarker />
+                <span class="font-semibold text-highlighted">
+                  Banned in {{ b.format.name
+                  }}<template v-if="b.category"> by {{ b.category }}</template
+                  >.
+                </span>
+              </p>
+              <p v-if="b.reason" class="text-default">{{ b.reason }}</p>
+              <p v-if="b.explanation" class="text-sm text-muted">{{ b.explanation }}</p>
+              <p class="text-sm text-muted">
+                In {{ b.format.name }} a banned card may stay in a deck but cannot be played.
+                <NuxtLink
+                  :to="`/formats/${b.format.slug}`"
+                  class="text-primary underline-offset-2 hover:underline"
+                  >See the ban list</NuxtLink
+                >.
+              </p>
+            </section>
+          </div>
+        </PlatePanel>
+
         <!-- Signature card: back to its warlord -->
         <NuxtLink
           v-if="c.signatureOf"

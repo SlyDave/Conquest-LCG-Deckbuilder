@@ -54,7 +54,7 @@ export const CardSummary = component(
     pack: PackRef,
     cycle: CycleRef,
     images: CardImages,
-    banned: z.boolean().describe('Whether the card is on the Standard ban list'),
+    banned: z.boolean().describe('Whether the card is on the Apoka ban list'),
     deckLimit: z
       .number()
       .int()
@@ -136,7 +136,15 @@ export const CardBan = component(
   'CardBan',
   z.object({
     format: z.object({ slug: z.string(), name: z.string() }),
-    category: z.string().nullable().describe('Grouping on the ban list page'),
+    category: z
+      .string()
+      .nullable()
+      .describe('What bans it, e.g. the Apoka Cycle card First Dawn (the ban list section)'),
+    explanation: z
+      .string()
+      .nullable()
+      .describe('How that ban works, shared by every card in the section'),
+    reason: z.string().nullable().describe('Why this card in particular is banned, if recorded'),
   }),
   'A format whose ban list includes the card.',
 )

@@ -114,10 +114,21 @@ export interface SeedData {
   banlist: BanList
 }
 
+export interface BanEntry {
+  slug: string
+  /** The `##` section the card is listed under: the card that bans it, e.g. First Dawn. */
+  category: string | null
+  /** The section's explanation, shared by every card in it. */
+  explanation: string | null
+  /** Anything written after the slug on the card's own line. */
+  reason: string | null
+}
+
 export interface BanList {
   format: string
   updated: string | null
   slugs: string[]
+  entries: BanEntry[]
 }
 
 async function readJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
@@ -152,16 +163,53 @@ async function readRules(dir: string): Promise<RulesEntry[]> {
   return entries
 }
 
-/** Reads the ban list Markdown: front matter, then one bullet per card with its slug in backticks. */
+/**
+ * Reads the ban list Markdown: front matter, then `## <banning card>` sections, each with an
+ * explanation paragraph and one bullet per card with its slug in backticks, optionally followed
+ * by ` — <reason>`. Bullets before the first `##` heading belong to no section.
+ */
 export function parseBanList(source: string): BanList {
-  const front = /^---\n([\s\S]*?)\n---/.exec(source.replace(/\r\n/g, '\n'))
+  const text = source.replace(/\r\n/g, '\n')
+  const front = /^---\n([\s\S]*?)\n---/.exec(text)
   const meta: Record<string, string> = {}
   for (const line of front?.[1]?.split('\n') ?? []) {
     const m = /^([a-z_]+):\s*(.*)$/i.exec(line)
     if (m?.[1]) meta[m[1].toLowerCase()] = (m[2] ?? '').trim()
   }
-  const slugs = [...source.matchAll(/^\s*[-*]\s+.*`([a-z0-9-]+)`\s*$/gm)].map((m) => m[1]!)
-  return { format: meta.format ?? 'apoka', updated: meta.updated ?? null, slugs }
+  const body = front ? text.slice(front[0].length) : text
+  const entries: BanEntry[] = []
+  let category: string | null = null
+  let paragraph: string[] = []
+  let explanation: string | null = null
+  for (const line of body.split('\n')) {
+    const heading = /^##\s+(.+?)\s*$/.exec(line)
+    if (heading?.[1]) {
+      category = heading[1]
+      explanation = null
+      paragraph = []
+      continue
+    }
+    const bullet = /^\s*[-*]\s+.*?`([a-z0-9-]+)`\s*(?:[—–-]+\s*(.+?))?\s*$/.exec(line)
+    if (bullet?.[1]) {
+      if (category && explanation === null) explanation = paragraph.join(' ').trim() || null
+      entries.push({
+        slug: bullet[1],
+        category,
+        explanation: category ? explanation : null,
+        reason: bullet[2] ?? null,
+      })
+      continue
+    }
+    if (category && explanation === null && line.trim() && !line.startsWith('#')) {
+      paragraph.push(line.trim())
+    }
+  }
+  return {
+    format: meta.format ?? 'apoka',
+    updated: meta.updated ?? null,
+    slugs: entries.map((e) => e.slug),
+    entries,
+  }
 }
 
 export async function readSeedData(dataDir: string): Promise<SeedData> {

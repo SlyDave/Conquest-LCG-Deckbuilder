@@ -365,13 +365,24 @@ export function getCardDetail(db: Db, slugOrCode: string): CardDetail | null {
     .get()
 
   const bans = db
-    .select({ slug: formats.slug, name: formats.name, category: formatBans.category })
+    .select({
+      slug: formats.slug,
+      name: formats.name,
+      category: formatBans.category,
+      explanation: formatBans.explanation,
+      reason: formatBans.reason,
+    })
     .from(formatBans)
     .innerJoin(formats, eq(formats.id, formatBans.formatId))
     .where(eq(formatBans.cardId, id))
     .orderBy(asc(formats.name))
     .all()
-    .map((b) => ({ format: { slug: b.slug, name: b.name }, category: b.category }))
+    .map((b) => ({
+      format: { slug: b.slug, name: b.name },
+      category: b.category,
+      explanation: b.explanation,
+      reason: b.reason,
+    }))
 
   // Neighbours within the pack, by name (the seed carries no collector numbers).
   const packmates = db
