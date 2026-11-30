@@ -1,0 +1,553 @@
+import { relations, sql } from 'drizzle-orm'
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
+
+/** Every primary key is a UUIDv7 string: time-ordered, so indexes stay compact. */
+const id = () =>
+  text('id')
+    .primaryKey()
+    .$defaultFn(() => Bun.randomUUIDv7())
+
+const createdAt = () =>
+  integer('created_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .$defaultFn(() => new Date())
+
+const updatedAt = () =>
+  integer('updated_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdateFn(() => new Date())
+
+export const FACTIONS = [
+  'astra-militarum',
+  'space-marines',
+  'tau',
+  'eldar',
+  'dark-eldar',
+  'chaos',
+  'orks',
+  'tyranids',
+  'necrons',
+  'neutral',
+] as const
+export type Faction = (typeof FACTIONS)[number]
+
+export const LOYALTIES = ['common', 'loyal', 'signature'] as const
+export type Loyalty = (typeof LOYALTIES)[number]
+
+export const CARD_TYPES = [
+  'warlord',
+  'army',
+  'attachment',
+  'event',
+  'support',
+  'synapse',
+  'token',
+] as const
+export type CardType = (typeof CARD_TYPES)[number]
+
+// ---------------------------------------------------------------------------
+// Reference data (loaded from data/seed on every deploy; never edited by users)
+// ---------------------------------------------------------------------------
+
+export const cycles = sqliteTable('cycles', {
+  id: id(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  releaseOrder: integer('release_order').notNull(),
+})
+
+export const packs = sqliteTable(
+  'packs',
+  {
+    id: id(),
+    slug: text('slug').notNull().unique(),
+    name: text('name').notNull(),
+    cycleId: text('cycle_id')
+      .notNull()
+      .references(() => cycles.id),
+    releaseOrder: integer('release_order').notNull(),
+    /** Published by Fantasy Flight Games (false for community content). */
+    official: integer('official', { mode: 'boolean' }).notNull().default(true),
+  },
+  (t) => [index('packs_cycle_idx').on(t.cycleId)],
+)
+
+export const cards = sqliteTable(
+  'cards',
+  {
+    id: id(),
+    slug: text('slug').notNull().unique(),
+    name: text('name').notNull(),
+    faction: text('faction', { enum: FACTIONS }).notNull(),
+    loyalty: text('loyalty', { enum: LOYALTIES }).notNull(),
+    type: text('type', { enum: CARD_TYPES }).notNull(),
+    isPledge: integer('is_pledge', { mode: 'boolean' }).notNull().default(false),
+    unique: integer('unique', { mode: 'boolean' }).notNull().default(false),
+    cost: integer('cost'),
+    command: integer('command'),
+    attack: integer('attack'),
+    health: integer('health'),
+    shields: integer('shields'),
+    text: text('text'),
+    packId: text('pack_id')
+      .notNull()
+      .references(() => packs.id),
+    quantityInPack: integer('quantity_in_pack'),
+    deckLimit: integer('deck_limit').notNull().default(3),
+    image: text('image'),
+  },
+  (t) => [
+    index('cards_name_idx').on(t.name),
+    index('cards_faction_type_idx').on(t.faction, t.type),
+    index('cards_pack_idx').on(t.packId),
+  ],
+)
+
+export const cardTraits = sqliteTable(
+  'card_traits',
+  {
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    trait: text('trait').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.cardId, t.trait] }), index('card_traits_trait_idx').on(t.trait)],
+)
+
+export const cardKeywords = sqliteTable(
+  'card_keywords',
+  {
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    keyword: text('keyword').notNull(),
+    value: integer('value'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cardId, t.keyword] }),
+    index('card_keywords_keyword_idx').on(t.keyword),
+  ],
+)
+
+export const warlordDetails = sqliteTable('warlord_details', {
+  cardId: text('card_id')
+    .primaryKey()
+    .references(() => cards.id, { onDelete: 'cascade' }),
+  bloodiedAttack: integer('bloodied_attack'),
+  bloodiedHealth: integer('bloodied_health'),
+  bloodiedText: text('bloodied_text'),
+  bloodiedImage: text('bloodied_image'),
+  startingCards: integer('starting_cards').notNull(),
+  startingResources: integer('starting_resources').notNull(),
+})
+
+export const signatureSquads = sqliteTable(
+  'signature_squads',
+  {
+    warlordId: text('warlord_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    quantity: integer('quantity').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.warlordId, t.cardId] })],
+)
+
+export const cardErrata = sqliteTable(
+  'card_errata',
+  {
+    id: id(),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    source: text('source').notNull(),
+    /** Only the fields the errata changes, as JSON. */
+    changes: text('changes', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    image: text('image'),
+  },
+  (t) => [uniqueIndex('card_errata_card_source_idx').on(t.cardId, t.source)],
+)
+
+export const planets = sqliteTable('planets', {
+  id: id(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  sector: text('sector'),
+  material: integer('material', { mode: 'boolean' }).notNull().default(false),
+  technology: integer('technology', { mode: 'boolean' }).notNull().default(false),
+  strongpoint: integer('strongpoint', { mode: 'boolean' }).notNull().default(false),
+  resources: integer('resources').notNull().default(0),
+  cards: integer('cards').notNull().default(0),
+  text: text('text'),
+  commitText: text('commit_text'),
+  packId: text('pack_id')
+    .notNull()
+    .references(() => packs.id),
+  image: text('image'),
+})
+
+export const faqs = sqliteTable(
+  'faqs',
+  {
+    id: id(),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    question: text('question').notNull(),
+    answer: text('answer').notNull(),
+  },
+  (t) => [uniqueIndex('faqs_card_position_idx').on(t.cardId, t.position)],
+)
+
+export const faqRelatedCards = sqliteTable(
+  'faq_related_cards',
+  {
+    faqId: text('faq_id')
+      .notNull()
+      .references(() => faqs.id, { onDelete: 'cascade' }),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.faqId, t.cardId] })],
+)
+
+export const clarifications = sqliteTable(
+  'clarifications',
+  {
+    id: id(),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    text: text('text').notNull(),
+    source: text('source'),
+  },
+  (t) => [uniqueIndex('clarifications_card_position_idx').on(t.cardId, t.position)],
+)
+
+export const formats = sqliteTable('formats', {
+  id: id(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+})
+
+export const formatBans = sqliteTable(
+  'format_bans',
+  {
+    formatId: text('format_id')
+      .notNull()
+      .references(() => formats.id, { onDelete: 'cascade' }),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    /** Grouping shown on the ban list page, e.g. the Cycle card that bans it. */
+    category: text('category'),
+  },
+  (t) => [primaryKey({ columns: [t.formatId, t.cardId] })],
+)
+
+// ---------------------------------------------------------------------------
+// Users and authentication
+// ---------------------------------------------------------------------------
+
+export const USER_ROLES = ['user', 'moderator', 'admin'] as const
+
+export const users = sqliteTable(
+  'users',
+  {
+    id: id(),
+    username: text('username').notNull(),
+    displayName: text('display_name'),
+    avatar: text('avatar'),
+    bio: text('bio'),
+    role: text('role', { enum: USER_ROLES }).notNull().default('user'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex('users_username_lower_idx').on(sql`lower(${t.username})`)],
+)
+
+/**
+ * One row per way of signing in. 'password' today; OAuth/OIDC providers later
+ * add rows here without touching the users table.
+ */
+export const authIdentities = sqliteTable(
+  'auth_identities',
+  {
+    id: id(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    /** Username for 'password', the provider's subject id otherwise. */
+    providerUserId: text('provider_user_id').notNull(),
+    passwordHash: text('password_hash'),
+    createdAt: createdAt(),
+    lastUsedAt: integer('last_used_at', { mode: 'timestamp_ms' }),
+  },
+  (t) => [
+    uniqueIndex('auth_identities_provider_subject_idx').on(t.provider, t.providerUserId),
+    index('auth_identities_user_idx').on(t.userId),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Decks
+// ---------------------------------------------------------------------------
+
+export const DECK_VISIBILITY = ['private', 'unlisted', 'published'] as const
+export const DECK_SECTIONS = [
+  'signature',
+  'pledge',
+  'synapse',
+  'army',
+  'attachment',
+  'event',
+  'support',
+] as const
+
+export const decks = sqliteTable(
+  'decks',
+  {
+    id: id(),
+    /** Short, URL-safe, cryptographically random; used in public URLs and the TTS API. */
+    publicKey: text('public_key').notNull().unique(),
+    ownerId: text('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    warlordId: text('warlord_id')
+      .notNull()
+      .references(() => cards.id),
+    allyFaction: text('ally_faction', { enum: FACTIONS }),
+    formatId: text('format_id').references(() => formats.id),
+    visibility: text('visibility', { enum: DECK_VISIBILITY }).notNull().default('private'),
+    publishedAt: integer('published_at', { mode: 'timestamp_ms' }),
+    copiedFromId: text('copied_from_id'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('decks_owner_idx').on(t.ownerId),
+    index('decks_visibility_published_idx').on(t.visibility, t.publishedAt),
+    index('decks_warlord_idx').on(t.warlordId),
+  ],
+)
+
+export const deckCards = sqliteTable(
+  'deck_cards',
+  {
+    deckId: text('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id),
+    section: text('section', { enum: DECK_SECTIONS }).notNull(),
+    quantity: integer('quantity').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.deckId, t.cardId] }),
+    index('deck_cards_card_idx').on(t.cardId),
+    check('deck_cards_quantity_positive', sql`${t.quantity} > 0`),
+  ],
+)
+
+export const DECK_TAGS = [
+  'mono-core',
+  'three-cores',
+  'casual',
+  'competitive',
+  'historical',
+] as const
+
+export const deckTags = sqliteTable(
+  'deck_tags',
+  {
+    deckId: text('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    tag: text('tag', { enum: DECK_TAGS }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.deckId, t.tag] })],
+)
+
+export const deckLikes = sqliteTable(
+  'deck_likes',
+  {
+    deckId: text('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.deckId, t.userId] }), index('deck_likes_user_idx').on(t.userId)],
+)
+
+// ---------------------------------------------------------------------------
+// Community
+// ---------------------------------------------------------------------------
+
+export const COMMENT_TARGETS = ['card', 'deck'] as const
+
+export const comments = sqliteTable(
+  'comments',
+  {
+    id: id(),
+    targetType: text('target_type', { enum: COMMENT_TARGETS }).notNull(),
+    targetId: text('target_id').notNull(),
+    authorId: text('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    body: text('body').notNull(),
+    createdAt: createdAt(),
+    editedAt: integer('edited_at', { mode: 'timestamp_ms' }),
+    deletedAt: integer('deleted_at', { mode: 'timestamp_ms' }),
+    deletedById: text('deleted_by_id').references(() => users.id),
+  },
+  (t) => [
+    index('comments_target_idx').on(t.targetType, t.targetId, t.createdAt),
+    index('comments_created_idx').on(t.createdAt),
+  ],
+)
+
+export const cardRatings = sqliteTable(
+  'card_ratings',
+  {
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    stars: integer('stars').notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cardId, t.userId] }),
+    check('card_ratings_stars_range', sql`${t.stars} between 1 and 5`),
+  ],
+)
+
+export const cardViewCounts = sqliteTable(
+  'card_view_counts',
+  {
+    cardId: text('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    /** UTC date, YYYY-MM-DD. */
+    day: text('day').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.cardId, t.day] })],
+)
+
+// ---------------------------------------------------------------------------
+// Relations (for the relational query API)
+// ---------------------------------------------------------------------------
+
+export const cardsRelations = relations(cards, ({ one, many }) => ({
+  pack: one(packs, { fields: [cards.packId], references: [packs.id] }),
+  traits: many(cardTraits),
+  keywords: many(cardKeywords),
+  warlord: one(warlordDetails, { fields: [cards.id], references: [warlordDetails.cardId] }),
+  signatureSquad: many(signatureSquads, { relationName: 'warlord' }),
+  errata: many(cardErrata),
+  faqs: many(faqs),
+  clarifications: many(clarifications),
+}))
+
+export const packsRelations = relations(packs, ({ one, many }) => ({
+  cycle: one(cycles, { fields: [packs.cycleId], references: [cycles.id] }),
+  cards: many(cards),
+}))
+
+export const cyclesRelations = relations(cycles, ({ many }) => ({ packs: many(packs) }))
+
+export const cardTraitsRelations = relations(cardTraits, ({ one }) => ({
+  card: one(cards, { fields: [cardTraits.cardId], references: [cards.id] }),
+}))
+
+export const cardKeywordsRelations = relations(cardKeywords, ({ one }) => ({
+  card: one(cards, { fields: [cardKeywords.cardId], references: [cards.id] }),
+}))
+
+export const warlordDetailsRelations = relations(warlordDetails, ({ one }) => ({
+  card: one(cards, { fields: [warlordDetails.cardId], references: [cards.id] }),
+}))
+
+export const signatureSquadsRelations = relations(signatureSquads, ({ one }) => ({
+  warlord: one(cards, {
+    fields: [signatureSquads.warlordId],
+    references: [cards.id],
+    relationName: 'warlord',
+  }),
+  card: one(cards, { fields: [signatureSquads.cardId], references: [cards.id] }),
+}))
+
+export const cardErrataRelations = relations(cardErrata, ({ one }) => ({
+  card: one(cards, { fields: [cardErrata.cardId], references: [cards.id] }),
+}))
+
+export const faqsRelations = relations(faqs, ({ one, many }) => ({
+  card: one(cards, { fields: [faqs.cardId], references: [cards.id] }),
+  related: many(faqRelatedCards),
+}))
+
+export const faqRelatedCardsRelations = relations(faqRelatedCards, ({ one }) => ({
+  faq: one(faqs, { fields: [faqRelatedCards.faqId], references: [faqs.id] }),
+  card: one(cards, { fields: [faqRelatedCards.cardId], references: [cards.id] }),
+}))
+
+export const clarificationsRelations = relations(clarifications, ({ one }) => ({
+  card: one(cards, { fields: [clarifications.cardId], references: [cards.id] }),
+}))
+
+export const usersRelations = relations(users, ({ many }) => ({
+  identities: many(authIdentities),
+  decks: many(decks),
+}))
+
+export const authIdentitiesRelations = relations(authIdentities, ({ one }) => ({
+  user: one(users, { fields: [authIdentities.userId], references: [users.id] }),
+}))
+
+export const decksRelations = relations(decks, ({ one, many }) => ({
+  owner: one(users, { fields: [decks.ownerId], references: [users.id] }),
+  warlord: one(cards, { fields: [decks.warlordId], references: [cards.id] }),
+  format: one(formats, { fields: [decks.formatId], references: [formats.id] }),
+  cards: many(deckCards),
+  tags: many(deckTags),
+  likes: many(deckLikes),
+}))
+
+export const deckCardsRelations = relations(deckCards, ({ one }) => ({
+  deck: one(decks, { fields: [deckCards.deckId], references: [decks.id] }),
+  card: one(cards, { fields: [deckCards.cardId], references: [cards.id] }),
+}))
+
+export const deckTagsRelations = relations(deckTags, ({ one }) => ({
+  deck: one(decks, { fields: [deckTags.deckId], references: [decks.id] }),
+}))
+
+export const deckLikesRelations = relations(deckLikes, ({ one }) => ({
+  deck: one(decks, { fields: [deckLikes.deckId], references: [decks.id] }),
+  user: one(users, { fields: [deckLikes.userId], references: [users.id] }),
+}))

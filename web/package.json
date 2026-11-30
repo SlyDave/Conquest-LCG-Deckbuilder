@@ -18,7 +18,10 @@
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.1",
+    "drizzle-orm": "^0.45.4",
+    "drizzle-zod": "^0.8.3",
     "nuxt": "^4.7.0",
+    "nuxt-auth-utils": "^0.6.2",
     "vue": "^3.5.46",
     "zod": "^4.6.7"
   },
@@ -27,6 +30,7 @@
     "@nuxt/test-utils": "^4.4.0",
     "@types/bun": "latest",
     "@vue/test-utils": "^2.6.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "latest",
     "happy-dom": "^21.0.4",
