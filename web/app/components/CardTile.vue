@@ -19,7 +19,7 @@ const props = defineProps<{ card: CardSummary; eager?: boolean }>()
         :slug="props.card.slug"
         :name="props.card.name"
         :eager="props.eager"
-        sizes="(min-width: 1280px) 200px, (min-width: 640px) 25vw, 45vw"
+        sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
       />
       <BannedMarker v-if="props.card.banned" class="absolute top-2 right-2" />
       <ReleaseBadge

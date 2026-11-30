@@ -368,7 +368,7 @@ useSeoMeta({
 
           <ul
             v-if="state.view === 'grid'"
-            class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
+            class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
             data-testid="card-grid"
           >
             <li v-for="(card, i) in items" :key="card.id">

@@ -54,6 +54,12 @@ const description = computed(() =>
 </template>
 
 <style scoped>
+/* A dark line inside a light one: whatever sits behind the tag, one of the two contrasts with it. */
+.release-badge {
+  box-shadow:
+    0 0 0 1px #0b0b0c,
+    0 0 0 2.5px #f4f1e6;
+}
 .release-badge:focus-visible {
   outline: 2px solid var(--color-plasma-300);
   outline-offset: 2px;
