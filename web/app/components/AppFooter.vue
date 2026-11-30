@@ -33,7 +33,8 @@
               </li>
               <li>
                 Icons by Font Awesome. Typefaces Black Ops One, Saira, Share Tech Mono and Rubik
-                Dirt (SIL Open Font Licence).
+                Dirt, Creepster, Metal Mania, Oxanium, Michroma, New Rocker, Uncial Antiqua (SIL
+                Open Font Licence).
               </li>
               <li>Faction and game symbols drawn for this site.</li>
             </ul>

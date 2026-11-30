@@ -43,12 +43,36 @@ export const SKINS: SkinSpec[] = [
     label: 'Ork kustom',
     look: 'Scrap-heap wordmark, bolted rusty plates, checks and dags, cracked glitching screens.',
   },
-  { id: 'necron', label: 'Necron', look: 'Living metal and tomb glyphs (not yet styled).' },
-  { id: 'tyranid', label: 'Tyranid', look: 'Chitin and sinew (not yet styled).' },
-  { id: 'chaos', label: 'Chaos', look: 'Brass, spikes and warp light (not yet styled).' },
-  { id: 'dark-eldar', label: 'Dark Eldar', look: 'Bladed and barbed (not yet styled).' },
-  { id: 'eldar', label: 'Eldar', look: 'Wraithbone curves and runes (not yet styled).' },
-  { id: 'tau', label: "T'au", look: 'Clean panels and sept markings (not yet styled).' },
+  {
+    id: 'necron',
+    label: 'Necron',
+    look: 'Necrodermis plates, stepped gauss-green brackets, tomb-glyph rules and glyph-framed screens.',
+  },
+  {
+    id: 'tyranid',
+    label: 'Tyranid',
+    look: 'Bone carapace on veined flesh, sinew rules, ichor drips, screens that are living eyes.',
+  },
+  {
+    id: 'chaos',
+    label: 'Chaos',
+    look: 'Black iron and brass, spiked rules, eight-pointed stars, staring screens that warp.',
+  },
+  {
+    id: 'dark-eldar',
+    label: 'Dark Eldar',
+    look: 'Blade-cut plates and hooked barbs, thorned edges, spire skyline, dark crystal screens.',
+  },
+  {
+    id: 'eldar',
+    label: 'Eldar',
+    look: 'Leaf-shaped wraithbone plates, spirit stones, path runes, psychic crystal screens.',
+  },
+  {
+    id: 'tau',
+    label: "T'au",
+    look: 'Smooth rounded plates, panel lines, sept-ochre stripes, drone glyphs and holographic screens.',
+  },
 ]
 
 /**

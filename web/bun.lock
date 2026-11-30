@@ -7,8 +7,14 @@
       "dependencies": {
         "@fontsource-variable/saira": "^5.3.0",
         "@fontsource/black-ops-one": "^5.3.0",
+        "@fontsource/creepster": "^5.3.0",
+        "@fontsource/metal-mania": "^5.3.0",
+        "@fontsource/michroma": "^5.3.0",
+        "@fontsource/new-rocker": "^5.3.0",
+        "@fontsource/oxanium": "^5.3.0",
         "@fontsource/rubik-dirt": "^5.3.0",
         "@fontsource/share-tech-mono": "^5.3.0",
+        "@fontsource/uncial-antiqua": "^5.3.0",
         "@fortawesome/fontawesome-svg-core": "^7",
         "@fortawesome/pro-duotone-svg-icons": "^7",
         "@fortawesome/pro-light-svg-icons": "^7",
@@ -262,9 +268,21 @@
 
     "@fontsource/black-ops-one": ["@fontsource/black-ops-one@5.3.0", "", {}, "sha512-kDqkJFtvMErjajEeMXv6nyIW3t6UKb5usW+1/sQox9vA5q8dyMpAdAW9tU6+aIWo6xIQlatqNrfUlrBdJu6D4A=="],
 
+    "@fontsource/creepster": ["@fontsource/creepster@5.3.0", "", {}, "sha512-k1Y03cPd2QnoVBygqfYd/y1Byx1Rl3vDLuq3TrmujwaSgFh8hFy2e1ar7/zhillaaCwweLDI9AlvhIBA+VlsWg=="],
+
+    "@fontsource/metal-mania": ["@fontsource/metal-mania@5.3.0", "", {}, "sha512-hybb4kFojVLobGVSHMzb5OLaVwPAFmiLm09QCJn/H7l3HAMFpceDld5hevLGhjiqFhQ1li3Q9kFetEYD4WEAOA=="],
+
+    "@fontsource/michroma": ["@fontsource/michroma@5.3.0", "", {}, "sha512-9sbGD7ek1hGvq0TmgNPFbuI3k7qwXVdZ+zCDsTHDGRIQqfYrpYWwEYcwH2fzOtvn8uiGqzAoJ72vuFE3v/hDdg=="],
+
+    "@fontsource/new-rocker": ["@fontsource/new-rocker@5.3.0", "", {}, "sha512-m2Tx0gXPSyN41vNd4l9LbPwxxDwzi+HKYzSJO3ExRFhJIPvPAJ/y7CUgFs6OIv8QvmHoa3o9u4mbKU2+iWIsDQ=="],
+
+    "@fontsource/oxanium": ["@fontsource/oxanium@5.3.0", "", {}, "sha512-MpTsBMyPvlorqKkMVoaN8zctjty1vwO7WSOkNYhUj+oE6EEzL9I/j2EoEHLEEWIgTIRYwdxGMNLegBcvnc4nbQ=="],
+
     "@fontsource/rubik-dirt": ["@fontsource/rubik-dirt@5.3.0", "", {}, "sha512-EinXO2ePd/Bcn4k+qwr6q6MC/XGoCRsWJGllkth8SU3GUtJbVLoEF1Y7bpKku1EpcBhR9LDdhW2kJCQb5CcD9Q=="],
 
     "@fontsource/share-tech-mono": ["@fontsource/share-tech-mono@5.3.0", "", {}, "sha512-hVEzVCzEid/fBfhggMyvkfDzn9ODrMihxC0EiOeQK3BuQNvdjmith2ERnoDNUkbW8zhufbKNuCgaSoT8LUNpuQ=="],
+
+    "@fontsource/uncial-antiqua": ["@fontsource/uncial-antiqua@5.3.0", "", {}, "sha512-HA/cOSbmAt+RQniolOzckWYOzVUBg3YgczkVD01rRO61ErT9PYN3frgqvH7JqN5/7wg+W05EYY/7MbPdtgT0gw=="],
 
     "@fortawesome/fontawesome-common-types": ["@fortawesome/fontawesome-common-types@7.3.1", "https://npm.fontawesome.com/@fortawesome/fontawesome-common-types/-/fontawesome-common-types-7.3.1.tgz", {}, "sha512-k0C0sdHmZtAo6dRDtd1Z/qcpyHbL0CKsjV8seMY/21xGhY5Wsv0XRmiI/xEEH4y2c9b1+jvgNs/3EqhV27yUEA=="],
 

@@ -71,6 +71,18 @@ export default defineNuxtConfig({
       // Ork skin headings and wordmark (OFL 1.1). Not global: only loaded when a rule using it
       // matches, i.e. when an Ork theme is on.
       { name: 'Rubik Dirt', provider: 'npm' },
+      // Tyranid skin headings and wordmark (OFL 1.1). Not global.
+      { name: 'Creepster', provider: 'npm' },
+      // Chaos skin headings and wordmark (OFL 1.1). Not global.
+      { name: 'Metal Mania', provider: 'npm' },
+      // Dark Eldar skin headings and wordmark (OFL 1.1), not global.
+      { name: 'New Rocker', provider: 'npm' },
+      // Eldar skin headings and wordmark (OFL 1.1), not global.
+      { name: 'Uncial Antiqua', provider: 'npm' },
+      // Necron skin headings and wordmark (OFL 1.1). Not global.
+      { name: 'Oxanium', provider: 'npm', weights: [700] },
+      // T'au skin headings and wordmark (OFL 1.1). Not global.
+      { name: 'Michroma', provider: 'npm' },
     ],
   },
   app: {
