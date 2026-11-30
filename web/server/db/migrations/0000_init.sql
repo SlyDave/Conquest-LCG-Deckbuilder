@@ -15,9 +15,11 @@ CREATE TABLE `card_errata` (
 	`id` text PRIMARY KEY NOT NULL,
 	`card_id` text NOT NULL,
 	`source` text NOT NULL,
+	`published_in_pack_id` text,
 	`changes` text NOT NULL,
 	`image` text,
-	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`published_in_pack_id`) REFERENCES `packs`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `card_errata_card_source_idx` ON `card_errata` (`card_id`,`source`);--> statement-breakpoint
@@ -76,6 +78,8 @@ CREATE TABLE `cards` (
 	`quantity_in_pack` integer,
 	`deck_limit` integer DEFAULT 3 NOT NULL,
 	`image` text,
+	`attachment` text,
+	`legacy_code` text,
 	FOREIGN KEY (`pack_id`) REFERENCES `packs`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
@@ -85,14 +89,17 @@ CREATE INDEX `cards_faction_type_idx` ON `cards` (`faction`,`type`);--> statemen
 CREATE INDEX `cards_pack_idx` ON `cards` (`pack_id`);--> statement-breakpoint
 CREATE TABLE `clarifications` (
 	`id` text PRIMARY KEY NOT NULL,
-	`card_id` text NOT NULL,
+	`card_id` text,
+	`planet_id` text,
 	`position` integer NOT NULL,
 	`text` text NOT NULL,
 	`source` text,
-	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`planet_id`) REFERENCES `planets`(`id`) ON UPDATE no action ON DELETE cascade,
+	CONSTRAINT "clarifications_one_target" CHECK(("clarifications"."card_id" is null) <> ("clarifications"."planet_id" is null))
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `clarifications_card_position_idx` ON `clarifications` (`card_id`,`position`);--> statement-breakpoint
+CREATE UNIQUE INDEX `clarifications_card_position_idx` ON `clarifications` (`card_id`,`planet_id`,`position`);--> statement-breakpoint
 CREATE TABLE `comments` (
 	`id` text PRIMARY KEY NOT NULL,
 	`target_type` text NOT NULL,
@@ -169,24 +176,32 @@ CREATE UNIQUE INDEX `decks_public_key_unique` ON `decks` (`public_key`);--> stat
 CREATE INDEX `decks_owner_idx` ON `decks` (`owner_id`);--> statement-breakpoint
 CREATE INDEX `decks_visibility_published_idx` ON `decks` (`visibility`,`published_at`);--> statement-breakpoint
 CREATE INDEX `decks_warlord_idx` ON `decks` (`warlord_id`);--> statement-breakpoint
-CREATE TABLE `faq_related_cards` (
+CREATE TABLE `faq_related` (
+	`id` text PRIMARY KEY NOT NULL,
 	`faq_id` text NOT NULL,
-	`card_id` text NOT NULL,
-	PRIMARY KEY(`faq_id`, `card_id`),
+	`card_id` text,
+	`planet_id` text,
 	FOREIGN KEY (`faq_id`) REFERENCES `faqs`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`planet_id`) REFERENCES `planets`(`id`) ON UPDATE no action ON DELETE cascade,
+	CONSTRAINT "faq_related_one_target" CHECK(("faq_related"."card_id" is null) <> ("faq_related"."planet_id" is null))
 );
 --> statement-breakpoint
+CREATE INDEX `faq_related_faq_idx` ON `faq_related` (`faq_id`);--> statement-breakpoint
+CREATE INDEX `faq_related_card_idx` ON `faq_related` (`card_id`);--> statement-breakpoint
 CREATE TABLE `faqs` (
 	`id` text PRIMARY KEY NOT NULL,
-	`card_id` text NOT NULL,
+	`card_id` text,
+	`planet_id` text,
 	`position` integer NOT NULL,
 	`question` text NOT NULL,
 	`answer` text NOT NULL,
-	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`card_id`) REFERENCES `cards`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`planet_id`) REFERENCES `planets`(`id`) ON UPDATE no action ON DELETE cascade,
+	CONSTRAINT "faqs_one_target" CHECK(("faqs"."card_id" is null) <> ("faqs"."planet_id" is null))
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `faqs_card_position_idx` ON `faqs` (`card_id`,`position`);--> statement-breakpoint
+CREATE UNIQUE INDEX `faqs_card_position_idx` ON `faqs` (`card_id`,`planet_id`,`position`);--> statement-breakpoint
 CREATE TABLE `format_bans` (
 	`format_id` text NOT NULL,
 	`card_id` text NOT NULL,
@@ -228,8 +243,11 @@ CREATE TABLE `planets` (
 	`cards` integer DEFAULT 0 NOT NULL,
 	`text` text,
 	`commit_text` text,
-	`pack_id` text NOT NULL,
+	`cycle_id` text NOT NULL,
+	`pack_id` text,
 	`image` text,
+	`legacy_code` text,
+	FOREIGN KEY (`cycle_id`) REFERENCES `cycles`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`pack_id`) REFERENCES `packs`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint

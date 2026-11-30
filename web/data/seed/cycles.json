@@ -1,0 +1,57 @@
+[
+  {
+    "slug": "bloodied-path-cycle",
+    "name": "Bloodied Path Cycle",
+    "releaseOrder": 11
+  },
+  {
+    "slug": "chronicles-of-heroes",
+    "name": "Chronicles of Heroes",
+    "releaseOrder": 10
+  },
+  {
+    "slug": "confrontation-cycle",
+    "name": "Confrontation Cycle",
+    "releaseOrder": 9
+  },
+  {
+    "slug": "core-set",
+    "name": "Core Set",
+    "releaseOrder": 1
+  },
+  {
+    "slug": "death-world-cycle",
+    "name": "Death World Cycle",
+    "releaseOrder": 6
+  },
+  {
+    "slug": "defenders-of-the-faith",
+    "name": "Defenders of the Faith",
+    "releaseOrder": 8
+  },
+  {
+    "slug": "legions-of-death",
+    "name": "Legions of Death",
+    "releaseOrder": 5
+  },
+  {
+    "slug": "navida-prime-cycle",
+    "name": "Navida Prime Cycle",
+    "releaseOrder": 7
+  },
+  {
+    "slug": "planetfall-cycle",
+    "name": "Planetfall Cycle",
+    "releaseOrder": 4
+  },
+  {
+    "slug": "the-great-devourer",
+    "name": "The Great Devourer",
+    "releaseOrder": 3
+  },
+  {
+    "slug": "warlord-cycle",
+    "name": "Warlord Cycle",
+    "releaseOrder": 2
+  }
+]

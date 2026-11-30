@@ -14,7 +14,9 @@
     "fmt:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test"
+    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test",
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "bun scripts/seed.ts"
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.1",

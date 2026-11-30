@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "8ed254ab-68ef-46d5-b4bc-18826310c66e",
+  "id": "a825cc81-4773-4b76-8858-8054dfb54d7b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "auth_identities": {
@@ -108,6 +108,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "published_in_pack_id": {
+          "name": "published_in_pack_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "changes": {
           "name": "changes",
           "type": "text",
@@ -138,6 +145,15 @@
           "columnsFrom": ["card_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "card_errata_published_in_pack_id_packs_id_fk": {
+          "name": "card_errata_published_in_pack_id_packs_id_fk",
+          "tableFrom": "card_errata",
+          "tableTo": "packs",
+          "columnsFrom": ["published_in_pack_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
@@ -487,6 +503,20 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "attachment": {
+          "name": "attachment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "legacy_code": {
+          "name": "legacy_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -540,7 +570,14 @@
           "name": "card_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "planet_id": {
+          "name": "planet_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "position": {
@@ -568,7 +605,7 @@
       "indexes": {
         "clarifications_card_position_idx": {
           "name": "clarifications_card_position_idx",
-          "columns": ["card_id", "position"],
+          "columns": ["card_id", "planet_id", "position"],
           "isUnique": true
         }
       },
@@ -581,11 +618,25 @@
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "clarifications_planet_id_planets_id_fk": {
+          "name": "clarifications_planet_id_planets_id_fk",
+          "tableFrom": "clarifications",
+          "tableTo": "planets",
+          "columnsFrom": ["planet_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "clarifications_one_target": {
+          "name": "clarifications_one_target",
+          "value": "(\"clarifications\".\"card_id\" is null) <> (\"clarifications\".\"planet_id\" is null)"
+        }
+      }
     },
     "comments": {
       "name": "comments",
@@ -1058,9 +1109,16 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "faq_related_cards": {
-      "name": "faq_related_cards",
+    "faq_related": {
+      "name": "faq_related",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
         "faq_id": {
           "name": "faq_id",
           "type": "text",
@@ -1072,39 +1130,66 @@
           "name": "card_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "planet_id": {
+          "name": "planet_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "faq_related_faq_idx": {
+          "name": "faq_related_faq_idx",
+          "columns": ["faq_id"],
+          "isUnique": false
+        },
+        "faq_related_card_idx": {
+          "name": "faq_related_card_idx",
+          "columns": ["card_id"],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {
-        "faq_related_cards_faq_id_faqs_id_fk": {
-          "name": "faq_related_cards_faq_id_faqs_id_fk",
-          "tableFrom": "faq_related_cards",
+        "faq_related_faq_id_faqs_id_fk": {
+          "name": "faq_related_faq_id_faqs_id_fk",
+          "tableFrom": "faq_related",
           "tableTo": "faqs",
           "columnsFrom": ["faq_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "faq_related_cards_card_id_cards_id_fk": {
-          "name": "faq_related_cards_card_id_cards_id_fk",
-          "tableFrom": "faq_related_cards",
+        "faq_related_card_id_cards_id_fk": {
+          "name": "faq_related_card_id_cards_id_fk",
+          "tableFrom": "faq_related",
           "tableTo": "cards",
           "columnsFrom": ["card_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "faq_related_planet_id_planets_id_fk": {
+          "name": "faq_related_planet_id_planets_id_fk",
+          "tableFrom": "faq_related",
+          "tableTo": "planets",
+          "columnsFrom": ["planet_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "faq_related_cards_faq_id_card_id_pk": {
-          "columns": ["faq_id", "card_id"],
-          "name": "faq_related_cards_faq_id_card_id_pk"
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "faq_related_one_target": {
+          "name": "faq_related_one_target",
+          "value": "(\"faq_related\".\"card_id\" is null) <> (\"faq_related\".\"planet_id\" is null)"
+        }
+      }
     },
     "faqs": {
       "name": "faqs",
@@ -1120,7 +1205,14 @@
           "name": "card_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "planet_id": {
+          "name": "planet_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "position": {
@@ -1148,7 +1240,7 @@
       "indexes": {
         "faqs_card_position_idx": {
           "name": "faqs_card_position_idx",
-          "columns": ["card_id", "position"],
+          "columns": ["card_id", "planet_id", "position"],
           "isUnique": true
         }
       },
@@ -1161,11 +1253,25 @@
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "faqs_planet_id_planets_id_fk": {
+          "name": "faqs_planet_id_planets_id_fk",
+          "tableFrom": "faqs",
+          "tableTo": "planets",
+          "columnsFrom": ["planet_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "faqs_one_target": {
+          "name": "faqs_one_target",
+          "value": "(\"faqs\".\"card_id\" is null) <> (\"faqs\".\"planet_id\" is null)"
+        }
+      }
     },
     "format_bans": {
       "name": "format_bans",
@@ -1425,15 +1531,29 @@
           "notNull": false,
           "autoincrement": false
         },
-        "pack_id": {
-          "name": "pack_id",
+        "cycle_id": {
+          "name": "cycle_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
+        "pack_id": {
+          "name": "pack_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "image": {
           "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "legacy_code": {
+          "name": "legacy_code",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -1448,6 +1568,15 @@
         }
       },
       "foreignKeys": {
+        "planets_cycle_id_cycles_id_fk": {
+          "name": "planets_cycle_id_cycles_id_fk",
+          "tableFrom": "planets",
+          "tableTo": "cycles",
+          "columnsFrom": ["cycle_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
         "planets_pack_id_packs_id_fk": {
           "name": "planets_pack_id_packs_id_fk",
           "tableFrom": "planets",

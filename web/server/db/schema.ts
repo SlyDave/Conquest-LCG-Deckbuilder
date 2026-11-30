@@ -104,6 +104,10 @@ export const cards = sqliteTable(
     quantityInPack: integer('quantity_in_pack'),
     deckLimit: integer('deck_limit').notNull().default(3),
     image: text('image'),
+    /** Structured attachment restrictions (target, traits, icons, modifiers). */
+    attachment: text('attachment', { mode: 'json' }).$type<Record<string, unknown>>(),
+    /** The old site's URL code, kept so old links can redirect. */
+    legacyCode: text('legacy_code'),
   },
   (t) => [
     index('cards_name_idx').on(t.name),
@@ -172,6 +176,7 @@ export const cardErrata = sqliteTable(
       .notNull()
       .references(() => cards.id, { onDelete: 'cascade' }),
     source: text('source').notNull(),
+    publishedInPackId: text('published_in_pack_id').references(() => packs.id),
     /** Only the fields the errata changes, as JSON. */
     changes: text('changes', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     image: text('image'),
@@ -191,51 +196,63 @@ export const planets = sqliteTable('planets', {
   cards: integer('cards').notNull().default(0),
   text: text('text'),
   commitText: text('commit_text'),
-  packId: text('pack_id')
+  cycleId: text('cycle_id')
     .notNull()
-    .references(() => packs.id),
+    .references(() => cycles.id),
+  /** Null where the source data doesn't say which pack the planet came in. */
+  packId: text('pack_id').references(() => packs.id),
   image: text('image'),
+  legacyCode: text('legacy_code'),
 })
 
 export const faqs = sqliteTable(
   'faqs',
   {
     id: id(),
-    cardId: text('card_id')
-      .notNull()
-      .references(() => cards.id, { onDelete: 'cascade' }),
+    cardId: text('card_id').references(() => cards.id, { onDelete: 'cascade' }),
+    planetId: text('planet_id').references(() => planets.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
     question: text('question').notNull(),
     answer: text('answer').notNull(),
   },
-  (t) => [uniqueIndex('faqs_card_position_idx').on(t.cardId, t.position)],
+  (t) => [
+    uniqueIndex('faqs_card_position_idx').on(t.cardId, t.planetId, t.position),
+    check('faqs_one_target', sql`(${t.cardId} is null) <> (${t.planetId} is null)`),
+  ],
 )
 
-export const faqRelatedCards = sqliteTable(
-  'faq_related_cards',
+/** A card or planet that an FAQ entry also concerns (exactly one of the two is set). */
+export const faqRelated = sqliteTable(
+  'faq_related',
   {
+    id: id(),
     faqId: text('faq_id')
       .notNull()
       .references(() => faqs.id, { onDelete: 'cascade' }),
-    cardId: text('card_id')
-      .notNull()
-      .references(() => cards.id, { onDelete: 'cascade' }),
+    cardId: text('card_id').references(() => cards.id, { onDelete: 'cascade' }),
+    planetId: text('planet_id').references(() => planets.id, { onDelete: 'cascade' }),
   },
-  (t) => [primaryKey({ columns: [t.faqId, t.cardId] })],
+  (t) => [
+    index('faq_related_faq_idx').on(t.faqId),
+    index('faq_related_card_idx').on(t.cardId),
+    check('faq_related_one_target', sql`(${t.cardId} is null) <> (${t.planetId} is null)`),
+  ],
 )
 
 export const clarifications = sqliteTable(
   'clarifications',
   {
     id: id(),
-    cardId: text('card_id')
-      .notNull()
-      .references(() => cards.id, { onDelete: 'cascade' }),
+    cardId: text('card_id').references(() => cards.id, { onDelete: 'cascade' }),
+    planetId: text('planet_id').references(() => planets.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
     text: text('text').notNull(),
     source: text('source'),
   },
-  (t) => [uniqueIndex('clarifications_card_position_idx').on(t.cardId, t.position)],
+  (t) => [
+    uniqueIndex('clarifications_card_position_idx').on(t.cardId, t.planetId, t.position),
+    check('clarifications_one_target', sql`(${t.cardId} is null) <> (${t.planetId} is null)`),
+  ],
 )
 
 export const formats = sqliteTable('formats', {
@@ -508,16 +525,19 @@ export const cardErrataRelations = relations(cardErrata, ({ one }) => ({
 
 export const faqsRelations = relations(faqs, ({ one, many }) => ({
   card: one(cards, { fields: [faqs.cardId], references: [cards.id] }),
-  related: many(faqRelatedCards),
+  planet: one(planets, { fields: [faqs.planetId], references: [planets.id] }),
+  related: many(faqRelated),
 }))
 
-export const faqRelatedCardsRelations = relations(faqRelatedCards, ({ one }) => ({
-  faq: one(faqs, { fields: [faqRelatedCards.faqId], references: [faqs.id] }),
-  card: one(cards, { fields: [faqRelatedCards.cardId], references: [cards.id] }),
+export const faqRelatedRelations = relations(faqRelated, ({ one }) => ({
+  faq: one(faqs, { fields: [faqRelated.faqId], references: [faqs.id] }),
+  card: one(cards, { fields: [faqRelated.cardId], references: [cards.id] }),
+  planet: one(planets, { fields: [faqRelated.planetId], references: [planets.id] }),
 }))
 
 export const clarificationsRelations = relations(clarifications, ({ one }) => ({
   card: one(cards, { fields: [clarifications.cardId], references: [cards.id] }),
+  planet: one(planets, { fields: [clarifications.planetId], references: [planets.id] }),
 }))
 
 export const usersRelations = relations(users, ({ many }) => ({
