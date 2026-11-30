@@ -3,60 +3,42 @@
  * during server rendering (with the request's session cookie) is what the client hydrates
  * with: SSR and the client always agree on whether someone is signed in.
  */
-import type { SessionUser } from '#shared/api/auth'
-import type { PublicProfile } from '#shared/api/users'
+import type { AuthUser } from '#shared/api/auth'
 
-export type { SessionUser }
-
-/** Profile bits the header shows next to the username; loaded lazily on the client. */
-export interface UserProfileSummary {
-  displayName: string | null
-  avatar: string | null
-}
+export type { AuthUser }
 
 export function useUser() {
-  const user = useState<SessionUser | null>('session-user', () => null)
+  const user = useState<AuthUser | null>('session-user', () => null)
   const loaded = useState<boolean>('session-user-loaded', () => false)
-  const profile = useState<UserProfileSummary | null>('session-user-profile', () => null)
   const loggedIn = computed(() => user.value !== null)
   // On the server, forward the incoming request's cookies to our own API.
   const fetcher = import.meta.server ? useRequestFetch() : $fetch
 
-  async function refresh(): Promise<SessionUser | null> {
+  async function refresh(): Promise<AuthUser | null> {
     try {
-      const data = await fetcher<{ user: SessionUser | null }>('/api/v1/auth/me')
+      const data = await fetcher<{ user: AuthUser | null }>('/api/v1/auth/me')
       user.value = data?.user ?? null
     } catch {
       user.value = null
     }
     loaded.value = true
-    if (!user.value) profile.value = null
     return user.value
   }
 
   /** Loads the user once per app (server render or first client navigation). */
-  async function ensure(): Promise<SessionUser | null> {
+  async function ensure(): Promise<AuthUser | null> {
     if (!loaded.value) await refresh()
     return user.value
   }
 
-  /** Display name and avatar for the header menu; failures leave the initials fallback. */
-  async function loadProfile(): Promise<void> {
-    if (!user.value) return
-    try {
-      const data = await fetcher<PublicProfile>(
-        `/api/v1/users/${encodeURIComponent(user.value.username)}`,
-      )
-      profile.value = { displayName: data.displayName, avatar: data.avatar }
-    } catch {
-      profile.value = { displayName: null, avatar: null }
-    }
-  }
-
-  function setUser(next: SessionUser | null) {
+  function setUser(next: AuthUser | null) {
     user.value = next
     loaded.value = true
-    profile.value = null
+  }
+
+  /** Updates the header's copy of the profile after the account page changes it. */
+  function setProfile(changes: Partial<Pick<AuthUser, 'displayName' | 'avatar'>>) {
+    if (user.value) user.value = { ...user.value, ...changes }
   }
 
   async function signIn(redirect?: string): Promise<void> {
@@ -74,5 +56,5 @@ export function useUser() {
     if (middleware.includes('auth')) await navigateTo('/')
   }
 
-  return { user, profile, loggedIn, loaded, refresh, ensure, loadProfile, setUser, signIn, signOut }
+  return { user, loggedIn, loaded, refresh, ensure, setUser, setProfile, signIn, signOut }
 }

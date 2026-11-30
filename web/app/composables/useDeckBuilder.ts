@@ -60,6 +60,20 @@ interface StoredBuilder extends BuilderStore {
   version: 1
 }
 
+/** The side effects of switching a draft to another warlord. */
+export interface WarlordChange {
+  from: string | null
+  to: string
+  /** The ally the new warlord may not take, which is dropped. */
+  dropsAlly: Faction | null
+  /** The new warlord takes no synapse unit, so the chosen one is dropped. */
+  dropsSynapse: boolean
+  /** Main-deck cards that belong to the new warlord's squad (they come with it instead). */
+  removesCards: string[]
+  /** The deck is still named after the old warlord, so it takes the new one's name. */
+  renames: boolean
+}
+
 export interface AddResult {
   ok: boolean
   reason?: string
@@ -252,14 +266,43 @@ export function useDeckBuilder() {
     persist()
   }
 
-  /** Changes the warlord, dropping an ally or synapse the new warlord may not have. */
+  /**
+   * What changing to this warlord would do to the draft, for the confirmation dialog. The
+   * signature squad always follows the warlord.
+   */
+  function previewWarlordChange(card: BuilderCard): WarlordChange {
+    const d = store.value.draft
+    const newSquad = new Set((card.squad ?? []).map((m) => m.slug))
+    const old = warlord.value
+    return {
+      from: old?.name ?? null,
+      to: card.name,
+      dropsAlly:
+        d?.allyFaction && !allowedAllies(card).includes(d.allyFaction) ? d.allyFaction : null,
+      dropsSynapse: !!d?.synapse && !requiresSynapse(card),
+      removesCards: (d?.cards ?? [])
+        .filter((c) => newSquad.has(c.slug))
+        .map((c) => store.value.cards[c.slug]?.name ?? c.slug),
+      renames: !!d && !!old && d.name === old.name.slice(0, DECK_NAME_LIMIT),
+    }
+  }
+
+  /**
+   * Changes the warlord in place (the deck keeps its key, so saving updates it). The signature
+   * squad follows the new warlord; an ally or synapse it may not have is dropped, as are main-deck
+   * copies of its own squad cards; a deck still named after the old warlord takes the new name.
+   */
   function setWarlord(card: BuilderCard, squad: readonly BuilderCard[] = []): void {
     if (!store.value.draft) return start(card, squad)
+    const change = previewWarlordChange(card)
     remember([card, ...squad])
     const d = store.value.draft
+    const newSquad = new Set((card.squad ?? []).map((m) => m.slug))
     d.warlord = card.slug
-    if (d.allyFaction && !allowedAllies(card).includes(d.allyFaction)) d.allyFaction = null
-    if (!requiresSynapse(card)) d.synapse = null
+    if (change.dropsAlly) d.allyFaction = null
+    if (change.dropsSynapse) d.synapse = null
+    d.cards = d.cards.filter((c) => !newSquad.has(c.slug))
+    if (change.renames) d.name = card.name.slice(0, DECK_NAME_LIMIT)
     touch()
   }
 
@@ -556,6 +599,7 @@ export function useDeckBuilder() {
     setFormatData,
     loadFormat,
     start,
+    previewWarlordChange,
     setWarlord,
     loadDeck,
     loadImported,

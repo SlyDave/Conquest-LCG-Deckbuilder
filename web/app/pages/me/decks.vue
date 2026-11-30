@@ -1,42 +1,66 @@
 <script setup lang="ts">
-import type { DeckSummary } from '#shared/api/decks'
-import { fetchAllDecks } from '~/composables/useAllDecks'
+import type { DeckPage } from '#shared/api/decks'
 
 definePageMeta({ middleware: 'auth' })
 useSeoMeta({ title: 'My decks · Conquest Deckbuilder', robots: 'noindex' })
 
-const fetcher = import.meta.server ? useRequestFetch() : $fetch
-const { data, status, error, refresh } = await useAsyncData('my-decks', () =>
-  fetchAllDecks('/api/v1/me/decks', { sort: 'updated' }, fetcher as typeof $fetch),
-)
-
+const PAGE_SIZE = 20
 const FILTERS = [
-  { label: 'All', value: 'all' },
-  { label: 'Published', value: 'published' },
-  { label: 'Private', value: 'private' },
+  { label: 'All', value: 'all', visibility: undefined },
+  { label: 'Published', value: 'published', visibility: 'published' },
+  { label: 'Private', value: 'private', visibility: 'private,unlisted' },
 ] as const
 type Filter = (typeof FILTERS)[number]['value']
 const filter = ref<Filter>('all')
 const q = ref('')
+const search = ref('')
+const page = ref(1)
 
-const decks = computed<DeckSummary[]>(() => {
-  const needle = q.value.trim().toLowerCase()
-  return (data.value ?? []).filter(
-    (d) =>
-      (filter.value === 'all' ||
-        (filter.value === 'published'
-          ? d.visibility === 'published'
-          : d.visibility !== 'published')) &&
-      (!needle ||
-        d.name.toLowerCase().includes(needle) ||
-        d.warlord.name.toLowerCase().includes(needle)),
-  )
+// The name filter goes to the server, a moment after typing stops.
+let timer: ReturnType<typeof setTimeout> | undefined
+watch(q, (text) => {
+  clearTimeout(timer)
+  timer = setTimeout(() => (search.value = text.trim()), 300)
 })
-const counts = computed(() => ({
-  all: data.value?.length ?? 0,
-  published: data.value?.filter((d) => d.visibility === 'published').length ?? 0,
-  private: data.value?.filter((d) => d.visibility !== 'published').length ?? 0,
-}))
+onBeforeUnmount(() => clearTimeout(timer))
+watch([filter, search], () => (page.value = 1))
+
+const visibility = computed(() => FILTERS.find((f) => f.value === filter.value)?.visibility)
+
+// One page at a time from the deck search, limited to your own decks (drafts included).
+const { data, status, error, refresh } = await useFetch<DeckPage>('/api/v1/decks', {
+  key: 'my-decks',
+  query: computed(() => ({
+    owner: 'me',
+    sort: 'updated',
+    page: page.value,
+    pageSize: PAGE_SIZE,
+    ...(search.value ? { q: search.value } : {}),
+    ...(visibility.value ? { visibility: visibility.value } : {}),
+  })),
+})
+
+// Totals for the filter buttons: two one-item pages, read for their `total`.
+const fetcher = import.meta.server ? useRequestFetch() : $fetch
+const { data: totals, refresh: refreshTotals } = await useAsyncData('my-deck-counts', async () => {
+  const count = (visibility: string) =>
+    (fetcher as typeof $fetch)<DeckPage>('/api/v1/decks', {
+      query: { owner: 'me', visibility, pageSize: 1 },
+    }).then((p) => p.total)
+  const [published, unpublished] = await Promise.all([
+    count('published'),
+    count('private,unlisted'),
+  ])
+  return { all: published + unpublished, published, private: unpublished }
+})
+const counts = computed(() => totals.value ?? { all: 0, published: 0, private: 0 })
+const total = computed(() => data.value?.total ?? 0)
+const decks = computed(() => data.value?.items ?? [])
+
+function retry() {
+  void refresh()
+  void refreshTotals()
+}
 const { user } = useUser()
 </script>
 
@@ -80,7 +104,7 @@ const { user } = useUser()
         type="search"
         size="sm"
         icon="i-fas-magnifying-glass"
-        placeholder="Filter by name or warlord"
+        placeholder="Filter by deck name"
         aria-label="Filter my decks"
         class="ms-auto w-full sm:w-64"
       />
@@ -92,13 +116,17 @@ const { user } = useUser()
         label="Try again"
         color="neutral"
         variant="outline"
-        @click="() => refresh()"
+        @click="retry"
       />
     </PlatePanel>
     <div v-else-if="status === 'pending' && !data" class="grid place-items-center py-20">
       <ServoSkullLoader label="Opening the armoury…" />
     </div>
-    <PlatePanel v-else-if="counts.all === 0" title="No decks yet" eyebrow="Empty armoury">
+    <PlatePanel
+      v-else-if="counts.all === 0 && total === 0 && !search && filter === 'all'"
+      title="No decks yet"
+      eyebrow="Empty armoury"
+    >
       <p class="text-muted">
         Choose a warlord and start building, or import a list from elsewhere.
       </p>
@@ -122,6 +150,9 @@ const { user } = useUser()
         />
       </li>
     </ul>
+    <div v-if="total > PAGE_SIZE" class="mt-8 flex justify-center">
+      <UPagination v-model:page="page" :items-per-page="PAGE_SIZE" :total="total" />
+    </div>
     <p v-if="user" class="mt-6 text-sm text-muted">
       Your public profile:
       <NuxtLink

@@ -90,9 +90,11 @@ useSeoMeta({
         </PlatePanel>
         <PlatePanel
           v-if="p.faqs.length || p.clarifications.length"
+          id="rulings"
           title="Rulings"
           eyebrow="FAQ & clarifications"
           :rivets="false"
+          class="scroll-mt-24"
         >
           <div class="space-y-6">
             <FaqEntry v-for="f in p.faqs" :key="f.position" :faq="f" :current-slug="p.slug" />

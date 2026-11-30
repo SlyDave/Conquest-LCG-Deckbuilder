@@ -62,7 +62,9 @@ useSeoMeta({
       <h1 class="stencil text-3xl sm:text-4xl">Rules FAQ &amp; deck building</h1>
       <p class="mt-3 text-lg text-toned">
         Everything the deck builder checks, in plain English. Rulings for individual cards and
-        planets are on each card’s page.
+        planets are on each card’s page; the
+        <NuxtLink to="/rulings" class="text-primary hover:underline">rulings index</NuxtLink>
+        lists them all.
       </p>
     </header>
 
@@ -266,11 +268,23 @@ useSeoMeta({
           <PlatePanel :rivets="false">
             <p class="text-toned">
               Official FAQ entries, Apoka clarifications and errata are listed on each card’s and
-              planet’s own page, along with rulings on other cards that mention it. Search for a
-              card to read its rulings.
+              planet’s own page, along with rulings on other cards that mention it. The rulings
+              index lists every card and planet that has any.
             </p>
             <div class="mt-4 flex flex-wrap gap-3">
-              <UButton to="/cards" icon="i-fas-magnifying-glass" label="Search cards" />
+              <UButton
+                to="/rulings"
+                icon="i-fas-gavel"
+                label="Rulings index"
+                data-testid="rulings-index-link"
+              />
+              <UButton
+                to="/cards"
+                icon="i-fas-magnifying-glass"
+                label="Search cards"
+                color="neutral"
+                variant="outline"
+              />
               <UButton
                 to="/planets"
                 icon="i-fas-earth-europe"

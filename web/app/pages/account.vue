@@ -4,7 +4,7 @@ import type { PublicProfile } from '#shared/api/users'
 definePageMeta({ middleware: 'auth' })
 
 const route = useRoute()
-const { user, profile: headerProfile, signOut } = useUser()
+const { user, setProfile, signOut } = useUser()
 const username = computed(() => user.value?.username ?? '')
 
 const { data: profile, error } = await useFetch<PublicProfile>(
@@ -17,11 +17,11 @@ const welcome = computed(() => route.query.welcome === '1')
 
 function onSaved(next: PublicProfile) {
   profile.value = next
-  headerProfile.value = { displayName: next.displayName, avatar: next.avatar }
+  setProfile({ displayName: next.displayName, avatar: next.avatar })
 }
 function onAvatar(avatar: string | null) {
   if (profile.value) profile.value = { ...profile.value, avatar }
-  headerProfile.value = { displayName: profile.value?.displayName ?? null, avatar }
+  setProfile({ avatar })
 }
 
 const memberSince = computed(() =>
@@ -90,9 +90,10 @@ useSeoMeta({ title: 'Account · Conquest Deckbuilder', robots: 'noindex' })
             <dt class="text-muted">Member since</dt>
             <dd>{{ memberSince }}</dd>
           </template>
-          <dt class="text-muted">Password</dt>
-          <dd>Changing your password is coming soon.</dd>
         </dl>
+        <USeparator class="my-5" />
+        <h3 class="mb-3 font-semibold text-highlighted">Change password</h3>
+        <AuthPasswordForm />
         <template #footer>
           <div class="flex flex-wrap justify-between gap-3">
             <UButton

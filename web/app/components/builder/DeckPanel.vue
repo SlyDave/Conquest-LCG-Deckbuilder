@@ -113,7 +113,10 @@ function inc(slug: string) {
           />
           <FactionChip :faction="warlord.faction" size="sm" />
         </p>
+        <!-- A saved deck changes warlord in place; a new draft simply starts again. -->
+        <BuilderWarlordChange v-if="draft.key" @notice="emit('notice', $event)" />
         <UButton
+          v-else
           to="/builder"
           size="xs"
           color="neutral"

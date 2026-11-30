@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import type { SessionUser } from '#shared/api/auth'
+import type { AuthUser } from '#shared/api/auth'
 import type { ClientProblem } from '~/utils/problem'
 
 /** Username + password sign-in. Emits `signed-in` with the session user. */
-const emit = defineEmits<{ 'signed-in': [user: SessionUser] }>()
+const emit = defineEmits<{ 'signed-in': [user: AuthUser] }>()
 
 // Mirrors the API's LoginBody: anything that could be a credential is accepted here, so a
 // wrong one reads as a failed sign-in rather than a validation error.
@@ -25,7 +25,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   problem.value = null
   pending.value = true
   try {
-    const data = await $fetch<{ user: SessionUser }>('/api/v1/auth/login', {
+    const data = await $fetch<{ user: AuthUser }>('/api/v1/auth/login', {
       method: 'POST',
       body: event.data,
     })

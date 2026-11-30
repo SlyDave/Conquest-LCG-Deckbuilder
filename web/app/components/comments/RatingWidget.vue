@@ -8,7 +8,7 @@ const props = defineProps<{
   rating: { average: number | null; count: number }
 }>()
 
-const { loggedIn, signIn } = useUser()
+const { user, loggedIn, signIn } = useUser()
 const toast = useToast()
 const state = ref({ ...props.rating })
 const mine = ref<number | null>(null)
@@ -18,6 +18,27 @@ watch(
   () => props.rating,
   (r) => (state.value = { ...r }),
 )
+
+type RatingState = { rating: { average: number | null; count: number }; mine: number | null }
+const ratingUrl = computed(() => `/api/v1/cards/${encodeURIComponent(props.slug)}/rating`)
+
+/** Your own stars come from GET …/rating, so they are there again after a reload. */
+async function loadMine() {
+  if (!loggedIn.value) {
+    mine.value = null
+    return
+  }
+  try {
+    const result = await $fetch<RatingState>(ratingUrl.value)
+    state.value = result.rating
+    mine.value = result.mine
+  } catch {
+    // Leave the average from the card page; the stars still work.
+  }
+}
+onMounted(() => {
+  watch([() => user.value?.id, () => props.slug], () => void loadMine(), { immediate: true })
+})
 
 const shown = computed(() => hover.value ?? mine.value ?? state.value.average ?? 0)
 function starIcon(n: number) {
@@ -29,10 +50,7 @@ async function rate(stars: number) {
   if (!loggedIn.value) return signIn()
   busy.value = true
   try {
-    const result = await $fetch<{
-      rating: { average: number | null; count: number }
-      mine: number | null
-    }>(`/api/v1/cards/${encodeURIComponent(props.slug)}/rating`, { method: 'PUT', body: { stars } })
+    const result = await $fetch<RatingState>(ratingUrl.value, { method: 'PUT', body: { stars } })
     state.value = result.rating
     mine.value = result.mine
     toast.add({ title: `You rated it ${stars} out of 5`, icon: 'i-fas-star', color: 'success' })
@@ -50,10 +68,7 @@ async function rate(stars: number) {
 async function unrate() {
   busy.value = true
   try {
-    const result = await $fetch<{
-      rating: { average: number | null; count: number }
-      mine: number | null
-    }>(`/api/v1/cards/${encodeURIComponent(props.slug)}/rating`, { method: 'DELETE' })
+    const result = await $fetch<RatingState>(ratingUrl.value, { method: 'DELETE' })
     state.value = result.rating
     mine.value = null
   } catch (e) {

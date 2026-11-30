@@ -2,7 +2,7 @@
 import { MAIN_NAV } from '~/utils/navigation'
 
 const route = useRoute()
-const { user, profile, loggedIn, loadProfile, signOut } = useUser()
+const { user, loggedIn, signOut } = useUser()
 // Come back here after signing in (but not to the sign-in pages themselves).
 const signInTo = computed(() => {
   const back = safeRedirect(route.fullPath)
@@ -10,17 +10,6 @@ const signInTo = computed(() => {
 })
 const mobileOpen = ref(false)
 const menuId = useId()
-
-// The session itself comes from the server render; the avatar loads afterwards.
-onMounted(() => {
-  watch(
-    () => user.value?.id,
-    (id) => {
-      if (id && !profile.value) void loadProfile()
-    },
-    { immediate: true },
-  )
-})
 
 // Close the mobile menu on navigation and on Escape.
 watch(
@@ -40,7 +29,7 @@ const more = MAIN_NAV.find((item) => item.children)
 const moreItems = computed(() =>
   (more?.children ?? []).map((child) => ({ label: child.label, icon: child.icon, to: child.to })),
 )
-const displayName = computed(() => profile.value?.displayName || user.value?.username || '')
+const displayName = computed(() => user.value?.displayName || user.value?.username || '')
 const userItems = computed(() => {
   const username = user.value?.username ?? ''
   return [
@@ -55,7 +44,7 @@ const userItems = computed(() => {
   ]
 })
 const avatarProps = computed(() => ({
-  src: profile.value?.avatar ?? undefined,
+  src: user.value?.avatar ?? undefined,
   alt: user.value?.username ?? '',
 }))
 

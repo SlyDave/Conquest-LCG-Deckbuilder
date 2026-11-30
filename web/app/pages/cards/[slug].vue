@@ -414,9 +414,11 @@ useHead({
         <!-- Rulings -->
         <PlatePanel
           v-if="hasRulings"
+          id="rulings"
           title="Rulings"
           eyebrow="FAQ & clarifications"
           :rivets="false"
+          class="scroll-mt-24"
           data-testid="rulings"
         >
           <div class="space-y-6">

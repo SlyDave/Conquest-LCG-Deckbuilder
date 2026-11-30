@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { Password, Username, type SessionUser } from '#shared/api/auth'
+import { Password, Username, type AuthUser } from '#shared/api/auth'
 import type { ClientProblem } from '~/utils/problem'
 
 /** Account creation with the API's own username and password rules. */
-const emit = defineEmits<{ registered: [user: SessionUser] }>()
+const emit = defineEmits<{ registered: [user: AuthUser] }>()
 
 const schema = z
   .object({ username: Username, password: Password, confirm: z.string() })
@@ -27,7 +27,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   problem.value = null
   pending.value = true
   try {
-    const data = await $fetch<{ user: SessionUser }>('/api/v1/auth/register', {
+    const data = await $fetch<{ user: AuthUser }>('/api/v1/auth/register', {
       method: 'POST',
       body: { username: event.data.username, password: event.data.password },
     })

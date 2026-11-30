@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { BUILDER_STORAGE_KEY, useDeckBuilder } from '~/composables/useDeckBuilder'
 import { summary } from './fixtures'
-import { squadCard, warlordCard } from './deck-fixtures'
+import { sampleDeck, squadCard, warlordCard } from './deck-fixtures'
 
 function fresh() {
   localStorage.clear()
@@ -95,6 +95,56 @@ describe('deck builder state', () => {
     expect(builder.draft.value?.allyFaction).toBeNull()
     expect(builder.allies.value).toEqual([])
     expect(builder.needsSynapse.value).toBe(true)
+  })
+
+  it('changes a saved deck’s warlord in place, swapping the squad', () => {
+    const builder = useDeckBuilder()
+    builder.loadDeck(sampleDeck({ name: 'Captain Cato Sicarius', isOwner: true }))
+    const scout = summary({ slug: 'scout', name: 'Scout' })
+    builder.add(scout)
+    // A card that will belong to the new warlord's squad.
+    const ardent = summary({ slug: 'ardent-auxiliaries', name: 'Ardent Auxiliaries' })
+    builder.remember([ardent])
+    builder.setQuantity('ardent-auxiliaries', 2)
+
+    const farseer = warlordCard({
+      slug: 'test-farseer',
+      name: 'Test Farseer',
+      faction: 'eldar',
+      squad: [{ slug: 'ardent-auxiliaries', quantity: 4 }],
+    })
+    const preview = builder.previewWarlordChange(farseer)
+    expect(preview).toMatchObject({
+      from: 'Captain Cato Sicarius',
+      to: 'Test Farseer',
+      dropsAlly: 'astra-militarum',
+      dropsSynapse: false,
+      removesCards: ['Ardent Auxiliaries'],
+      renames: true,
+    })
+
+    builder.setWarlord(farseer, [ardent])
+    const d = builder.draft.value!
+    expect(d.key).toBe('abcDEF123456')
+    expect(d.warlord).toBe('test-farseer')
+    expect(d.name).toBe('Test Farseer')
+    expect(d.allyFaction).toBeNull()
+    expect(d.dirty).toBe(true)
+    expect(d.cards.map((c) => c.slug)).not.toContain('ardent-auxiliaries')
+    expect(d.cards.map((c) => c.slug)).toContain('scout')
+    expect(builder.squad.value.map((m) => [m.slug, m.quantity])).toEqual([
+      ['ardent-auxiliaries', 4],
+    ])
+  })
+
+  it('keeps a deck name of its own when the warlord changes', () => {
+    const builder = useDeckBuilder()
+    builder.start(warlordCard(), [squadCard()])
+    builder.update({ name: 'My Own Name' })
+    const other = warlordCard({ slug: 'other-warlord', name: 'Other Warlord', squad: [] })
+    expect(builder.previewWarlordChange(other).renames).toBe(false)
+    builder.setWarlord(other)
+    expect(builder.draft.value?.name).toBe('My Own Name')
   })
 
   it('persists the draft to localStorage and restores it after a refresh', () => {

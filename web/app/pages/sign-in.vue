@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SessionUser } from '#shared/api/auth'
+import type { AuthUser } from '#shared/api/auth'
 
 const route = useRoute()
 const redirect = computed(() => safeRedirect(route.query.redirect))
@@ -13,7 +13,7 @@ const registerLink = computed(() => ({
   query: redirect.value === '/' ? {} : { redirect: redirect.value },
 }))
 
-async function onSignedIn(user: SessionUser) {
+async function onSignedIn(user: AuthUser) {
   setUser(user)
   await navigateTo(redirect.value, { replace: true })
 }
