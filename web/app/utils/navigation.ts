@@ -20,6 +20,8 @@ export const MAIN_NAV: NavItem[] = [
       { label: 'Planets', to: '/planets', icon: 'i-fas-earth-europe' },
       { label: 'Packs & cycles', to: '/packs', icon: 'i-fas-layer-group' },
       { label: 'Card creator', to: '/card-creator', icon: 'i-fas-paintbrush' },
+      { label: 'Print proxies', to: '/print', icon: 'i-fas-print' },
+      { label: 'Recent comments', to: '/comments', icon: 'i-fas-comments' },
       { label: 'About this site', to: '/about', icon: 'i-fas-circle-info' },
       { label: 'Style guide', to: '/styleguide', icon: 'i-fas-gear' },
     ],

@@ -105,11 +105,39 @@ const banStatus = computed(() => {
   return all.map((f) => ({ slug: f.slug, name: f.name, ban: banned.get(f.slug) ?? null }))
 })
 
-const rating = computed(() => c.value.rating)
-const stars = computed(() => {
-  const avg = rating.value.average ?? 0
-  return [1, 2, 3, 4, 5].map((n) => (avg >= n - 0.25 ? 'full' : avg >= n - 0.75 ? 'half' : 'empty'))
+// Count one view per page visit (client only, fire and forget).
+onMounted(() => {
+  void $fetch(`/api/v1/cards/${encodeURIComponent(c.value.slug)}/view`, { method: 'POST' }).catch(
+    () => undefined,
+  )
 })
+
+// "Add to deck": warlords start a deck; other cards go into the draft in progress.
+const builder = useDeckBuilder()
+const toast = useToast()
+const hasDraft = ref(false)
+onMounted(() => {
+  builder.hydrate()
+  hasDraft.value = !!builder.draft.value
+})
+function addToDraft() {
+  const result = builder.add(c.value)
+  toast.add(
+    result.ok
+      ? {
+          title: `${c.value.name} added to “${builder.draft.value?.name || 'your deck'}”`,
+          icon: 'i-fas-check',
+          color: 'success',
+          actions: [
+            {
+              label: 'Open the builder',
+              to: builder.draft.value?.key ? `/builder/${builder.draft.value.key}` : '/builder/new',
+            },
+          ],
+        }
+      : { title: 'Not added', description: result.reason, color: 'warning' },
+  )
+}
 
 const hasRulings = computed(
   () => c.value.faqs.length + c.value.clarifications.length + c.value.mentionedInFaqs.length > 0,
@@ -229,6 +257,24 @@ useHead({
             />
             <UBadge v-if="c.isPledge" color="secondary" variant="solid" label="Pledge" />
             <BannedMarker v-if="c.banned" />
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2" data-testid="add-to-deck">
+            <UButton
+              v-if="c.type === 'warlord'"
+              :to="{ path: '/builder/new', query: { warlord: c.slug } }"
+              icon="i-fas-pen-to-square"
+              :label="`Build a deck with ${c.name}`"
+            />
+            <ClientOnly v-else-if="c.type !== 'token' && c.loyalty !== 'signature'">
+              <UButton
+                v-if="hasDraft"
+                color="neutral"
+                variant="outline"
+                icon="i-fas-plus"
+                label="Add to my deck in progress"
+                @click="addToDraft"
+              />
+            </ClientOnly>
           </div>
         </header>
 
@@ -466,33 +512,12 @@ useHead({
             </PlatePanel>
 
             <PlatePanel title="Rating" :rivets="false">
-              <div class="flex items-center gap-3">
-                <span
-                  class="flex gap-0.5 text-gilt-400"
-                  :aria-label="
-                    rating.average === null
-                      ? 'Not yet rated'
-                      : `Rated ${rating.average.toFixed(1)} out of 5`
-                  "
-                  role="img"
-                >
-                  <template v-for="(s, i) in stars" :key="i">
-                    <UIcon v-if="s === 'full'" name="i-fas-star" class="size-5" />
-                    <UIcon v-else-if="s === 'half'" name="i-fas-star-half-stroke" class="size-5" />
-                    <UIcon v-else name="i-far-star" class="size-5 opacity-50" />
-                  </template>
-                </span>
-                <span class="text-sm text-muted">
-                  <template v-if="rating.average === null">Not yet rated</template>
-                  <template v-else>
-                    {{ rating.average.toFixed(1) }} from {{ rating.count }}
-                    {{ rating.count === 1 ? 'rating' : 'ratings' }}
-                  </template>
-                </span>
-              </div>
+              <CommentsRatingWidget :slug="c.slug" :rating="c.rating" />
             </PlatePanel>
           </div>
         </div>
+
+        <CommentsCommentThread kind="card" :target-key="c.slug" />
 
         <nav
           v-if="c.neighbours.previous || c.neighbours.next"

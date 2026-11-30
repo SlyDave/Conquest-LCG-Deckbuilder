@@ -47,7 +47,8 @@ const userItems = computed(() => {
     [{ label: displayName.value, avatar: avatarProps.value, type: 'label' as const }],
     [
       { label: 'Profile', icon: 'i-fas-user', to: `/users/${encodeURIComponent(username)}` },
-      { label: 'My decks', icon: 'i-fas-book', to: '/decks/mine' },
+      { label: 'My decks', icon: 'i-fas-book', to: '/me/decks' },
+      { label: 'Liked decks', icon: 'i-fas-heart', to: '/me/liked' },
       { label: 'Account', icon: 'i-fas-gear', to: '/account' },
     ],
     [{ label: 'Sign out', icon: 'i-fas-right-from-bracket', onSelect: () => void signOut() }],
@@ -203,7 +204,7 @@ function isActive(to: string) {
                 block
                 icon="i-fas-book"
                 label="My decks"
-                to="/decks/mine"
+                to="/me/decks"
                 color="neutral"
                 variant="outline"
               />

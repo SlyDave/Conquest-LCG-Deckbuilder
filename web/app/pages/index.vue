@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeckPage } from '#shared/api/decks'
 import { FACTIONS, FACTION_SLUGS } from '~/utils/factions'
 
 useSeoMeta({
@@ -22,13 +23,20 @@ const { data: formats } = useLazyFetch<{ items: { slug: string; bannedCount: num
   '/api/v1/formats',
   { key: 'formats' },
 )
+const { data: latestDecks, status: latestStatus } = useLazyFetch<DeckPage>('/api/v1/decks', {
+  key: 'home-latest-decks',
+  query: { sort: 'published', pageSize: 6 },
+})
 const number = new Intl.NumberFormat('en-GB')
 const archiveRows = computed(() => [
   { label: 'Factions', value: FACTION_SLUGS.filter((s) => s !== 'neutral').length },
   { label: 'Warlords', value: warlords.value ? number.format(warlords.value.total) : '…' },
   { label: 'Cards indexed', value: allCards.value ? number.format(allCards.value.total) : '…' },
   { label: 'Ban lists', value: formats.value ? formats.value.items.length : '…' },
-  { label: 'Decks published', value: 'pending' },
+  {
+    label: 'Decks published',
+    value: latestDecks.value ? number.format(latestDecks.value.total) : '…',
+  },
 ])
 
 const heroCards = [
@@ -108,8 +116,15 @@ const heroCards = [
           />
         </div>
         <div class="grid gap-4 md:grid-cols-[2fr_1fr]">
-          <PlatePanel title="Deck archive" eyebrow="Awaiting transmission">
-            <ul class="divide-y divide-(--rule-soft)">
+          <PlatePanel
+            title="Deck archive"
+            eyebrow="Fresh from the forge"
+            data-testid="latest-decks"
+          >
+            <ul
+              v-if="!latestDecks && latestStatus !== 'error'"
+              class="divide-y divide-(--rule-soft)"
+            >
               <li v-for="n in 3" :key="n" class="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
                 <USkeleton class="h-12 w-9 shrink-0 rounded-(--ui-radius)" />
                 <div class="flex-1 space-y-2">
@@ -118,13 +133,26 @@ const heroCards = [
                 </div>
               </li>
             </ul>
-            <p class="mt-4 text-sm text-muted">
-              Published decks will appear here once deck sharing opens.
+            <ul
+              v-else-if="latestDecks?.items.length"
+              class="-my-3 grid divide-(--rule-soft) sm:grid-cols-2 sm:gap-x-6"
+            >
+              <li
+                v-for="deck in latestDecks.items"
+                :key="deck.key"
+                class="border-b border-(--rule-soft) last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0"
+              >
+                <DeckRow :deck="deck" compact />
+              </li>
+            </ul>
+            <p v-else class="text-sm text-muted">
+              No decks have been published yet.
+              <NuxtLink to="/builder" class="text-primary hover:underline">Be the first.</NuxtLink>
             </p>
           </PlatePanel>
           <CogitatorPanel title="Archive status" :rows="archiveRows">
-            <p class="mt-4 opacity-80">&gt; Awaiting deck uplink…</p>
-            <p class="opacity-60">&gt; Standing by for transmissions from the Traxis sector.</p>
+            <p class="mt-4 opacity-80">&gt; Deck uplink established.</p>
+            <p class="opacity-60">&gt; Receiving transmissions from the Traxis sector.</p>
           </CogitatorPanel>
         </div>
       </section>
