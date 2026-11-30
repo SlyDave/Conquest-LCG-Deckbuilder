@@ -33,7 +33,7 @@ const base = computed(
     `/api/v1/${props.kind === 'card' ? 'cards' : 'decks'}/${encodeURIComponent(props.targetKey)}/comments`,
 )
 
-const { data, status, error, refresh } = useFetch<CommentPage>(base, {
+const { data, error, refresh } = useFetch<CommentPage>(base, {
   key: `comments-${props.kind}-${props.targetKey}`,
   query: computed(() => ({ page: page.value, pageSize: PAGE_SIZE })),
   server: false,
