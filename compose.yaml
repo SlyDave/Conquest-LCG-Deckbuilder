@@ -9,7 +9,8 @@ services:
         - fontawesome_token
     environment:
       FONTAWESOME_PACKAGE_TOKEN: ${FONTAWESOME_PACKAGE_TOKEN:?Set FONTAWESOME_PACKAGE_TOKEN in .env}
-      NUXT_SESSION_PASSWORD: ${NUXT_SESSION_PASSWORD:-}
+      NUXT_APP_SECRET: ${NUXT_APP_SECRET:-}
+      NUXT_TRUST_PROXY: ${NUXT_TRUST_PROXY:-false}
       DATABASE_URL: /app/.data/conquest.sqlite
     ports:
       - '3000:3000'

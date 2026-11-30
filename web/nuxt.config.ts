@@ -16,7 +16,14 @@ const faCollections = ['fas', 'far', 'fal', 'fad'].map((prefix) => ({
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-30',
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@nuxt/eslint', '@nuxt/test-utils/module'],
+  modules: ['@nuxt/ui', '@nuxt/eslint', '@nuxt/test-utils/module', 'nuxt-auth-utils'],
+  runtimeConfig: {
+    // Sealed session cookie (nuxt-auth-utils); the seal key derives from NUXT_APP_SECRET.
+    session: { maxAge: 60 * 60 * 24 * 30 },
+    // Trust X-Forwarded-For for client IPs (rate limiting). Set NUXT_TRUST_PROXY=true only
+    // behind a reverse proxy you control.
+    trustProxy: false,
+  },
   css: ['~/assets/css/main.css'],
   typescript: { strict: true, typeCheck: false },
   nitro: {
