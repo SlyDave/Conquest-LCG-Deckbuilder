@@ -14,6 +14,8 @@ const PROBLEM_RESPONSES: Record<400 | ProblemStatus, { name: string; description
   403: { name: 'Forbidden', description: 'Signed in, but not allowed to do this.' },
   404: { name: 'NotFound', description: 'No such resource.' },
   409: { name: 'Conflict', description: 'The request conflicts with existing data.' },
+  413: { name: 'ContentTooLarge', description: 'The upload is too large.' },
+  415: { name: 'UnsupportedMediaType', description: 'The upload is not an accepted type.' },
   429: { name: 'TooManyRequests', description: 'Rate limit reached; see `Retry-After`.' },
 }
 
@@ -121,7 +123,8 @@ export function buildOpenApiDocument(contracts: readonly ApiContract[] = allCont
         : {}),
     }
     const problemStatuses = new Set<400 | ProblemStatus>(contract.problems ?? [])
-    if (!legacy && (contract.params || contract.query || contract.body)) problemStatuses.add(400)
+    if (!legacy && (contract.params || contract.query || contract.body || contract.upload))
+      problemStatuses.add(400)
     for (const code of [...problemStatuses].sort()) {
       responses[String(code)] = {
         $ref: `#/components/responses/${PROBLEM_RESPONSES[code].name}`,
@@ -134,6 +137,29 @@ export function buildOpenApiDocument(contracts: readonly ApiContract[] = allCont
       ...(contract.description ? { description: contract.description } : {}),
       tags: [...contract.tags],
       parameters: parameters(contract, components),
+      ...(contract.upload
+        ? {
+            requestBody: {
+              required: true,
+              content: {
+                'multipart/form-data': {
+                  schema: {
+                    type: 'object',
+                    required: [contract.upload.field],
+                    properties: {
+                      [contract.upload.field]: {
+                        type: 'string',
+                        contentMediaType: contract.upload.mediaTypes.join(', '),
+                        maxLength: contract.upload.maxBytes,
+                        description: `One of ${contract.upload.mediaTypes.join(', ')}; at most ${contract.upload.maxBytes} bytes`,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          }
+        : {}),
       ...(contract.body
         ? {
             requestBody: {

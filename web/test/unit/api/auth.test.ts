@@ -191,6 +191,11 @@ describe('GET /api/v1/users/{username}', () => {
       bio: 'Hero of the Imperium',
       createdAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
       publishedDeckCount: 1,
+      stats: {
+        factions: [{ faction: 'space-marines', count: 1 }],
+        topWarlords: [{ slug: 'captain-cato-sicarius', name: 'Captain Cato Sicarius', count: 1 }],
+        latestDeck: expect.objectContaining({ key: 'pub-1', name: 'One' }),
+      },
     })
     expect((await new ApiClient(db).get('/api/v1/users/nobody')).status).toBe(404)
   })

@@ -51,6 +51,19 @@ export function listRouteFiles(dir = apiDir): RouteFile[] {
     .sort((a, b) => a.file.localeCompare(b.file))
 }
 
+/** Static segments before parameters, as Nitro's router matches (`cards/legal` before `cards/{slug}`). */
+function byRouterPriority(a: RouteFile, b: RouteFile): number {
+  const segments = (r: RouteFile) => r.path.split('/')
+  const [sa, sb] = [segments(a), segments(b)]
+  for (let i = 0; i < Math.min(sa.length, sb.length); i++) {
+    const pa = sa[i]!.startsWith('{') ? 1 : 0
+    const pb = sb[i]!.startsWith('{') ? 1 : 0
+    if (pa !== pb) return pa - pb
+    if (sa[i] !== sb[i]) return sa[i]!.localeCompare(sb[i]!)
+  }
+  return sa.length - sb.length || a.file.localeCompare(b.file)
+}
+
 export const normalisePath = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path)
 
 function matchRoute(route: RouteFile, method: string, pathname: string) {
@@ -73,8 +86,8 @@ export interface TestResponse<T = unknown> {
 
 export interface RequestOptions {
   body?: unknown
-  /** Raw body text, sent as-is (for malformed JSON). */
-  rawBody?: string
+  /** Raw body, sent as-is (malformed JSON, multipart uploads). */
+  rawBody?: string | Uint8Array | FormData
   headers?: Record<string, string>
   ip?: string
 }
@@ -93,7 +106,7 @@ type Loose = any
  */
 export class ApiClient {
   readonly cookies = new Map<string, string>()
-  private routes = listRouteFiles()
+  private routes = listRouteFiles().sort(byRouterPriority)
 
   constructor(private readonly db: Db) {}
 
@@ -118,7 +131,7 @@ export class ApiClient {
     if (this.cookies.size > 0) {
       headers.set('cookie', [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; '))
     }
-    let body: string | undefined = options.rawBody
+    let body: RequestOptions['rawBody'] = options.rawBody
     if (options.body !== undefined) {
       body = JSON.stringify(options.body)
       headers.set('content-type', 'application/json')
@@ -152,6 +165,18 @@ export class ApiClient {
     return this.request<T>('POST', url, { ...options, body })
   }
 
+  put<T = Loose>(url: string, body?: unknown, options?: RequestOptions) {
+    return this.request<T>('PUT', url, { ...options, body })
+  }
+
+  patch<T = Loose>(url: string, body?: unknown, options?: RequestOptions) {
+    return this.request<T>('PATCH', url, { ...options, body })
+  }
+
+  delete<T = Loose>(url: string, options?: RequestOptions) {
+    return this.request<T>('DELETE', url, options)
+  }
+
   private storeCookies(headers: Headers) {
     for (const cookie of headers.getSetCookie()) {
       const [pair, ...attributes] = cookie.split(';')
@@ -163,4 +188,61 @@ export class ApiClient {
       else this.cookies.set(name, value)
     }
   }
+}
+
+let signUps = 0
+
+/**
+ * Registers a user through the API (from its own address, so the sign-up limit never trips) and
+ * returns a client signed in as them. With `role`, the role is set before signing in again.
+ */
+export async function signedInClient(
+  db: Db,
+  username: string,
+  role?: 'user' | 'moderator' | 'admin',
+): Promise<ApiClient & { userId: string }> {
+  const api = new ApiClient(db)
+  const ip = `198.51.100.${(signUps++ % 250) + 1}`
+  const password = 'a long enough test password'
+  const res = await api.post('/api/v1/auth/register', { username, password }, { ip })
+  if (res.status !== 201) throw new Error(`Sign-up failed: ${JSON.stringify(res.body)}`)
+  if (role && role !== 'user') {
+    const { users } = await import('../../../server/db/schema')
+    const { eq } = await import('drizzle-orm')
+    db.update(users).set({ role }).where(eq(users.id, res.body.user.id)).run()
+    await api.post('/api/v1/auth/login', { username, password }, { ip })
+  }
+  return Object.assign(api, { userId: res.body.user.id as string })
+}
+
+/** Legal, unbanned main-deck cards for a warlord, picked with the builder's own card filter. */
+export async function fillDeck(
+  api: ApiClient,
+  warlord: string,
+  options: { ally?: string; count?: number; exclude?: string[] } = {},
+): Promise<{ slug: string; quantity: number }[]> {
+  let remaining = options.count ?? 42
+  const lines: { slug: string; quantity: number }[] = []
+  for (let page = 1; remaining > 0; page++) {
+    const params = new URLSearchParams({
+      warlord,
+      type: 'army,event,support,attachment',
+      isPledge: 'false',
+      pageSize: '100',
+      page: String(page),
+      ...(options.ally ? { ally: options.ally } : {}),
+    })
+    const res = await api.get(`/api/v1/cards/legal?${params}`)
+    if (res.status !== 200 || res.body.items.length === 0) {
+      throw new Error(`Not enough legal cards for ${warlord}`)
+    }
+    for (const item of res.body.items) {
+      if (remaining === 0) break
+      if (item.warnings.length > 0 || options.exclude?.includes(item.card.slug)) continue
+      const quantity = Math.min(item.maxCopies, remaining)
+      lines.push({ slug: item.card.slug, quantity })
+      remaining -= quantity
+    }
+  }
+  return lines
 }

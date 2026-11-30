@@ -64,6 +64,13 @@ export const rateLimiter = new RateLimiter()
 export const RATE_LIMITS = {
   login: { name: 'auth:login', limit: 10, windowMs: 15 * 60_000 },
   register: { name: 'auth:register', limit: 5, windowMs: 60 * 60_000 },
+  commentPerMinute: { name: 'comment:minute', limit: 5, windowMs: 60_000 },
+  commentPerHour: { name: 'comment:hour', limit: 30, windowMs: 60 * 60_000 },
+  deckCreate: { name: 'deck:create', limit: 60, windowMs: 60 * 60_000 },
+  deckImport: { name: 'deck:import', limit: 30, windowMs: 60_000 },
+  avatar: { name: 'avatar:upload', limit: 10, windowMs: 60 * 60_000 },
+  /** One counted view per client and card each hour; extra views are ignored, not refused. */
+  cardView: { name: 'card:view', limit: 1, windowMs: 60 * 60_000 },
 } satisfies Record<string, RateLimitRule>
 
 /**
@@ -88,4 +95,16 @@ export function enforceRateLimit(
 ): void {
   const result = limiter.hit(rule, clientAddress(event))
   if (!result.allowed) throw problems.rateLimited(result.retryAfter)
+}
+
+/** Counts a signed-in user's request against a rule (per account rather than per address). */
+export function enforceUserRateLimit(
+  userId: string,
+  rules: readonly RateLimitRule[],
+  limiter: RateLimiter = rateLimiter,
+): void {
+  for (const rule of rules) {
+    const result = limiter.hit(rule, `user:${userId}`)
+    if (!result.allowed) throw problems.rateLimited(result.retryAfter)
+  }
 }

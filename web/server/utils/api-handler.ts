@@ -12,7 +12,7 @@ import type { ApiContract } from '../../shared/api/contract'
 import type { Problem, ProblemFieldError } from '../../shared/api/problem'
 import type { Db } from '../db/client'
 import { getDb } from './db'
-import { problems, toApiProblem, type ApiProblem } from './problem'
+import { ApiProblem, problems, toApiProblem } from './problem'
 
 export interface ApiHandlerContext<
   Params extends z.ZodObject,
@@ -129,6 +129,12 @@ function validate(
 }
 
 async function readJsonBody(event: RequestEvent): Promise<unknown> {
+  // JSON only: a cross-site HTML form cannot send it, which keeps writes CSRF-safe alongside
+  // the SameSite session cookie.
+  const type = event.req.headers.get('content-type') ?? ''
+  if (event.req.body !== null && !/^application\/([\w.+-]+\+)?json\b/i.test(type)) {
+    throw new ApiProblem(415, 'Send the request body as JSON (Content-Type: application/json).')
+  }
   try {
     return await readBody(event)
   } catch (error) {

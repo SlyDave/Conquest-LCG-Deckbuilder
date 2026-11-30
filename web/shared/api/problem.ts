@@ -38,4 +38,6 @@ export const PROBLEM_TYPES = {
   invalidCredentials: 'urn:conquest:problem:invalid-credentials',
   usernameTaken: 'urn:conquest:problem:username-taken',
   rateLimited: 'urn:conquest:problem:rate-limited',
+  deckInvalid: 'urn:conquest:problem:deck-invalid',
+  invalidUpload: 'urn:conquest:problem:invalid-upload',
 } as const

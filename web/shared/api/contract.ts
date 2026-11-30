@@ -3,7 +3,7 @@ import type { z } from 'zod'
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 /** Error responses a route may produce besides validation failures (always documented). */
-export type ProblemStatus = 401 | 403 | 404 | 409 | 429
+export type ProblemStatus = 401 | 403 | 404 | 409 | 413 | 415 | 429
 
 export interface ApiContract<
   Params extends z.ZodObject = z.ZodObject,
@@ -21,6 +21,8 @@ export interface ApiContract<
   params?: Params
   query?: Query
   body?: Body
+  /** A `multipart/form-data` file upload instead of a JSON body (the handler reads it). */
+  upload?: { field: string; mediaTypes: readonly string[]; maxBytes: number }
   /** Success status; 200 unless stated. */
   status?: 200 | 201 | 204
   /** Success response body; omit for 204. */

@@ -1,7 +1,9 @@
 import * as auth from './auth'
 import * as cards from './cards'
 import * as catalogue from './catalogue'
+import * as community from './community'
 import type { ApiContract } from './contract'
+import * as decks from './decks'
 import * as legacy from './legacy'
 import * as meta from './meta'
 import * as planets from './planets'
@@ -11,7 +13,7 @@ export * from './common'
 export * from './contract'
 export * from './problem'
 export * from './registry'
-export { auth, cards, catalogue, legacy, meta, planets, users }
+export { auth, cards, catalogue, community, decks, legacy, meta, planets, users }
 
 /** Every route the server exposes. The OpenAPI document and the drift tests read this list. */
 export const contracts: readonly ApiContract[] = [
@@ -32,6 +34,38 @@ export const contracts: readonly ApiContract[] = [
   auth.logout,
   auth.me,
   users.getUser,
+  users.updateMe,
+  users.uploadAvatar,
+  users.deleteAvatar,
+  decks.createDeck,
+  decks.getDeck,
+  decks.updateDeck,
+  decks.deleteDeck,
+  decks.copyDeck,
+  decks.publishDeck,
+  decks.unpublishDeck,
+  decks.validateDeckDraft,
+  decks.likeDeck,
+  decks.unlikeDeck,
+  decks.searchDecks,
+  decks.listUserDecks,
+  decks.listMyDecks,
+  decks.listLikedDecks,
+  decks.importDeck,
+  decks.exportDeck,
+  decks.getDeckStats,
+  decks.listLegalCards,
+  community.listCardComments,
+  community.createCardComment,
+  community.listDeckComments,
+  community.createDeckComment,
+  community.updateComment,
+  community.deleteComment,
+  community.listRecentComments,
+  community.rateCard,
+  community.unrateCard,
+  community.recordCardView,
+  community.listPopularCards,
   legacy.ttsWelcome,
   legacy.ttsDeck,
   legacy.iridialDeck,
@@ -43,7 +77,12 @@ export const API_TAGS = [
   { name: 'Planets', description: 'Planet cards.' },
   { name: 'Catalogue', description: 'Packs, cycles and formats (ban lists).' },
   { name: 'Auth', description: 'Accounts and the session cookie.' },
-  { name: 'Users', description: 'Public profiles.' },
+  { name: 'Decks', description: 'Deck building, validation, import and export, and search.' },
+  {
+    name: 'Community',
+    description: 'Comments, card ratings and view counts.',
+  },
+  { name: 'Users', description: 'Profiles and your own account settings.' },
   {
     name: 'Legacy',
     description:
