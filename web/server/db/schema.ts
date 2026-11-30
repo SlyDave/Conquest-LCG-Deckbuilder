@@ -8,6 +8,14 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import {
+  CARD_TYPES,
+  DECK_SECTIONS,
+  DECK_VISIBILITY,
+  FACTIONS,
+  LOYALTIES,
+  USER_ROLES,
+} from '../../shared/domain'
 
 /** Every primary key is a UUIDv7 string: time-ordered, so indexes stay compact. */
 const id = () =>
@@ -26,33 +34,8 @@ const updatedAt = () =>
     .$defaultFn(() => new Date())
     .$onUpdateFn(() => new Date())
 
-export const FACTIONS = [
-  'astra-militarum',
-  'space-marines',
-  'tau',
-  'eldar',
-  'dark-eldar',
-  'chaos',
-  'orks',
-  'tyranids',
-  'necrons',
-  'neutral',
-] as const
-export type Faction = (typeof FACTIONS)[number]
-
-export const LOYALTIES = ['common', 'loyal', 'signature'] as const
-export type Loyalty = (typeof LOYALTIES)[number]
-
-export const CARD_TYPES = [
-  'warlord',
-  'army',
-  'attachment',
-  'event',
-  'support',
-  'synapse',
-  'token',
-] as const
-export type CardType = (typeof CARD_TYPES)[number]
+export { CARD_TYPES, DECK_SECTIONS, DECK_VISIBILITY, FACTIONS, LOYALTIES, USER_ROLES }
+export type { CardType, Faction, Loyalty } from '../../shared/domain'
 
 // ---------------------------------------------------------------------------
 // Reference data (loaded from data/seed on every deploy; never edited by users)
@@ -281,8 +264,6 @@ export const formatBans = sqliteTable(
 // Users and authentication
 // ---------------------------------------------------------------------------
 
-export const USER_ROLES = ['user', 'moderator', 'admin'] as const
-
 export const users = sqliteTable(
   'users',
   {
@@ -325,17 +306,6 @@ export const authIdentities = sqliteTable(
 // ---------------------------------------------------------------------------
 // Decks
 // ---------------------------------------------------------------------------
-
-export const DECK_VISIBILITY = ['private', 'unlisted', 'published'] as const
-export const DECK_SECTIONS = [
-  'signature',
-  'pledge',
-  'synapse',
-  'army',
-  'attachment',
-  'event',
-  'support',
-] as const
 
 export const decks = sqliteTable(
   'decks',
