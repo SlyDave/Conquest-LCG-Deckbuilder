@@ -8,3 +8,6 @@ coverage
 .env
 .env.*
 !.env.example
+
+# Generated assets (Font Awesome Pro SVGs must never be committed; WebP card images)
+.generated
