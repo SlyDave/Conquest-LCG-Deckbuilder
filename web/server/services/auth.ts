@@ -1,8 +1,8 @@
 import { and, eq } from 'drizzle-orm'
-import type { SessionUser } from '../../shared/api/auth'
+import type { AuthUser, SessionUser } from '../../shared/api/auth'
 import type { Db } from '../db/client'
 import { authIdentities, users } from '../db/schema'
-import { problems } from '../utils/problem'
+import { ApiProblem, problems } from '../utils/problem'
 
 /** Identity provider name for username + password accounts. OAuth/OIDC providers add more. */
 export const PASSWORD_PROVIDER = 'password'
@@ -18,11 +18,28 @@ export function hashPassword(password: string): Promise<string> {
 let dummyHash: Promise<string> | undefined
 const getDummyHash = () => (dummyHash ??= hashPassword('not-a-real-password-for-timing'))
 
+/** The user behind a session, with profile details; null once the account is gone. */
+export function loadAuthUser(db: Db, userId: string): AuthUser | null {
+  return (
+    db
+      .select({
+        id: users.id,
+        username: users.username,
+        role: users.role,
+        displayName: users.displayName,
+        avatar: users.avatar,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .get() ?? null
+  )
+}
+
 /** Creates a user with a password identity. Throws a 409 problem if the username is taken. */
 export async function registerWithPassword(
   db: Db,
   input: { username: string; password: string },
-): Promise<SessionUser> {
+): Promise<AuthUser> {
   const passwordHash = await hashPassword(input.password)
   const subject = passwordSubject(input.username)
   try {
@@ -41,7 +58,13 @@ export async function registerWithPassword(
       const [user] = tx
         .insert(users)
         .values({ username: input.username })
-        .returning({ id: users.id, username: users.username, role: users.role })
+        .returning({
+          id: users.id,
+          username: users.username,
+          role: users.role,
+          displayName: users.displayName,
+          avatar: users.avatar,
+        })
         .all()
       if (!user) throw new Error('Inserting the user returned no row')
       tx.insert(authIdentities)
@@ -70,7 +93,7 @@ export async function registerWithPassword(
 export async function verifyPasswordLogin(
   db: Db,
   input: { username: string; password: string },
-): Promise<SessionUser | null> {
+): Promise<AuthUser | null> {
   const row = db
     .select({
       identityId: authIdentities.id,
@@ -78,6 +101,8 @@ export async function verifyPasswordLogin(
       id: users.id,
       username: users.username,
       role: users.role,
+      displayName: users.displayName,
+      avatar: users.avatar,
     })
     .from(authIdentities)
     .innerJoin(users, eq(users.id, authIdentities.userId))
@@ -97,5 +122,65 @@ export async function verifyPasswordLogin(
     .set({ lastUsedAt: new Date() })
     .where(eq(authIdentities.id, row.identityId))
     .run()
-  return { id: row.id, username: row.username, role: row.role }
+  return {
+    id: row.id,
+    username: row.username,
+    role: row.role,
+    displayName: row.displayName,
+    avatar: row.avatar,
+  }
+}
+
+/**
+ * Replaces a signed-in user's password after checking the current one. A wrong current
+ * password is a 400 on `currentPassword` (not a 401, which would read as a lost session);
+ * an account without a password identity gets a 409.
+ */
+export async function changePassword(
+  db: Db,
+  user: SessionUser,
+  input: { currentPassword: string; newPassword: string },
+): Promise<void> {
+  const identity = db
+    .select({ id: authIdentities.id, passwordHash: authIdentities.passwordHash })
+    .from(authIdentities)
+    .where(and(eq(authIdentities.userId, user.id), eq(authIdentities.provider, PASSWORD_PROVIDER)))
+    .get()
+  if (!identity?.passwordHash) {
+    throw new ApiProblem(409, 'This account signs in without a password, so it has none to change.')
+  }
+  const valid = await Bun.password
+    .verify(input.currentPassword, identity.passwordHash)
+    .catch(() => false)
+  if (!valid) {
+    throw problems.validation(
+      [
+        {
+          location: 'body',
+          path: 'currentPassword',
+          message: 'That is not your current password.',
+          code: 'incorrect',
+        },
+      ],
+      'The current password is not correct.',
+    )
+  }
+  if (input.newPassword === input.currentPassword) {
+    throw problems.validation(
+      [
+        {
+          location: 'body',
+          path: 'newPassword',
+          message: 'Choose a password different from your current one.',
+          code: 'unchanged',
+        },
+      ],
+      'The new password is the same as the current one.',
+    )
+  }
+  const passwordHash = await hashPassword(input.newPassword)
+  db.update(authIdentities)
+    .set({ passwordHash, lastUsedAt: new Date() })
+    .where(eq(authIdentities.id, identity.id))
+    .run()
 }

@@ -7,13 +7,14 @@ import * as decks from './decks'
 import * as legacy from './legacy'
 import * as meta from './meta'
 import * as planets from './planets'
+import * as rulings from './rulings'
 import * as users from './users'
 
 export * from './common'
 export * from './contract'
 export * from './problem'
 export * from './registry'
-export { auth, cards, catalogue, community, decks, legacy, meta, planets, users }
+export { auth, cards, catalogue, community, decks, legacy, meta, planets, rulings, users }
 
 /** Every route the server exposes. The OpenAPI document and the drift tests read this list. */
 export const contracts: readonly ApiContract[] = [
@@ -23,6 +24,7 @@ export const contracts: readonly ApiContract[] = [
   cards.searchCards,
   cards.getCard,
   cards.listCardFacets,
+  rulings.listRulings,
   planets.listPlanets,
   planets.getPlanet,
   catalogue.listPacks,
@@ -33,6 +35,7 @@ export const contracts: readonly ApiContract[] = [
   auth.login,
   auth.logout,
   auth.me,
+  auth.changePassword,
   users.getUser,
   users.updateMe,
   users.uploadAvatar,
@@ -62,6 +65,7 @@ export const contracts: readonly ApiContract[] = [
   community.updateComment,
   community.deleteComment,
   community.listRecentComments,
+  community.getCardRating,
   community.rateCard,
   community.unrateCard,
   community.recordCardView,

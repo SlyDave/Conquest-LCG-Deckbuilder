@@ -24,7 +24,20 @@ export const SessionUser = component(
 )
 export type SessionUser = z.infer<typeof SessionUser>
 
-const UserEnvelope = component('UserEnvelope', z.object({ user: SessionUser }))
+/**
+ * The signed-in user as the API reports it: the session's identity plus the profile details
+ * a header shows. Read from the database on each request, so profile changes show at once.
+ */
+export const AuthUser = component(
+  'AuthUser',
+  SessionUser.extend({
+    displayName: z.string().nullable(),
+    avatar: z.string().nullable().describe('Avatar URL (256×256 WebP), or null'),
+  }),
+)
+export type AuthUser = z.infer<typeof AuthUser>
+
+const UserEnvelope = component('UserEnvelope', z.object({ user: AuthUser }))
 
 export const RegisterBody = component(
   'RegisterBody',
@@ -79,5 +92,27 @@ export const me = defineContract({
   summary: 'Get the signed-in user',
   description: '`user` is null when nobody is signed in.',
   tags: ['Auth'],
-  response: component('CurrentUser', z.object({ user: SessionUser.nullable() })),
+  response: component('CurrentUser', z.object({ user: AuthUser.nullable() })),
+})
+
+export const ChangePasswordBody = component(
+  'ChangePasswordBody',
+  z.object({
+    currentPassword: z.string().min(1, 'Enter your current password').max(256),
+    newPassword: Password,
+  }),
+)
+
+export const changePassword = defineContract({
+  method: 'POST',
+  path: '/api/v1/auth/password',
+  operationId: 'changePassword',
+  summary: 'Change your password',
+  description:
+    'Needs the current password. On success the session is rotated (a fresh cookie is set). Rate-limited like sign-in.',
+  tags: ['Auth'],
+  auth: 'user',
+  body: ChangePasswordBody,
+  status: 204,
+  problems: [401, 409, 429],
 })

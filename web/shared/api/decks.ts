@@ -233,6 +233,15 @@ export const DeckSearchQuery = z.object({
   format: multiValue(FormatSlug).describe('Any of these formats'),
   containsCard: multiValue(Slug).describe('Includes all of these cards (any slot)'),
   pack: multiValue(Slug).describe('Only decks whose every card comes from these packs'),
+  owner: z
+    .enum(['me'])
+    .optional()
+    .describe(
+      '`me`: search your own decks instead, private and unlisted ones included (needs a session)',
+    ),
+  visibility: multiValue(DeckVisibility).describe(
+    'Any of these visibilities; only useful with `owner=me`, as others see published decks only',
+  ),
   ...deckListQuery,
 })
 export type DeckSearchQuery = z.infer<typeof DeckSearchQuery>
@@ -392,10 +401,12 @@ export const searchDecks = defineContract({
   path: '/api/v1/decks',
   operationId: 'searchDecks',
   summary: 'Search published decks',
-  description: 'Filters combine with AND; multi-value filters accept repeats or commas.',
+  description:
+    'Filters combine with AND; multi-value filters accept repeats or commas. With `owner=me` it searches the signed-in user’s own decks, drafts included.',
   tags: ['Decks'],
   query: DeckSearchQuery,
   response: DeckPage,
+  problems: [401],
 })
 
 export const listUserDecks = defineContract({

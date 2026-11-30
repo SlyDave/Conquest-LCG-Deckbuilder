@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { CardDetail, CardPage } from '../../../shared/api/cards'
 import type { Problem } from '../../../shared/api/problem'
+import type { RulingsIndex } from '../../../shared/api/rulings'
 import type { Db } from '../../../server/db/client'
-import { cardRatings, cards, users } from '../../../server/db/schema'
+import { cardRatings, cards, clarifications, faqs, users } from '../../../server/db/schema'
 import { toFtsQuery } from '../../../server/services/cards'
 import { eq } from 'drizzle-orm'
 import { ApiClient, createSeededDb } from './harness'
@@ -246,5 +247,45 @@ describe('GET /api/v1/cards/{slug}', () => {
     expect(res.status).toBe(404)
     expect(res.headers.get('content-type')).toBe('application/problem+json')
     expect(res.body).toMatchObject({ status: 404, title: 'Not found', errors: [] })
+  })
+})
+
+describe('GET /api/v1/rulings', () => {
+  it('lists every card and planet with rulings, by name, with counts that add up', async () => {
+    const res = await api.get<RulingsIndex>('/api/v1/rulings')
+    expect(res.status).toBe(200)
+    const { items, totals } = res.body
+    expect(items.length).toBeGreaterThan(20)
+    expect(totals.faqs).toBe(db.select().from(faqs).all().length)
+    expect(totals.clarifications).toBe(db.select().from(clarifications).all().length)
+    const names = items.map((i) => i.name)
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en-GB')))
+    for (const item of items) {
+      expect(item.faqCount + item.clarificationCount).toBeGreaterThan(0)
+      if (item.kind === 'planet') expect(item.faction).toBeNull()
+      else expect(item.faction).not.toBeNull()
+    }
+
+    // Each entry's counts match what its own page shows.
+    const card = items.find((i) => i.kind === 'card' && i.faqCount > 0)!
+    const detail = await api.get<CardDetail>(`/api/v1/cards/${card.slug}`)
+    expect(detail.body.faqs).toHaveLength(card.faqCount)
+    expect(detail.body.clarifications).toHaveLength(card.clarificationCount)
+    const planet = items.find((i) => i.kind === 'planet')
+    if (planet) {
+      const page = await api.get(`/api/v1/planets/${planet.slug}`)
+      expect(page.body.faqs).toHaveLength(planet.faqCount)
+      expect(page.body.clarifications).toHaveLength(planet.clarificationCount)
+    }
+  })
+
+  it('filters by kind and rejects unknown kinds', async () => {
+    const onlyCards = await api.get<RulingsIndex>('/api/v1/rulings?kind=card')
+    expect(onlyCards.body.items.every((i) => i.kind === 'card')).toBe(true)
+    const onlyPlanets = await api.get<RulingsIndex>('/api/v1/rulings?kind=planet')
+    expect(onlyPlanets.body.items.every((i) => i.kind === 'planet')).toBe(true)
+    const all = await api.get<RulingsIndex>('/api/v1/rulings')
+    expect(onlyCards.body.items.length + onlyPlanets.body.items.length).toBe(all.body.items.length)
+    expect((await api.get('/api/v1/rulings?kind=pack')).status).toBe(400)
   })
 })

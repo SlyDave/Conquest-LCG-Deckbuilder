@@ -148,6 +148,19 @@ describe('ratings', () => {
     expect((await alice.put('/api/v1/cards/backlash/rating', { stars: 6 })).status).toBe(400)
     expect((await anonymous.put('/api/v1/cards/backlash/rating', { stars: 3 })).status).toBe(401)
   })
+
+  it('reads back your own rating, so it survives a reload', async () => {
+    await alice.put('/api/v1/cards/blood-angels-veterans/rating', { stars: 3 })
+    const yours = await alice.get('/api/v1/cards/blood-angels-veterans/rating')
+    expect(yours.status).toBe(200)
+    expect(yours.body).toEqual({ rating: { average: 3, count: 1 }, mine: 3 })
+    expect((await bob.get('/api/v1/cards/blood-angels-veterans/rating')).body.mine).toBeNull()
+    expect((await anonymous.get('/api/v1/cards/blood-angels-veterans/rating')).body).toEqual({
+      rating: { average: 3, count: 1 },
+      mine: null,
+    })
+    expect((await anonymous.get('/api/v1/cards/no-such-card/rating')).status).toBe(404)
+  })
 })
 
 describe('card views', () => {

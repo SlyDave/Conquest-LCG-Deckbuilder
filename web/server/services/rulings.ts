@@ -1,6 +1,7 @@
-import { and, asc, eq, inArray, isNull, ne, or } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm'
 import type { z } from 'zod'
 import type { Clarification, Faq, MentioningFaq, RelatedRef } from '../../shared/api/cards'
+import type { RulingsIndex, RulingsIndexEntry } from '../../shared/api/rulings'
 import type { Db } from '../db/client'
 import { cards, clarifications, faqRelated, faqs, planets } from '../db/schema'
 
@@ -146,4 +147,92 @@ function toRelatedRef(r: {
     return [{ kind: 'planet', slug: r.planetSlug, name: r.planetName }]
   }
   return []
+}
+
+/** Every card and planet with FAQ entries or clarifications of its own, by name, with counts. */
+export function listRulingsIndex(db: Db, kind?: RulingsIndexEntry['kind']): RulingsIndex {
+  const entries = new Map<string, RulingsIndexEntry>()
+  const entryFor = (
+    key: string,
+    base: Omit<RulingsIndexEntry, 'faqCount' | 'clarificationCount'>,
+  ) => {
+    let entry = entries.get(key)
+    if (!entry) {
+      entry = { ...base, faqCount: 0, clarificationCount: 0 }
+      entries.set(key, entry)
+    }
+    return entry
+  }
+
+  if (kind !== 'planet') {
+    const cardColumns = {
+      slug: cards.slug,
+      name: cards.name,
+      faction: cards.faction,
+      type: cards.type,
+    }
+    for (const row of db
+      .select({ ...cardColumns, n: count() })
+      .from(faqs)
+      .innerJoin(cards, eq(cards.id, faqs.cardId))
+      .groupBy(cards.id)
+      .all()) {
+      const { n, ...card } = row
+      entryFor(`card:${card.slug}`, { kind: 'card', ...card }).faqCount = n
+    }
+    for (const row of db
+      .select({ ...cardColumns, n: count() })
+      .from(clarifications)
+      .innerJoin(cards, eq(cards.id, clarifications.cardId))
+      .groupBy(cards.id)
+      .all()) {
+      const { n, ...card } = row
+      entryFor(`card:${card.slug}`, { kind: 'card', ...card }).clarificationCount = n
+    }
+  }
+
+  if (kind !== 'card') {
+    const planetColumns = { slug: planets.slug, name: planets.name }
+    for (const row of db
+      .select({ ...planetColumns, n: count() })
+      .from(faqs)
+      .innerJoin(planets, eq(planets.id, faqs.planetId))
+      .where(isNotNull(faqs.planetId))
+      .groupBy(planets.id)
+      .all()) {
+      entryFor(`planet:${row.slug}`, {
+        kind: 'planet',
+        slug: row.slug,
+        name: row.name,
+        faction: null,
+        type: null,
+      }).faqCount = row.n
+    }
+    for (const row of db
+      .select({ ...planetColumns, n: count() })
+      .from(clarifications)
+      .innerJoin(planets, eq(planets.id, clarifications.planetId))
+      .where(isNotNull(clarifications.planetId))
+      .groupBy(planets.id)
+      .all()) {
+      entryFor(`planet:${row.slug}`, {
+        kind: 'planet',
+        slug: row.slug,
+        name: row.name,
+        faction: null,
+        type: null,
+      }).clarificationCount = row.n
+    }
+  }
+
+  const items = [...entries.values()].sort(
+    (a, b) => a.name.localeCompare(b.name, 'en-GB') || a.kind.localeCompare(b.kind),
+  )
+  return {
+    items,
+    totals: {
+      faqs: items.reduce((sum, e) => sum + e.faqCount, 0),
+      clarifications: items.reduce((sum, e) => sum + e.clarificationCount, 0),
+    },
+  }
 }

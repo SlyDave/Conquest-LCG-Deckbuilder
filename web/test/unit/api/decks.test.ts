@@ -352,6 +352,32 @@ describe('searching decks', () => {
     expect((await anonymous.get('/api/v1/me/decks')).status).toBe(401)
     expect((await anonymous.get('/api/v1/users/nobody/decks')).status).toBe(404)
   })
+
+  it('searches your own decks, drafts included, with owner=me', async () => {
+    const mine = await owner.get('/api/v1/decks?owner=me&pageSize=100')
+    expect(mine.status).toBe(200)
+    expect(keys(mine)).toEqual(expect.arrayContaining(['Secret Cato', 'Searchable Cato']))
+    expect(keys(mine)).not.toContain('Starblaze Auxiliaries')
+    expect(keys(await owner.get('/api/v1/decks?owner=me&q=secret'))).toEqual(['Secret Cato'])
+    const drafts = await owner.get('/api/v1/decks?owner=me&visibility=private,unlisted')
+    expect(keys(drafts)).toContain('Secret Cato')
+    expect(keys(drafts)).not.toContain('Searchable Cato')
+    const published = await owner.get('/api/v1/decks?owner=me&visibility=published')
+    expect(keys(published)).toContain('Searchable Cato')
+    expect(keys(published)).not.toContain('Secret Cato')
+    const paged = await owner.get('/api/v1/decks?owner=me&pageSize=1&sort=name')
+    expect(paged.body.items).toHaveLength(1)
+    expect(paged.body.total).toBe(mine.body.total)
+
+    // Never anyone else's drafts, and never without a session.
+    expect(keys(await other.get('/api/v1/decks?owner=me&pageSize=100'))).not.toContain(
+      'Secret Cato',
+    )
+    expect(keys(await anonymous.get('/api/v1/decks?visibility=private'))).toEqual([])
+    const anon = await anonymous.get('/api/v1/decks?owner=me')
+    expect(anon.status).toBe(401)
+    expect((await anonymous.get('/api/v1/decks?owner=someone')).status).toBe(400)
+  })
 })
 
 describe('the builder’s legal card filter', () => {

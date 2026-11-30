@@ -158,6 +158,19 @@ export const RatingState = component(
   }),
 )
 
+export const getCardRating = defineContract({
+  method: 'GET',
+  path: '/api/v1/cards/{slug}/rating',
+  operationId: 'getCardRating',
+  summary: 'Get a card’s rating and yours',
+  description:
+    'The community average and count, and the signed-in user’s own stars (`mine`, null when you have not rated it or nobody is signed in).',
+  tags: ['Community'],
+  params: CardSlugParams,
+  response: RatingState,
+  problems: [404],
+})
+
 export const rateCard = defineContract({
   method: 'PUT',
   path: '/api/v1/cards/{slug}/rating',

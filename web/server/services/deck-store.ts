@@ -533,6 +533,7 @@ export function listDecks(
   if (query.warlord) where.push(sql`${warlord}.slug in ${list(query.warlord)}`)
   if (query.faction) where.push(sql`${warlord}.faction in ${list(query.faction)}`)
   if (query.ally) where.push(inArray(decks.allyFaction, query.ally as Faction[]))
+  if (query.visibility) where.push(inArray(decks.visibility, query.visibility))
   for (const tag of query.tag ?? []) {
     where.push(
       sql`exists (select 1 from ${deckTags} where ${deckTags.deckId} = ${decks.id} and ${deckTags.tag} = ${tag})`,

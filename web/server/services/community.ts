@@ -180,7 +180,7 @@ export function assertCanCommentOnDeck(deck: DeckRow, user: SessionUser): void {
 // ---------------------------------------------------------------------------
 
 /** The same average/count the card detail reports, plus the user's own stars. */
-export function ratingState(db: Db, cardId: string, userId: string) {
+export function ratingState(db: Db, cardId: string, userId: string | null) {
   const summary = db
     .select({
       average: sql<number | null>`avg(${cardRatings.stars})`,
@@ -189,11 +189,13 @@ export function ratingState(db: Db, cardId: string, userId: string) {
     .from(cardRatings)
     .where(eq(cardRatings.cardId, cardId))
     .get()
-  const mine = db
-    .select({ stars: cardRatings.stars })
-    .from(cardRatings)
-    .where(and(eq(cardRatings.cardId, cardId), eq(cardRatings.userId, userId)))
-    .get()
+  const mine = userId
+    ? db
+        .select({ stars: cardRatings.stars })
+        .from(cardRatings)
+        .where(and(eq(cardRatings.cardId, cardId), eq(cardRatings.userId, userId)))
+        .get()
+    : undefined
   return {
     rating: { average: summary?.average ?? null, count: summary?.count ?? 0 },
     mine: mine?.stars ?? null,

@@ -138,6 +138,136 @@ describe('registration, sign-in and sign-out', () => {
   })
 })
 
+describe('the current user', () => {
+  it('reports the display name and avatar, current with the profile', async () => {
+    const api = new ApiClient(db)
+    const registered = await api.post('/api/v1/auth/register', { username: 'Yarrick', password })
+    expect(registered.body.user).toEqual({
+      id: expect.any(String),
+      username: 'Yarrick',
+      role: 'user',
+      displayName: null,
+      avatar: null,
+    })
+    await api.patch('/api/v1/me', { displayName: 'Commissar Yarrick' })
+    db.update(users)
+      .set({ avatar: '/uploads/avatars/x.webp' })
+      .where(eq(users.id, registered.body.user.id))
+      .run()
+    expect((await api.get('/api/v1/auth/me')).body.user).toMatchObject({
+      username: 'Yarrick',
+      displayName: 'Commissar Yarrick',
+      avatar: '/uploads/avatars/x.webp',
+    })
+    const login = await new ApiClient(db).post('/api/v1/auth/login', {
+      username: 'yarrick',
+      password,
+    })
+    expect(login.body.user.displayName).toBe('Commissar Yarrick')
+  })
+
+  it('reads as signed out once the account is gone', async () => {
+    const api = new ApiClient(db)
+    const registered = await api.post('/api/v1/auth/register', { username: 'Ephemeral', password })
+    db.delete(users).where(eq(users.id, registered.body.user.id)).run()
+    expect((await api.get('/api/v1/auth/me')).body).toEqual({ user: null })
+  })
+})
+
+describe('changing the password', () => {
+  const newPassword = 'a brand new passphrase'
+
+  it('needs the current password, then rotates the session and swaps the password', async () => {
+    const api = new ApiClient(db)
+    const registered = await api.post('/api/v1/auth/register', { username: 'Creed', password })
+    const before = api.cookies.get(SESSION_COOKIE_NAME)
+
+    const wrong = await api.post('/api/v1/auth/password', {
+      currentPassword: 'not my password',
+      newPassword,
+    })
+    expect(wrong.status).toBe(400)
+    expect(wrong.body.errors).toEqual([expect.objectContaining({ path: 'currentPassword' })])
+
+    const same = await api.post('/api/v1/auth/password', {
+      currentPassword: password,
+      newPassword: password,
+    })
+    expect(same.status).toBe(400)
+    expect(same.body.errors).toEqual([expect.objectContaining({ path: 'newPassword' })])
+
+    const short = await api.post('/api/v1/auth/password', {
+      currentPassword: password,
+      newPassword: 'short',
+    })
+    expect(short.status).toBe(400)
+
+    const changed = await api.post('/api/v1/auth/password', {
+      currentPassword: password,
+      newPassword,
+    })
+    expect(changed.status).toBe(204)
+    expect(changed.body).toBeNull()
+    expect(changed.headers.getSetCookie().join('\n')).toContain(SESSION_COOKIE_NAME)
+    expect(api.cookies.get(SESSION_COOKIE_NAME)).not.toBe(before)
+    expect((await api.get('/api/v1/auth/me')).body.user.id).toBe(registered.body.user.id)
+
+    const identity = db
+      .select()
+      .from(authIdentities)
+      .where(eq(authIdentities.userId, registered.body.user.id))
+      .get()
+    expect(identity?.passwordHash).toMatch(/^\$argon2id\$/)
+    const oldLogin = await new ApiClient(db).post('/api/v1/auth/login', {
+      username: 'Creed',
+      password,
+    })
+    expect(oldLogin.status).toBe(401)
+    const newLogin = await new ApiClient(db).post('/api/v1/auth/login', {
+      username: 'Creed',
+      password: newPassword,
+    })
+    expect(newLogin.status).toBe(200)
+  })
+
+  it('needs a session', async () => {
+    const res = await new ApiClient(db).post('/api/v1/auth/password', {
+      currentPassword: password,
+      newPassword,
+    })
+    expect(res.status).toBe(401)
+  })
+
+  it('refuses accounts without a password', async () => {
+    const api = new ApiClient(db)
+    const registered = await api.post('/api/v1/auth/register', { username: 'Sso_Only', password })
+    db.update(authIdentities)
+      .set({ passwordHash: null })
+      .where(eq(authIdentities.userId, registered.body.user.id))
+      .run()
+    const res = await api.post('/api/v1/auth/password', { currentPassword: password, newPassword })
+    expect(res.status).toBe(409)
+  })
+
+  it('is rate-limited like sign-in', async () => {
+    const api = new ApiClient(db)
+    await api.post(
+      '/api/v1/auth/register',
+      { username: 'Guesser', password },
+      { ip: '198.51.100.20' },
+    )
+    const attempt = () =>
+      api.request('POST', '/api/v1/auth/password', {
+        body: { currentPassword: 'a wrong guess', newPassword },
+        ip: '198.51.100.21',
+      })
+    for (let i = 0; i < RATE_LIMITS.login.limit; i++) expect((await attempt()).status).toBe(400)
+    const blocked = await attempt()
+    expect(blocked.status).toBe(429)
+    expect(blocked.body.type).toBe('urn:conquest:problem:rate-limited')
+  })
+})
+
 describe('RateLimiter', () => {
   it('uses a sliding window', () => {
     let now = 0
