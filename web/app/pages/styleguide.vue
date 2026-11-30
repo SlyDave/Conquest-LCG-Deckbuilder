@@ -3,6 +3,7 @@ import type { TableColumn } from '@nuxt/ui'
 import { FACTIONS, FACTION_SLUGS } from '~/utils/factions'
 import type { CardImageVariant } from '~/utils/card-images'
 import type { GameSymbolName } from '~/utils/glyphs'
+import { THEME_GROUPS } from '~/utils/themes'
 
 useSeoMeta({ title: 'Style guide · Conquest Deckbuilder', robots: 'noindex' })
 
@@ -13,6 +14,10 @@ const isDark = computed({
     colorMode.preference = dark ? 'dark' : 'light'
   },
 })
+
+const { theme, themes } = useTheme()
+const THEMED_SCALES = ['ultramarine', 'gilt', 'plasma'] as const
+const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '')
 
 const SCALES = [
   'gunmetal',
@@ -87,18 +92,104 @@ const tabs = [
         <h1 class="stencil text-4xl">Style guide</h1>
         <p class="mt-2 max-w-2xl text-toned">
           Every token and component used on the site. Switch the colour mode to check both the
-          gunmetal (dark) and parchment (light) themes.
+          gunmetal (dark) and parchment (light) versions of each colour theme.
         </p>
       </div>
-      <ClientOnly>
-        <USwitch
-          v-model="isDark"
-          label="Dark mode"
-          checked-icon="i-fas-moon"
-          unchecked-icon="i-fas-sun"
-        />
-      </ClientOnly>
+      <div class="flex items-center gap-4">
+        <ThemePicker block />
+        <ClientOnly>
+          <USwitch
+            v-model="isDark"
+            label="Dark mode"
+            checked-icon="i-fas-moon"
+            unchecked-icon="i-fas-sun"
+          />
+        </ClientOnly>
+      </div>
     </header>
+
+    <!-- Colour themes -->
+    <section class="space-y-6" aria-labelledby="sg-themes">
+      <GiltDivider label="Colour themes" glyph="cog" />
+      <h2 id="sg-themes" class="sr-only">Colour themes</h2>
+      <p class="max-w-3xl text-toned">
+        Each theme swaps the accent (<code class="font-mono text-sm">ultramarine</code>), trim
+        (<code class="font-mono text-sm">gilt</code>) and glow (<code class="font-mono text-sm"
+          >plasma</code
+        >) scales and tints the plates, in both colour modes. Palettes are generated from
+        <code class="font-mono text-sm">app/utils/themes.ts</code>
+        and every text, link and button pairing is checked for WCAG AA contrast.
+      </p>
+      <div v-for="group in THEME_GROUPS" :key="group.id" class="space-y-3">
+        <h3 class="eyebrow">{{ group.label }}</h3>
+        <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <li
+            v-for="t in themes.filter((x) => x.group === group.id)"
+            :key="t.id"
+            :data-theme="t.id"
+            class="plate rivets page-texture space-y-3 p-4 text-default"
+            :data-testid="`theme-preview-${t.id}`"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="eyebrow">{{ group.label }}</p>
+                <p class="stencil text-lg">{{ t.label }}</p>
+              </div>
+              <UBadge
+                v-if="theme === t.id"
+                label="Active"
+                color="primary"
+                icon="i-fas-check"
+                size="sm"
+              />
+            </div>
+            <p class="text-sm text-toned">{{ t.scheme }}</p>
+            <div class="space-y-1">
+              <div
+                v-for="scale in THEMED_SCALES"
+                :key="scale"
+                class="grid grid-cols-11 overflow-hidden rounded-(--ui-radius) ring ring-(--plate-edge)"
+                :title="scale"
+              >
+                <div
+                  v-for="shade in SHADES"
+                  :key="shade"
+                  class="h-4"
+                  :style="{ background: `var(--color-${scale}-${shade})` }"
+                />
+              </div>
+            </div>
+            <div
+              class="metal-texture bevel flex flex-wrap items-center gap-2 rounded-(--ui-radius) p-2"
+            >
+              <UButton
+                size="sm"
+                :label="theme === t.id ? 'Applied' : 'Apply'"
+                :disabled="theme === t.id"
+                @click="theme = t.id"
+              />
+              <UButton size="sm" color="secondary" label="Trim" />
+              <UButton size="sm" color="neutral" variant="outline" label="Plate" />
+              <ULink to="#sg-themes" class="text-sm text-primary underline">Link</ULink>
+              <UIcon name="i-fas-shield" class="size-4 text-plasma-300" />
+              <GameSymbol name="resource" class="size-4 text-gilt-400" />
+            </div>
+            <p class="text-xs text-muted">
+              Sources:
+              <template v-for="(src, i) in t.sources" :key="src">
+                <a
+                  :href="src"
+                  target="_blank"
+                  rel="noopener"
+                  class="underline hover:text-primary"
+                  >{{ hostOf(src) }}</a><span v-if="i < t.sources.length - 1">, </span>
+              </template>
+              <span v-if="!t.sources.length">the game's box art</span>
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
     <!-- Colour -->
     <section class="space-y-6" aria-labelledby="sg-colour">

@@ -99,6 +99,7 @@ function isActive(to: string) {
           aria-label="Search cards"
           class="hidden lg:inline-flex xl:hidden"
         />
+        <span class="hidden sm:inline-flex"><ThemePicker /></span>
         <ClientOnly>
           <UColorModeButton color="neutral" variant="ghost" />
           <template #fallback><span class="inline-block size-8" /></template>
@@ -156,6 +157,7 @@ function isActive(to: string) {
       >
         <div class="mx-auto max-w-(--ui-container) space-y-4 px-4 py-4 sm:px-6">
           <HeaderCardSearch size="lg" />
+          <div class="sm:hidden"><ThemePicker block /></div>
           <nav aria-label="Main (mobile)">
             <ul class="divide-y divide-(--rule-soft) border-y border-(--rule-soft)">
               <template v-for="item in MAIN_NAV" :key="item.to">

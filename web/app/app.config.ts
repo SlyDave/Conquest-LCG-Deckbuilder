@@ -1,5 +1,6 @@
 /**
- * Nuxt UI theme: semantic colours mapped to our palette (scales in assets/css/theme.css),
+ * Nuxt UI theme: semantic colours mapped to our palette (scales in assets/css/theme.css;
+ * the colour themes in themes.css swap the ultramarine, gilt and plasma scales),
  * Font Awesome Pro icons for built-in components, and overrides that turn buttons, inputs,
  * cards, modals, tables and badges into bevelled plates with gilt edges.
  */
@@ -70,7 +71,7 @@ export default defineAppConfig({
           color: 'primary',
           variant: 'solid',
           class:
-            'bevel text-white bg-ultramarine-600 ring ring-inset ring-ultramarine-400/40 hover:bg-ultramarine-500 active:bg-ultramarine-700 disabled:bg-ultramarine-600 aria-disabled:bg-ultramarine-600 focus-visible:outline-plasma-300/70',
+            'bevel text-(--accent-ink) bg-(--accent-fill) ring ring-inset ring-ultramarine-400/40 hover:bg-(--accent-fill-hover) active:bg-(--accent-fill-active) disabled:bg-(--accent-fill) aria-disabled:bg-(--accent-fill) focus-visible:outline-plasma-300/70',
         },
         {
           color: 'secondary',
@@ -174,7 +175,7 @@ export default defineAppConfig({
       slots: { base: 'font-semibold uppercase tracking-wider rounded-(--ui-radius)' },
       compoundVariants: [
         { variant: 'solid', class: 'bevel' },
-        { color: 'primary', variant: 'solid', class: 'bg-ultramarine-600 text-white' },
+        { color: 'primary', variant: 'solid', class: 'bg-(--accent-fill) text-(--accent-ink)' },
         { color: 'error', variant: 'solid', class: 'bg-crimson-700 text-white' },
         { color: 'neutral', variant: 'outline', class: 'ring-(--plate-edge)' },
       ],

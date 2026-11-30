@@ -160,6 +160,12 @@
   --ui-radius: 0.125rem;
   --ui-header-height: 4rem;
 
+  /* Primary button fill and its text; colour themes (themes.css) swap these. */
+  --accent-fill: var(--color-ultramarine-600);
+  --accent-fill-hover: var(--color-ultramarine-500);
+  --accent-fill-active: var(--color-ultramarine-700);
+  --accent-ink: #ffffff;
+
   --ui-primary: var(--ui-color-primary-700);
   --ui-secondary: var(--ui-color-secondary-700);
   --ui-success: var(--ui-color-success-700);
@@ -197,6 +203,7 @@
   --rivet-dark: #6e5a40;
   --texture-opacity: 0.35;
   --glow: rgb(31 78 140 / 0.35);
+  --haze: rgb(165 127 83 / 0.18);
   --wordmark-top: #3b3a36;
   --wordmark-bottom: #141311;
   --wordmark-mid: #5b5850;
@@ -204,7 +211,8 @@
 
 /* Dark mode (default): gunmetal plates on near-black. */
 .dark {
-  --ui-primary: var(--ui-color-primary-400);
+  /* 300, not 400: ultramarine-400 falls under 4.5:1 on gunmetal plates. */
+  --ui-primary: var(--ui-color-primary-300);
   --ui-secondary: var(--ui-color-secondary-400);
   --ui-success: var(--ui-color-success-400);
   --ui-info: var(--ui-color-info-300);
@@ -240,6 +248,7 @@
   --rivet-dark: #0b0b0c;
   --texture-opacity: 1;
   --glow: rgb(159 232 255 / 0.45);
+  --haze: rgb(76 86 92 / 0.18);
   --wordmark-top: #ffffff;
   --wordmark-mid: #c9c6bb;
   --wordmark-bottom: #8a857a;
@@ -269,7 +278,7 @@ h3,
 }
 
 ::selection {
-  background: rgb(159 232 255 / 0.35);
+  background: color-mix(in srgb, var(--color-plasma-300) 35%, transparent);
   color: var(--ui-text-highlighted);
 }
 

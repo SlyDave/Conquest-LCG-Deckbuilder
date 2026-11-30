@@ -19,13 +19,13 @@
   background-color: var(--ui-bg);
   background-image:
     radial-gradient(120% 70% at 50% -10%, rgb(189 182 159 / 0.07), transparent 60%),
-    radial-gradient(100% 80% at 50% 120%, rgb(76 86 92 / 0.18), transparent 60%), var(--tex-hex),
+    radial-gradient(100% 80% at 50% 120%, var(--haze), transparent 60%), var(--tex-hex),
     var(--tex-noise);
 }
 html:not(.dark) .page-texture {
   background-image:
     radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / 0.4), transparent 60%),
-    radial-gradient(100% 80% at 50% 120%, rgb(165 127 83 / 0.18), transparent 60%), var(--tex-noise);
+    radial-gradient(100% 80% at 50% 120%, var(--haze), transparent 60%), var(--tex-noise);
 }
 
 /* Brushed gunmetal plate texture, used by panels and the header. */
