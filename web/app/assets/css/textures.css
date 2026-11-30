@@ -1,0 +1,43 @@
+/*
+ * Procedural textures (all our own CSS/SVG): film-grain noise, brushed-metal streaks and a
+ * faint hexagonal plate seam. Kept subtle; they sit under content via background layers.
+ */
+:root {
+  --tex-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tex-scratches: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260'%3E%3Cg stroke='%23ffffff' stroke-opacity='.05' stroke-width='.7' fill='none'%3E%3Cpath d='M12 40l130 -18M200 210l160 -40M60 160l70 30M290 60l110 22M150 110l40 -60M330 240l60 -20M20 230l90 -6'/%3E%3C/g%3E%3Cg stroke='%23000000' stroke-opacity='.25' stroke-width='.6' fill='none'%3E%3Cpath d='M13 41l130 -18M201 211l160 -40M61 161l70 30M291 61l110 22'/%3E%3C/g%3E%3C/svg%3E");
+  --tex-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23ffffff' stroke-opacity='.03' stroke-width='1'/%3E%3C/svg%3E");
+  --tex-brushed: repeating-linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.018) 0 1px,
+    transparent 1px 3px,
+    rgb(0 0 0 / 0.05) 3px 4px
+  );
+}
+
+/* Page background: near-black with grain, a soft cold vignette and warm dusty haze. */
+.page-texture {
+  background-color: var(--ui-bg);
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, rgb(189 182 159 / 0.07), transparent 60%),
+    radial-gradient(100% 80% at 50% 120%, rgb(76 86 92 / 0.18), transparent 60%), var(--tex-hex),
+    var(--tex-noise);
+}
+html:not(.dark) .page-texture {
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(100% 80% at 50% 120%, rgb(165 127 83 / 0.18), transparent 60%), var(--tex-noise);
+}
+
+/* Brushed gunmetal plate texture, used by panels and the header. */
+.metal-texture {
+  background-color: var(--plate-bg);
+  background-image:
+    var(--tex-scratches), var(--tex-brushed),
+    linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 40%, rgb(0 0 0 / 0.18)),
+    var(--tex-noise);
+}
+html:not(.dark) .metal-texture {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5), transparent 45%, rgb(120 90 50 / 0.08)),
+    var(--tex-noise);
+}
