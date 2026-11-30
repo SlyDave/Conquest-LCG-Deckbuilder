@@ -4,7 +4,6 @@ import { MAIN_NAV } from '~/utils/navigation'
 const route = useRoute()
 const { user, loggedIn, refresh, signIn, signOut } = useUser()
 const mobileOpen = ref(false)
-const search = ref('')
 const menuId = useId()
 
 onMounted(() => {
@@ -23,12 +22,6 @@ function onKeydown(event: KeyboardEvent) {
 }
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
-
-async function submitSearch() {
-  const q = search.value.trim()
-  mobileOpen.value = false
-  await navigateTo({ path: '/cards', query: q ? { q } : {} })
-}
 
 const primary = MAIN_NAV.filter((item) => !item.children)
 const more = MAIN_NAV.find((item) => item.children)
@@ -82,16 +75,7 @@ function isActive(to: string) {
       </nav>
 
       <div class="ms-auto flex items-center gap-2">
-        <form role="search" class="hidden xl:block" @submit.prevent="submitSearch">
-          <UInput
-            v-model="search"
-            icon="i-fas-magnifying-glass"
-            placeholder="Search cards…"
-            aria-label="Search cards"
-            size="sm"
-            class="w-52"
-          />
-        </form>
+        <HeaderCardSearch class="hidden w-56 xl:block" />
         <UButton
           to="/cards"
           icon="i-fas-magnifying-glass"
@@ -153,16 +137,7 @@ function isActive(to: string) {
         class="metal-texture gilt-edge-b absolute inset-x-0 top-full max-h-[calc(100dvh-var(--ui-header-height))] overflow-y-auto lg:hidden"
       >
         <div class="mx-auto max-w-(--ui-container) space-y-4 px-4 py-4 sm:px-6">
-          <form role="search" @submit.prevent="submitSearch">
-            <UInput
-              v-model="search"
-              icon="i-fas-magnifying-glass"
-              placeholder="Search cards…"
-              aria-label="Search cards"
-              class="w-full"
-              size="lg"
-            />
-          </form>
+          <HeaderCardSearch size="lg" />
           <nav aria-label="Main (mobile)">
             <ul class="divide-y divide-(--rule-soft) border-y border-(--rule-soft)">
               <template v-for="item in MAIN_NAV" :key="item.to">

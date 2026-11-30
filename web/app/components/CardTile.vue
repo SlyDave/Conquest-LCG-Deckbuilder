@@ -1,0 +1,35 @@
+<script setup lang="ts">
+import type { CardSummary } from '#shared/api/cards'
+
+/** A card in the search grid: image, name and a banned marker, linking to the card page. */
+const props = defineProps<{ card: CardSummary; eager?: boolean }>()
+</script>
+
+<template>
+  <NuxtLink
+    :to="`/cards/${props.card.slug}`"
+    class="card-tile group block rounded-(--ui-radius) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plasma-300"
+    :data-slug="props.card.slug"
+  >
+    <div class="relative transition-transform duration-150 group-hover:-translate-y-1">
+      <CardImage
+        :slug="props.card.slug"
+        :name="props.card.name"
+        :eager="props.eager"
+        sizes="(min-width: 1280px) 200px, (min-width: 640px) 25vw, 45vw"
+      />
+      <BannedMarker v-if="props.card.banned" class="absolute top-2 right-2" />
+    </div>
+    <p
+      class="mt-2 flex items-start gap-1.5 text-sm leading-snug font-semibold text-highlighted group-hover:text-primary"
+    >
+      <FactionGlyph
+        :faction="props.card.faction"
+        decorative
+        class="mt-0.5 size-3.5 shrink-0"
+        :style="{ color: `var(--color-faction-${props.card.faction})` }"
+      />
+      <span class="min-w-0">{{ props.card.name }}</span>
+    </p>
+  </NuxtLink>
+</template>

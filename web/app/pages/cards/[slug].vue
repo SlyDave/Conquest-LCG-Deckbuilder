@@ -1,0 +1,557 @@
+<script setup lang="ts">
+import type { CardDetail } from '#shared/api/cards'
+import { FACTION_NAMES } from '#shared/domain'
+import { CARD_TYPE_LABELS, LOYALTY_LABELS, keywordLabel } from '~/utils/card-meta'
+import { cardImageUrl, type CardImageVariant } from '~/utils/card-images'
+import { rulesTextToPlain } from '~/utils/rules-text'
+import { diffWords } from '~/utils/word-diff'
+
+interface FormatList {
+  items: { slug: string; name: string; description: string | null; bannedCount: number }[]
+}
+
+const route = useRoute()
+const param = computed(() => String(route.params.slug ?? ''))
+
+const { data: card, error } = await useFetch<CardDetail>(
+  () => `/api/v1/cards/${encodeURIComponent(param.value)}`,
+  { key: `card-${param.value}` },
+)
+if (error.value || !card.value) {
+  const status = error.value?.statusCode ?? 404
+  throw createError({
+    statusCode: status,
+    statusMessage: status === 404 ? 'Card not found' : 'The card archive could not be reached',
+    fatal: true,
+  })
+}
+// Old-site codes (and any other alias) answer with the canonical slug: move there for good.
+if (card.value.slug !== param.value) {
+  await navigateTo(`/cards/${card.value.slug}`, { redirectCode: 301, replace: true })
+}
+
+const { data: formats } = useLazyFetch<FormatList>('/api/v1/formats', { key: 'formats' })
+
+const c = computed(() => card.value!)
+
+// Image side: front, bloodied (warlords) or the Apoka errata printing.
+const variant = ref<CardImageVariant>('front')
+watch(param, () => (variant.value = 'front'))
+const variants = computed(() => {
+  const list: { value: CardImageVariant; label: string; icon: string }[] = [
+    { value: 'front', label: c.value.type === 'warlord' ? 'Hale' : 'Original', icon: 'i-fas-eye' },
+  ]
+  if (c.value.images.bloodied)
+    list.push({ value: 'bloodied', label: 'Bloodied', icon: 'i-fas-droplet' })
+  if (c.value.images.errataApoka) {
+    list.push({ value: 'errata-apoka', label: 'Apoka errata', icon: 'i-fas-file-pen' })
+  }
+  return list
+})
+
+const stats = computed(() =>
+  (
+    [
+      ['cost', c.value.cost],
+      ['command', c.value.command],
+      ['attack', c.value.attack],
+      ['health', c.value.health],
+      ['shield', c.value.shields],
+    ] as const
+  ).filter(([, v]) => v !== null),
+)
+
+const seal = computed(() => (c.value.loyalty === 'common' ? null : LOYALTY_LABELS[c.value.loyalty]))
+
+// Errata: one row per changed field, with a word diff for text.
+const FIELD_LABELS: Record<string, string> = {
+  text: 'Card text',
+  cost: 'Cost',
+  command: 'Command',
+  attack: 'Attack',
+  health: 'Hit points',
+  shields: 'Shields',
+  traits: 'Traits',
+  loyalty: 'Loyalty',
+}
+const SOURCE_LABELS: Record<string, string> = { apoka: 'Apoka' }
+function fieldValue(value: unknown): string {
+  if (value === null || value === undefined) return '–'
+  if (Array.isArray(value)) return value.join(', ')
+  return String(value)
+}
+const errata = computed(() =>
+  c.value.errata.map((e) => ({
+    ...e,
+    sourceLabel: SOURCE_LABELS[e.source] ?? e.source,
+    rows: Object.entries(e.changes).map(([field, after]) => {
+      const before = (c.value as unknown as Record<string, unknown>)[field]
+      return {
+        field,
+        label: FIELD_LABELS[field] ?? field.charAt(0).toUpperCase() + field.slice(1),
+        before: fieldValue(before),
+        after: fieldValue(after),
+        diff: field === 'text' ? diffWords(fieldValue(before), fieldValue(after)) : null,
+      }
+    }),
+  })),
+)
+
+const banStatus = computed(() => {
+  const banned = new Map(c.value.bans.map((b) => [b.format.slug, b]))
+  const all =
+    formats.value?.items ??
+    c.value.bans.map((b) => ({ ...b.format, description: null, bannedCount: 0 }))
+  return all.map((f) => ({ slug: f.slug, name: f.name, ban: banned.get(f.slug) ?? null }))
+})
+
+const rating = computed(() => c.value.rating)
+const stars = computed(() => {
+  const avg = rating.value.average ?? 0
+  return [1, 2, 3, 4, 5].map((n) => (avg >= n - 0.25 ? 'full' : avg >= n - 0.75 ? 'half' : 'empty'))
+})
+
+const hasRulings = computed(
+  () => c.value.faqs.length + c.value.clarifications.length + c.value.mentionedInFaqs.length > 0,
+)
+
+// SEO
+const requestUrl = useRequestURL()
+const description = computed(() => {
+  const kind = `${FACTION_NAMES[c.value.faction]} ${CARD_TYPE_LABELS[c.value.type].toLowerCase()}`
+  const text = rulesTextToPlain(c.value.text)
+  const full = `${c.value.name}: ${kind} from ${c.value.pack.name}.${text ? ` ${text}` : ''}`
+  return full.length > 200 ? `${full.slice(0, 197).trimEnd()}…` : full
+})
+const ogImage = computed(() => {
+  const path = cardImageUrl(c.value.slug, { size: 'full' })
+  return path ? new URL(path, requestUrl.origin).href : undefined
+})
+useSeoMeta({
+  title: () => `${c.value.name} · Conquest Deckbuilder`,
+  description: () => description.value,
+  ogTitle: () => c.value.name,
+  ogDescription: () => description.value,
+  ogType: 'article',
+  ogImage: () => ogImage.value,
+  ogImageAlt: () => c.value.name,
+  twitterCard: 'summary_large_image',
+})
+useHead({
+  link: [
+    { rel: 'canonical', href: () => new URL(`/cards/${c.value.slug}`, requestUrl.origin).href },
+  ],
+})
+</script>
+
+<template>
+  <div class="mx-auto max-w-(--ui-container) px-4 pt-6 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="mb-5 text-sm">
+      <ol class="flex flex-wrap items-center gap-1.5 text-muted">
+        <li><NuxtLink to="/cards" class="hover:text-highlighted">Cards</NuxtLink></li>
+        <li aria-hidden="true"><UIcon name="i-fas-chevron-right" class="size-2.5" /></li>
+        <li>
+          <NuxtLink
+            :to="{ path: '/cards', query: { faction: c.faction } }"
+            class="hover:text-highlighted"
+            >{{ FACTION_NAMES[c.faction] }}</NuxtLink
+          >
+        </li>
+        <li aria-hidden="true"><UIcon name="i-fas-chevron-right" class="size-2.5" /></li>
+        <li aria-current="page" class="text-toned">{{ c.name }}</li>
+      </ol>
+    </nav>
+
+    <div
+      class="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[24rem_minmax(0,1fr)]"
+    >
+      <!-- Image column -->
+      <div class="mx-auto w-full max-w-[22rem] lg:max-w-none">
+        <div class="lg:sticky lg:top-[calc(var(--ui-header-height)+1.5rem)]">
+          <CardImage
+            :slug="c.slug"
+            :name="c.name"
+            size="full"
+            :variant="variant"
+            eager
+            sizes="(min-width: 1280px) 384px, (min-width: 1024px) 352px, 90vw"
+            class="card-hero"
+          />
+          <div
+            v-if="variants.length > 1"
+            class="mt-4 flex justify-center"
+            role="group"
+            aria-label="Card side"
+          >
+            <UButton
+              v-for="(v, i) in variants"
+              :key="v.value"
+              size="sm"
+              :icon="v.icon"
+              :label="v.label"
+              :color="variant === v.value ? 'primary' : 'neutral'"
+              :variant="variant === v.value ? 'solid' : 'outline'"
+              :aria-pressed="variant === v.value ? 'true' : 'false'"
+              :class="[
+                i > 0 ? 'rounded-s-none' : '',
+                i < variants.length - 1 ? 'rounded-e-none' : '',
+              ]"
+              :data-testid="`variant-${v.value}`"
+              @click="variant = v.value"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Details column -->
+      <div class="min-w-0 space-y-6">
+        <header>
+          <p class="eyebrow">{{ FACTION_NAMES[c.faction] }} · {{ CARD_TYPE_LABELS[c.type] }}</p>
+          <h1
+            class="stencil mt-1 flex flex-wrap items-center gap-x-3 text-3xl leading-tight sm:text-4xl"
+          >
+            <span>{{ c.name }}</span>
+            <UIcon
+              v-if="c.unique"
+              name="i-fas-star"
+              class="size-5 text-gilt-400"
+              aria-label="Unique"
+            />
+          </h1>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <NuxtLink :to="{ path: '/cards', query: { faction: c.faction } }">
+              <FactionChip :faction="c.faction" />
+            </NuxtLink>
+            <PuritySeal
+              v-if="seal"
+              :label="seal"
+              :glyph="c.loyalty === 'loyal' ? 'skull' : 'cog'"
+            />
+            <UBadge v-if="c.isPledge" color="secondary" variant="solid" label="Pledge" />
+            <BannedMarker v-if="c.banned" />
+          </div>
+        </header>
+
+        <div v-if="stats.length" class="flex flex-wrap gap-2" data-testid="card-stats">
+          <StatPip v-for="[stat, value] in stats" :key="stat" :stat="stat" :value="value" />
+        </div>
+
+        <p v-if="c.traits.length" class="flex flex-wrap gap-x-1.5 font-semibold text-toned italic">
+          <NuxtLink
+            v-for="trait in c.traits"
+            :key="trait"
+            :to="{ path: '/cards', query: { trait } }"
+            class="hover:text-primary hover:underline"
+            >{{ trait }}.</NuxtLink
+          >
+        </p>
+
+        <div v-if="c.keywords.length" class="flex flex-wrap gap-1.5">
+          <NuxtLink
+            v-for="k in c.keywords"
+            :key="k.keyword"
+            :to="{ path: '/cards', query: { keyword: k.keyword } }"
+          >
+            <UBadge color="neutral" variant="outline" :label="keywordLabel(k.keyword, k.value)" />
+          </NuxtLink>
+        </div>
+
+        <PlatePanel v-if="c.text" title="Card text" :rivets="false">
+          <RulesText
+            :text="c.text"
+            class="text-base text-default sm:text-[1.05rem]"
+            data-testid="card-text"
+          />
+        </PlatePanel>
+
+        <!-- Signature card: back to its warlord -->
+        <NuxtLink
+          v-if="c.signatureOf"
+          :to="`/cards/${c.signatureOf.slug}`"
+          class="plate metal-texture group flex items-center gap-4 p-3 pe-5"
+          data-testid="signature-of"
+        >
+          <div class="w-14 shrink-0">
+            <CardImage :slug="c.signatureOf.slug" :name="c.signatureOf.name" sizes="56px" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="eyebrow">Signature squad of</p>
+            <p
+              class="font-display text-lg tracking-wide uppercase text-highlighted group-hover:text-primary"
+            >
+              {{ c.signatureOf.name }}
+            </p>
+          </div>
+          <UIcon name="i-fas-arrow-right" class="size-4 text-muted group-hover:text-primary" />
+        </NuxtLink>
+
+        <!-- Warlord -->
+        <PlatePanel
+          v-if="c.warlord"
+          title="Warlord"
+          eyebrow="Command profile"
+          data-testid="warlord"
+        >
+          <div class="grid gap-5 sm:grid-cols-[1fr_auto]">
+            <div class="space-y-3">
+              <div>
+                <p class="eyebrow mb-2 !text-crimson-300">Bloodied side</p>
+                <div class="flex flex-wrap gap-2">
+                  <StatPip stat="attack" :value="c.warlord.bloodiedAttack" />
+                  <StatPip stat="health" :value="c.warlord.bloodiedHealth" />
+                </div>
+              </div>
+              <RulesText
+                v-if="c.warlord.bloodiedText"
+                :text="c.warlord.bloodiedText"
+                class="text-toned"
+              />
+            </div>
+            <CogitatorPanel
+              title="Deployment"
+              :flicker="false"
+              :rows="[
+                { label: 'Starting hand', value: c.warlord.startingHand },
+                { label: 'Starting resources', value: c.warlord.startingResources },
+              ]"
+              class="sm:min-w-56"
+            />
+          </div>
+
+          <template v-if="c.warlord.signatureSquad.length">
+            <GiltDivider glyph="none" label="Signature squad" class="my-5" />
+            <ul class="flex flex-wrap gap-x-5 gap-y-4 pt-2" data-testid="signature-squad">
+              <li v-for="m in c.warlord.signatureSquad" :key="m.card.slug">
+                <CardThumbLink :slug="m.card.slug" :name="m.card.name" :quantity="m.quantity" />
+              </li>
+            </ul>
+          </template>
+        </PlatePanel>
+
+        <!-- Errata -->
+        <PlatePanel
+          v-for="e in errata"
+          :key="e.source"
+          :title="`${e.sourceLabel} errata`"
+          eyebrow="Errata"
+          :rivets="false"
+          data-testid="errata"
+        >
+          <p v-if="e.publishedIn" class="mb-4 text-sm text-muted">
+            Published in
+            <NuxtLink
+              :to="{ path: '/cards', query: { pack: e.publishedIn.slug } }"
+              class="font-semibold text-primary hover:underline"
+              >{{ e.publishedIn.name }}</NuxtLink>.
+          </p>
+          <dl class="space-y-4">
+            <div v-for="row in e.rows" :key="row.field">
+              <dt class="mb-1 font-display text-xs tracking-wider text-toned uppercase">
+                {{ row.label }}
+              </dt>
+              <dd v-if="row.diff" class="leading-relaxed whitespace-pre-line">
+                <template v-for="(part, i) in row.diff" :key="i">
+                  <ins v-if="part.kind === 'added'" class="diff-add">{{ part.text }}</ins>
+                  <del v-else-if="part.kind === 'removed'" class="diff-del">{{ part.text }}</del>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </dd>
+              <dd v-else class="flex items-center gap-2 font-mono">
+                <del class="diff-del">{{ row.before }}</del>
+                <UIcon name="i-fas-arrow-right" class="size-3 text-muted" aria-label="becomes" />
+                <ins class="diff-add">{{ row.after }}</ins>
+              </dd>
+            </div>
+          </dl>
+        </PlatePanel>
+
+        <!-- Rulings -->
+        <PlatePanel
+          v-if="hasRulings"
+          title="Rulings"
+          eyebrow="FAQ & clarifications"
+          :rivets="false"
+          data-testid="rulings"
+        >
+          <div class="space-y-6">
+            <FaqEntry
+              v-for="f in c.faqs"
+              :key="`faq-${f.position}`"
+              :faq="f"
+              :current-slug="c.slug"
+            />
+            <div
+              v-for="m in c.mentionedInFaqs"
+              :key="`m-${m.on.slug}-${m.faq.position}`"
+              class="space-y-1"
+            >
+              <p class="text-xs text-muted">
+                From the FAQ for
+                <NuxtLink
+                  :to="m.on.kind === 'card' ? `/cards/${m.on.slug}` : `/planets/${m.on.slug}`"
+                  class="font-semibold text-primary hover:underline"
+                  >{{ m.on.name }}</NuxtLink
+                >
+              </p>
+              <FaqEntry :faq="m.faq" :current-slug="c.slug" />
+            </div>
+            <article v-for="cl in c.clarifications" :key="`cl-${cl.position}`" class="flex gap-2">
+              <UIcon name="i-fas-circle-info" class="mt-1 size-4 shrink-0 text-plasma-300" />
+              <div>
+                <MarkdownLite :text="cl.text" class="text-toned" />
+                <p v-if="cl.source" class="mt-1 text-xs text-muted">Source: {{ cl.source }}</p>
+              </div>
+            </article>
+          </div>
+        </PlatePanel>
+
+        <div class="grid gap-6 md:grid-cols-2">
+          <PlatePanel title="Details" :rivets="false">
+            <dl class="detail-list">
+              <dt>Faction</dt>
+              <dd>{{ FACTION_NAMES[c.faction] }}</dd>
+              <dt>Type</dt>
+              <dd>{{ CARD_TYPE_LABELS[c.type] }}</dd>
+              <dt>Loyalty</dt>
+              <dd>{{ LOYALTY_LABELS[c.loyalty] }}</dd>
+              <dt>Unique</dt>
+              <dd>{{ c.unique ? 'Yes' : 'No' }}</dd>
+              <dt>Pack</dt>
+              <dd>
+                <NuxtLink
+                  :to="{ path: '/cards', query: { pack: c.pack.slug } }"
+                  class="text-primary hover:underline"
+                  >{{ c.pack.name }}</NuxtLink
+                >
+                <span v-if="c.quantityInPack" class="text-muted"> (×{{ c.quantityInPack }})</span>
+              </dd>
+              <dt>Cycle</dt>
+              <dd>
+                <NuxtLink
+                  :to="{ path: '/cards', query: { cycle: c.cycle.slug } }"
+                  class="text-primary hover:underline"
+                  >{{ c.cycle.name }}</NuxtLink
+                >
+              </dd>
+              <dt>Deck limit</dt>
+              <dd>{{ c.deckLimit }}</dd>
+            </dl>
+          </PlatePanel>
+
+          <div class="space-y-6">
+            <PlatePanel title="Legality" :rivets="false" data-testid="legality">
+              <ul class="space-y-2">
+                <li
+                  v-for="f in banStatus"
+                  :key="f.slug"
+                  class="flex items-center justify-between gap-3"
+                >
+                  <span class="font-semibold text-highlighted">{{ f.name }}</span>
+                  <span v-if="f.ban" class="flex items-center gap-2">
+                    <span v-if="f.ban.category" class="text-xs text-muted">{{
+                      f.ban.category
+                    }}</span>
+                    <BannedMarker />
+                  </span>
+                  <UBadge
+                    v-else
+                    color="success"
+                    variant="subtle"
+                    icon="i-fas-check"
+                    label="Legal"
+                  />
+                </li>
+                <li v-if="banStatus.length === 0" class="text-muted">Not on any ban list.</li>
+              </ul>
+            </PlatePanel>
+
+            <PlatePanel title="Rating" :rivets="false">
+              <div class="flex items-center gap-3">
+                <span
+                  class="flex gap-0.5 text-gilt-400"
+                  :aria-label="
+                    rating.average === null
+                      ? 'Not yet rated'
+                      : `Rated ${rating.average.toFixed(1)} out of 5`
+                  "
+                  role="img"
+                >
+                  <template v-for="(s, i) in stars" :key="i">
+                    <UIcon v-if="s === 'full'" name="i-fas-star" class="size-5" />
+                    <UIcon v-else-if="s === 'half'" name="i-fas-star-half-stroke" class="size-5" />
+                    <UIcon v-else name="i-far-star" class="size-5 opacity-50" />
+                  </template>
+                </span>
+                <span class="text-sm text-muted">
+                  <template v-if="rating.average === null">Not yet rated</template>
+                  <template v-else>
+                    {{ rating.average.toFixed(1) }} from {{ rating.count }}
+                    {{ rating.count === 1 ? 'rating' : 'ratings' }}
+                  </template>
+                </span>
+              </div>
+            </PlatePanel>
+          </div>
+        </div>
+
+        <nav
+          v-if="c.neighbours.previous || c.neighbours.next"
+          aria-label="Other cards in this pack"
+          class="flex flex-wrap justify-between gap-3 border-t border-(--rule-soft) pt-5"
+        >
+          <UButton
+            v-if="c.neighbours.previous"
+            :to="`/cards/${c.neighbours.previous.slug}`"
+            color="neutral"
+            variant="ghost"
+            icon="i-fas-arrow-left"
+            :label="c.neighbours.previous.name"
+            :aria-label="`Previous in ${c.pack.name}: ${c.neighbours.previous.name}`"
+          />
+          <span v-else />
+          <UButton
+            v-if="c.neighbours.next"
+            :to="`/cards/${c.neighbours.next.slug}`"
+            color="neutral"
+            variant="ghost"
+            trailing-icon="i-fas-arrow-right"
+            :label="c.neighbours.next.name"
+            class="ms-auto"
+            :aria-label="`Next in ${c.pack.name}: ${c.neighbours.next.name}`"
+          />
+        </nav>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.card-hero :deep(img) {
+  filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.55));
+}
+.detail-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.25rem;
+  font-size: 0.9rem;
+}
+.detail-list dt {
+  color: var(--ui-text-muted);
+}
+.detail-list dd {
+  color: var(--ui-text-highlighted);
+}
+.diff-add {
+  text-decoration: none;
+  background: rgb(79 217 130 / 0.18);
+  color: var(--ui-text-highlighted);
+  border-radius: 2px;
+  box-shadow: inset 0 -1px 0 rgb(79 217 130 / 0.6);
+}
+.diff-del {
+  background: rgb(220 70 70 / 0.16);
+  color: var(--ui-text-muted);
+  text-decoration-color: rgb(220 70 70 / 0.8);
+  border-radius: 2px;
+}
+</style>

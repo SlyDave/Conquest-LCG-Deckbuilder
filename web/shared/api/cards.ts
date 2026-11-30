@@ -127,6 +127,24 @@ export const Rating = component(
   }),
 )
 
+export const CardBan = component(
+  'CardBan',
+  z.object({
+    format: z.object({ slug: z.string(), name: z.string() }),
+    category: z.string().nullable().describe('Grouping on the ban list page'),
+  }),
+  'A format whose ban list includes the card.',
+)
+
+export const MentioningFaq = component(
+  'MentioningFaq',
+  z.object({
+    on: RelatedRef.describe('The card or planet the FAQ entry belongs to'),
+    faq: Faq,
+  }),
+  'An FAQ entry on another card or planet that also concerns this card.',
+)
+
 export const CardDetail = component(
   'CardDetail',
   CardSummary.extend({
@@ -144,6 +162,11 @@ export const CardDetail = component(
     faqs: z.array(Faq),
     clarifications: z.array(Clarification),
     rating: Rating,
+    bans: z.array(CardBan).describe('Every format whose ban list includes the card'),
+    mentionedInFaqs: z.array(MentioningFaq),
+    neighbours: z
+      .object({ previous: CardRef.nullable(), next: CardRef.nullable() })
+      .describe('The cards before and after this one in its pack, by name'),
   }),
   'Everything about one card.',
 )
@@ -212,6 +235,26 @@ export const searchCards = defineContract({
   tags: ['Cards'],
   query: CardSearchQuery,
   response: CardPage,
+})
+
+export const CardFacets = component(
+  'CardFacets',
+  z.object({
+    traits: z.array(z.object({ name: z.string(), count: z.number().int() })),
+    keywords: z.array(z.object({ keyword: z.string(), count: z.number().int() })),
+  }),
+  'Every trait and keyword in use, with the number of cards that have it, by name.',
+)
+export type CardFacets = z.infer<typeof CardFacets>
+
+export const listCardFacets = defineContract({
+  method: 'GET',
+  path: '/api/v1/card-facets',
+  operationId: 'listCardFacets',
+  summary: 'List card traits and keywords',
+  description: 'For filter pickers: every trait and keyword, with card counts.',
+  tags: ['Cards'],
+  response: CardFacets,
 })
 
 export const getCard = defineContract({

@@ -141,6 +141,17 @@ describe('GET /api/v1/cards', () => {
   })
 })
 
+describe('GET /api/v1/card-facets', () => {
+  it('lists traits and keywords with counts', async () => {
+    const res = await api.get('/api/v1/card-facets')
+    expect(res.status).toBe(200)
+    expect(res.body.traits).toEqual(
+      expect.arrayContaining([{ name: 'Ultramarines', count: expect.any(Number) }]),
+    )
+    expect(res.body.keywords.length).toBeGreaterThan(5)
+  })
+})
+
 describe('GET /api/v1/cards/{slug}', () => {
   it('returns a warlord with its signature squad', async () => {
     const res = await api.get<CardDetail>('/api/v1/cards/captain-cato-sicarius')
@@ -200,6 +211,28 @@ describe('GET /api/v1/cards/{slug}', () => {
       .run()
     const rated = (await api.get<CardDetail>('/api/v1/cards/backlash')).body
     expect(rated.rating).toEqual({ average: 4.5, count: 2 })
+  })
+
+  it('lists ban status per format, FAQs on other cards that name it, and pack neighbours', async () => {
+    const doom = (await api.get<CardDetail>('/api/v1/cards/doom')).body
+    expect(doom.banned).toBe(true)
+    expect(doom.bans.length).toBeGreaterThan(0)
+    expect(doom.bans[0]).toEqual({
+      format: { slug: expect.any(String), name: expect.any(String) },
+      category: null,
+    })
+    const cato = (await api.get<CardDetail>('/api/v1/cards/captain-cato-sicarius')).body
+    expect(cato.bans).toEqual([])
+    expect(cato.neighbours.previous ?? cato.neighbours.next).toMatchObject({
+      slug: expect.any(String),
+    })
+
+    const dreadnought = (await api.get<CardDetail>('/api/v1/cards/wrathful-dreadnought')).body
+    expect(dreadnought.mentionedInFaqs).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ on: { kind: 'card', slug: 'backlash', name: 'Backlash' } }),
+      ]),
+    )
   })
 
   it('finds a card by its old-site code and reports the canonical slug', async () => {

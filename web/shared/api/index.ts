@@ -20,6 +20,7 @@ export const contracts: readonly ApiContract[] = [
   meta.apiReference,
   cards.searchCards,
   cards.getCard,
+  cards.listCardFacets,
   planets.listPlanets,
   planets.getPlanet,
   catalogue.listPacks,

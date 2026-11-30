@@ -1,6 +1,6 @@
-import { asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, ne, or } from 'drizzle-orm'
 import type { z } from 'zod'
-import type { Clarification, Faq, RelatedRef } from '../../shared/api/cards'
+import type { Clarification, Faq, MentioningFaq, RelatedRef } from '../../shared/api/cards'
 import type { Db } from '../db/client'
 import { cards, clarifications, faqRelated, faqs, planets } from '../db/schema'
 
@@ -64,4 +64,86 @@ export function loadRulings(
       .all()
       .map((c) => ({ position: c.position, text: c.text, source: c.source })),
   }
+}
+
+/**
+ * FAQ entries that belong to other cards or planets but name this card as related, each
+ * with the card or planet it is filed under.
+ */
+export function loadFaqsMentioningCard(db: Db, cardId: string): z.infer<typeof MentioningFaq>[] {
+  const rows = db
+    .select({
+      faqId: faqs.id,
+      position: faqs.position,
+      question: faqs.question,
+      answer: faqs.answer,
+      cardSlug: cards.slug,
+      cardName: cards.name,
+      planetSlug: planets.slug,
+      planetName: planets.name,
+    })
+    .from(faqRelated)
+    .innerJoin(faqs, eq(faqs.id, faqRelated.faqId))
+    .leftJoin(cards, eq(cards.id, faqs.cardId))
+    .leftJoin(planets, eq(planets.id, faqs.planetId))
+    .where(and(eq(faqRelated.cardId, cardId), or(isNull(faqs.cardId), ne(faqs.cardId, cardId))))
+    .orderBy(asc(cards.name), asc(planets.name), asc(faqs.position))
+    .all()
+  if (rows.length === 0) return []
+
+  const related = db
+    .select({
+      faqId: faqRelated.faqId,
+      cardSlug: cards.slug,
+      cardName: cards.name,
+      planetSlug: planets.slug,
+      planetName: planets.name,
+    })
+    .from(faqRelated)
+    .leftJoin(cards, eq(cards.id, faqRelated.cardId))
+    .leftJoin(planets, eq(planets.id, faqRelated.planetId))
+    .where(
+      inArray(
+        faqRelated.faqId,
+        rows.map((r) => r.faqId),
+      ),
+    )
+    .all()
+
+  const seen = new Set<string>()
+  return rows.flatMap((r): z.infer<typeof MentioningFaq>[] => {
+    if (seen.has(r.faqId)) return []
+    seen.add(r.faqId)
+    const on: z.infer<typeof RelatedRef> | null =
+      r.cardSlug && r.cardName
+        ? { kind: 'card', slug: r.cardSlug, name: r.cardName }
+        : r.planetSlug && r.planetName
+          ? { kind: 'planet', slug: r.planetSlug, name: r.planetName }
+          : null
+    if (!on) return []
+    return [
+      {
+        on,
+        faq: {
+          position: r.position,
+          question: r.question,
+          answer: r.answer,
+          related: related.filter((x) => x.faqId === r.faqId).flatMap(toRelatedRef),
+        },
+      },
+    ]
+  })
+}
+
+function toRelatedRef(r: {
+  cardSlug: string | null
+  cardName: string | null
+  planetSlug: string | null
+  planetName: string | null
+}): z.infer<typeof RelatedRef>[] {
+  if (r.cardSlug && r.cardName) return [{ kind: 'card', slug: r.cardSlug, name: r.cardName }]
+  if (r.planetSlug && r.planetName) {
+    return [{ kind: 'planet', slug: r.planetSlug, name: r.planetName }]
+  }
+  return []
 }

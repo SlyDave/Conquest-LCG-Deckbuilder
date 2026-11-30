@@ -7,6 +7,30 @@ useSeoMeta({
     'Build, test and share decks for Warhammer 40,000: Conquest, the living card game. Browse every card, ban list and rules ruling.',
 })
 
+// Archive readout: live counts (three tiny requests: page size 1 returns just the total).
+const { data: allCards } = useLazyFetch<{ total: number }>('/api/v1/cards', {
+  key: 'home-card-count',
+  query: { pageSize: 1 },
+  pick: ['total'],
+})
+const { data: warlords } = useLazyFetch<{ total: number }>('/api/v1/cards', {
+  key: 'home-warlord-count',
+  query: { pageSize: 1, type: 'warlord' },
+  pick: ['total'],
+})
+const { data: formats } = useLazyFetch<{ items: { slug: string; bannedCount: number }[] }>(
+  '/api/v1/formats',
+  { key: 'formats' },
+)
+const number = new Intl.NumberFormat('en-GB')
+const archiveRows = computed(() => [
+  { label: 'Factions', value: FACTION_SLUGS.filter((s) => s !== 'neutral').length },
+  { label: 'Warlords', value: warlords.value ? number.format(warlords.value.total) : '…' },
+  { label: 'Cards indexed', value: allCards.value ? number.format(allCards.value.total) : '…' },
+  { label: 'Ban lists', value: formats.value ? formats.value.items.length : '…' },
+  { label: 'Decks published', value: 'pending' },
+])
+
 const heroCards = [
   { slug: 'commander-shadowsun', name: 'Commander Shadowsun' },
   { slug: 'captain-cato-sicarius', name: 'Captain Cato Sicarius' },
@@ -98,15 +122,7 @@ const heroCards = [
               Published decks will appear here once deck sharing opens.
             </p>
           </PlatePanel>
-          <CogitatorPanel
-            title="Archive status"
-            :rows="[
-              { label: 'Factions', value: 9 },
-              { label: 'Warlords', value: 55 },
-              { label: 'Cards indexed', value: 1054 },
-              { label: 'Decks published', value: 'pending' },
-            ]"
-          >
+          <CogitatorPanel title="Archive status" :rows="archiveRows">
             <p class="mt-4 opacity-80">&gt; Awaiting deck uplink…</p>
             <p class="opacity-60">&gt; Standing by for transmissions from the Traxis sector.</p>
           </CogitatorPanel>

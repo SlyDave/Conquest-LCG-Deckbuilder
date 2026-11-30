@@ -1,5 +1,11 @@
-import { and, asc, eq, inArray, isNotNull, sql, type SQL } from 'drizzle-orm'
-import type { CardDetail, CardPage, CardSearchQuery, CardSummary } from '../../shared/api/cards'
+import { and, asc, count, eq, inArray, isNotNull, sql, type SQL } from 'drizzle-orm'
+import type {
+  CardDetail,
+  CardFacets,
+  CardPage,
+  CardSearchQuery,
+  CardSummary,
+} from '../../shared/api/cards'
 import type { Db } from '../db/client'
 import {
   cardErrata,
@@ -14,7 +20,7 @@ import {
   signatureSquads,
   warlordDetails,
 } from '../db/schema'
-import { loadRulings } from './rulings'
+import { loadFaqsMentioningCard, loadRulings } from './rulings'
 
 /** The format whose ban list sets `banned` on cards. */
 export const DEFAULT_FORMAT = 'standard'
@@ -326,6 +332,24 @@ export function getCardDetail(db: Db, slugOrCode: string): CardDetail | null {
     .where(eq(cardRatings.cardId, id))
     .get()
 
+  const bans = db
+    .select({ slug: formats.slug, name: formats.name, category: formatBans.category })
+    .from(formatBans)
+    .innerJoin(formats, eq(formats.id, formatBans.formatId))
+    .where(eq(formatBans.cardId, id))
+    .orderBy(asc(formats.name))
+    .all()
+    .map((b) => ({ format: { slug: b.slug, name: b.name }, category: b.category }))
+
+  // Neighbours within the pack, by name (the seed carries no collector numbers).
+  const packmates = db
+    .select({ slug: cards.slug, name: cards.name })
+    .from(cards)
+    .where(eq(cards.packId, card.packId))
+    .orderBy(sql`${cards.name} collate nocase asc`, asc(cards.slug))
+    .all()
+  const at = packmates.findIndex((c) => c.slug === card.slug)
+
   return {
     ...summary,
     text: card.text,
@@ -341,6 +365,30 @@ export function getCardDetail(db: Db, slugOrCode: string): CardDetail | null {
       average: rating?.average === null || rating?.average === undefined ? null : rating.average,
       count: rating?.count ?? 0,
     },
+    bans,
+    mentionedInFaqs: loadFaqsMentioningCard(db, id),
+    neighbours: {
+      previous: at > 0 ? (packmates[at - 1] ?? null) : null,
+      next: at >= 0 ? (packmates[at + 1] ?? null) : null,
+    },
+  }
+}
+
+/** Every trait and keyword in use, with card counts, by name. */
+export function listCardFacets(db: Db): CardFacets {
+  return {
+    traits: db
+      .select({ name: cardTraits.trait, count: count() })
+      .from(cardTraits)
+      .groupBy(cardTraits.trait)
+      .orderBy(sql`${cardTraits.trait} collate nocase asc`)
+      .all(),
+    keywords: db
+      .select({ keyword: cardKeywords.keyword, count: count() })
+      .from(cardKeywords)
+      .groupBy(cardKeywords.keyword)
+      .orderBy(asc(cardKeywords.keyword))
+      .all(),
   }
 }
 
