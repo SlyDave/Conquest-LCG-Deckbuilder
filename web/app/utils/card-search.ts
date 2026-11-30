@@ -11,6 +11,7 @@ import {
   type Faction,
   type Loyalty,
 } from '#shared/domain'
+import { isFormatSlug, type FormatSlug } from '#shared/rules'
 
 export const STAT_KEYS = ['cost', 'command', 'attack', 'health', 'shields'] as const
 export type StatKey = (typeof STAT_KEYS)[number]
@@ -40,6 +41,8 @@ export interface StatRange {
 
 export interface CardSearchState {
   q: string
+  /** Only cards in this format's card pool; other filters the format rules out are disabled. */
+  format: FormatSlug | null
   faction: Faction[]
   type: CardType[]
   loyalty: Loyalty[]
@@ -59,6 +62,7 @@ export interface CardSearchState {
 export function emptySearchState(): CardSearchState {
   return {
     q: '',
+    format: null,
     faction: [],
     type: [],
     loyalty: [],
@@ -111,6 +115,8 @@ function bool(value: string | undefined): boolean | null {
 export function searchStateFromQuery(query: LocationQuery): CardSearchState {
   const state = emptySearchState()
   state.q = (first(query.q) ?? '').trim().slice(0, 200)
+  const format = first(query.format)
+  state.format = format && isFormatSlug(format) ? format : null
   state.faction = oneOf(FACTIONS, list(query.faction))
   state.type = oneOf(CARD_TYPES, list(query.type))
   state.loyalty = oneOf(LOYALTIES, list(query.loyalty))
@@ -137,6 +143,7 @@ export function searchStateFromQuery(query: LocationQuery): CardSearchState {
 function filterQuery(state: CardSearchState): Record<string, string> {
   const out: Record<string, string> = {}
   if (state.q) out.q = state.q
+  if (state.format) out.format = state.format
   for (const key of ['faction', 'type', 'loyalty', 'cycle', 'pack', 'trait', 'keyword'] as const) {
     if (state[key].length > 0) out[key] = state[key].join(',')
   }
@@ -165,9 +172,16 @@ export function searchStateToApiQuery(state: CardSearchState): Record<string, st
   return { ...filterQuery(state), page: state.page, pageSize: PAGE_SIZE }
 }
 
+/** The query for GET /api/v1/card-facets: the filters only, so counts follow them. */
+export function searchStateToFacetQuery(state: CardSearchState): Record<string, string> {
+  const { sort: _sort, order: _order, ...filters } = filterQuery(state)
+  return filters
+}
+
 /** How many filters (besides the search text) are active, for the mobile filter button. */
 export function activeFilterCount(state: CardSearchState): number {
   let n =
+    (state.format ? 1 : 0) +
     state.faction.length +
     state.type.length +
     state.loyalty.length +

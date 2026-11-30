@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import type { CardFacets } from '#shared/api/cards'
 import { CARD_TYPES, LOYALTIES } from '#shared/domain'
+import type { FormatSlug } from '#shared/rules'
 import { CARD_TYPE_LABELS, LOYALTY_LABELS, keywordLabel } from '~/utils/card-meta'
+import {
+  FORMAT_FILTER_LABELS,
+  formatAvailability,
+  normaliseRelease,
+  restrictToFormat,
+  type FilterFormat,
+  type ReleaseCycle,
+  type ReleaseSelection,
+} from '~/utils/card-filters'
 import {
   STAT_KEYS,
   activeFilterCount,
@@ -9,19 +19,16 @@ import {
   type StatKey,
 } from '~/utils/card-search'
 import { FACTION_SLUGS } from '~/utils/factions'
-
-interface CycleOption {
-  slug: string
-  name: string
-  releaseOrder: number
-  packs: { slug: string; name: string; releaseOrder: number }[]
-}
+import { TOOLTIP_UI } from '~/utils/stat-help'
 
 /** The card search filters. Emits partial state changes; the page writes them to the URL. */
 const props = defineProps<{
   state: CardSearchState
-  cycles: CycleOption[] | null | undefined
+  cycles: ReleaseCycle[] | null | undefined
   facets: CardFacets | null | undefined
+  formats?: FilterFormat[] | null
+  /** The deck builder: the format comes from the deck and cannot be changed here. */
+  lockedFormat?: FormatSlug | null
   /** Hide the "Filters" heading (the slide-over has its own title). */
   bare?: boolean
 }>()
@@ -34,43 +41,52 @@ function toggle<K extends ListKey>(key: K, value: CardSearchState[K][number]) {
   emit('update', { [key]: next } as Partial<CardSearchState>)
 }
 
-// Packs and whole cycles share one picker, grouped by cycle in release order.
-const releaseItems = computed(() =>
-  [...(props.cycles ?? [])]
-    .sort((a, b) => a.releaseOrder - b.releaseOrder)
-    .map((cycle) => {
-      const packs = [...cycle.packs].sort((a, b) => a.releaseOrder - b.releaseOrder)
-      const single = packs.length === 1 && packs[0]!.name === cycle.name
-      return [
-        { type: 'label' as const, label: cycle.name },
-        ...(single
-          ? []
-          : [{ label: `All of ${cycle.name}`, value: `cycle:${cycle.slug}`, cycle: true }]),
-        ...packs.map((p) => ({ label: p.name, value: `pack:${p.slug}`, cycle: false })),
-      ]
-    }),
-)
-const releaseModel = computed({
-  get: () => [
-    ...props.state.cycle.map((c) => `cycle:${c}`),
-    ...props.state.pack.map((p) => `pack:${p}`),
-  ],
-  set: (values: string[]) =>
+// Format: limits the card pool, so filters outside it are disabled and cleared.
+const formatSlug = computed(() => props.lockedFormat ?? props.state.format)
+const format = computed(() => props.formats?.find((f) => f.slug === formatSlug.value) ?? null)
+const availability = computed(() => formatAvailability(format.value))
+const formatItems = computed(() => [
+  { label: 'Any format', value: 'any' },
+  ...(props.formats ?? []).map((f) => ({
+    label: FORMAT_FILTER_LABELS[f.slug] ?? f.name,
+    value: f.slug,
+  })),
+])
+const formatModel = computed({
+  get: () => formatSlug.value ?? 'any',
+  set: (value: string) => {
+    const next = props.formats?.find((f) => f.slug === value) ?? null
     emit('update', {
-      cycle: values.filter((v) => v.startsWith('cycle:')).map((v) => v.slice(6)),
-      pack: values.filter((v) => v.startsWith('pack:')).map((v) => v.slice(5)),
-    }),
+      format: next?.slug ?? null,
+      ...restrictToFormat(props.state, props.cycles ?? [], next),
+    })
+  },
 })
 
+const release = computed<ReleaseSelection>(() =>
+  normaliseRelease(props.cycles ?? [], { cycle: props.state.cycle, pack: props.state.pack }),
+)
+function setRelease(selection: ReleaseSelection) {
+  emit('update', { cycle: selection.cycle, pack: selection.pack })
+}
+
+// Traits and keywords: only those the other filters leave any card with, plus any chosen.
+const number = new Intl.NumberFormat('en-GB')
+const countLabel = (count: number, total: number) =>
+  count === total ? number.format(total) : `${number.format(count)} of ${number.format(total)}`
 const traitItems = computed(() =>
-  (props.facets?.traits ?? []).map((t) => ({ label: t.name, value: t.name, count: t.count })),
+  (props.facets?.traits ?? [])
+    .filter((t) => t.count > 0 || props.state.trait.includes(t.name))
+    .map((t) => ({ label: t.name, value: t.name, count: countLabel(t.count, t.total) })),
 )
 const keywordItems = computed(() =>
-  (props.facets?.keywords ?? []).map((k) => ({
-    label: keywordLabel(k.keyword),
-    value: k.keyword,
-    count: k.count,
-  })),
+  (props.facets?.keywords ?? [])
+    .filter((k) => k.count > 0 || props.state.keyword.includes(k.keyword))
+    .map((k) => ({
+      label: keywordLabel(k.keyword),
+      value: k.keyword,
+      count: countLabel(k.count, k.total),
+    })),
 )
 const traitModel = computed({
   get: () => props.state.trait,
@@ -110,6 +126,11 @@ const uniqueOnly = computed({
 
 const activeCount = computed(() => activeFilterCount(props.state))
 const ids = { faction: useId(), type: useId(), loyalty: useId(), stats: useId() }
+const formatDescription = computed(() =>
+  props.lockedFormat
+    ? 'Set by the deck. Change it in the deck’s settings.'
+    : (format.value?.description ?? 'Every card, official and unofficial.'),
+)
 </script>
 
 <template>
@@ -130,6 +151,21 @@ const ids = { faction: useId(), type: useId(), loyalty: useId(), stats: useId() 
         @click="emit('reset')"
       />
     </div>
+
+    <UFormField
+      label="Format"
+      :description="formatDescription"
+      :ui="{ label: 'filter-label', description: 'text-xs', container: 'mt-2' }"
+    >
+      <USelect
+        v-model="formatModel"
+        :items="formatItems"
+        :disabled="!!props.lockedFormat"
+        :loading="!props.formats"
+        class="w-full"
+        data-testid="format-filter"
+      />
+    </UFormField>
 
     <fieldset :aria-labelledby="ids.faction">
       <legend :id="ids.faction" class="filter-legend">Faction</legend>
@@ -180,17 +216,16 @@ const ids = { faction: useId(), type: useId(), loyalty: useId(), stats: useId() 
       </div>
     </fieldset>
 
-    <UFormField label="Pack or cycle" :ui="{ label: 'filter-label', container: 'mt-2' }">
-      <USelectMenu
-        v-model="releaseModel"
-        :items="releaseItems"
-        value-key="value"
-        multiple
-        placeholder="Any pack"
-        :search-input="{ placeholder: 'Find a pack…' }"
-        :loading="!props.cycles"
-        class="w-full"
-        :ui="{ content: 'min-w-72' }"
+    <UFormField
+      label="Pack or cycle"
+      hint="Any of"
+      :ui="{ label: 'filter-label', container: 'mt-2' }"
+    >
+      <ReleasePicker
+        :cycles="props.cycles"
+        :selection="release"
+        :format="format"
+        @update="setRelease"
       />
     </UFormField>
 
@@ -207,7 +242,7 @@ const ids = { faction: useId(), type: useId(), loyalty: useId(), stats: useId() 
         class="w-full"
       >
         <template #item-trailing="{ item }">
-          <span class="font-mono text-xs text-dimmed">{{ item.count }}</span>
+          <span class="font-mono text-xs whitespace-nowrap text-dimmed">{{ item.count }}</span>
         </template>
       </USelectMenu>
     </UFormField>
@@ -224,7 +259,7 @@ const ids = { faction: useId(), type: useId(), loyalty: useId(), stats: useId() 
         class="w-full"
       >
         <template #item-trailing="{ item }">
-          <span class="font-mono text-xs text-dimmed">{{ item.count }}</span>
+          <span class="font-mono text-xs whitespace-nowrap text-dimmed">{{ item.count }}</span>
         </template>
       </USelectMenu>
     </UFormField>
@@ -268,7 +303,21 @@ const ids = { faction: useId(), type: useId(), loyalty: useId(), stats: useId() 
     </fieldset>
 
     <div class="space-y-3">
-      <USwitch v-model="pledgeOnly" label="Pledge cards only" />
+      <UTooltip
+        :ui="TOOLTIP_UI"
+        :text="availability.pledgeReason ?? ''"
+        :disabled="!availability.pledgeReason"
+      >
+        <div>
+          <USwitch
+            v-model="pledgeOnly"
+            label="Pledge cards only"
+            :disabled="!availability.pledges"
+            :description="availability.pledgeReason ?? undefined"
+            data-testid="pledge-filter"
+          />
+        </div>
+      </UTooltip>
       <USwitch v-model="uniqueOnly" label="Unique cards only" />
     </div>
   </div>

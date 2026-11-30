@@ -3,6 +3,7 @@ import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import CardsPage from '~/pages/cards/index.vue'
 import type { CardPage } from '../../shared/api/cards'
 import { summary } from './fixtures'
+import { withApp } from './with-app'
 
 const calls: string[] = []
 const page: CardPage = {
@@ -19,16 +20,22 @@ registerEndpoint('/api/v1/cards', (event: { path?: string; url?: URL }) => {
   calls.push(event.url ? `${event.url.pathname}${event.url.search}` : (event.path ?? ''))
   return page
 })
-registerEndpoint('/api/v1/card-facets', () => ({
-  traits: [{ name: 'Ultramarines', count: 20 }],
-  keywords: [{ keyword: 'deep-strike', count: 49 }],
-}))
+const facetCalls: string[] = []
+registerEndpoint('/api/v1/card-facets', (event: { path?: string; url?: URL }) => {
+  facetCalls.push(event.url ? event.url.search : (event.path ?? ''))
+  return {
+    traits: [{ name: 'Ultramarines', count: 20, total: 20 }],
+    keywords: [{ keyword: 'deep-strike', count: 49, total: 49 }],
+  }
+})
 registerEndpoint('/api/v1/cycles', () => ({
   items: [
     {
       slug: 'core-set',
       name: 'Core Set',
       releaseOrder: 1,
+      official: true,
+      source: null,
       packs: [{ slug: 'core-set', name: 'Core Set', releaseOrder: 1 }],
     },
   ],
@@ -36,7 +43,7 @@ registerEndpoint('/api/v1/cycles', () => ({
 
 describe('card search page', () => {
   it('renders results from the API with a count, links and banned markers', async () => {
-    const wrapper = await mountSuspended(CardsPage, { route: '/cards?q=sicar' })
+    const wrapper = await mountSuspended(withApp(CardsPage), { route: '/cards?q=sicar' })
     expect(wrapper.get('[data-testid="result-count"]').text()).toContain('2 cards')
     const grid = wrapper.get('[data-testid="card-grid"]')
     expect(grid.find('a[href="/cards/captain-cato-sicarius"]').text()).toContain(
@@ -53,7 +60,7 @@ describe('card search page', () => {
   })
 
   it('writes a filter change to the URL and refetches with it', async () => {
-    const wrapper = await mountSuspended(CardsPage, { route: '/cards?q=sicar' })
+    const wrapper = await mountSuspended(withApp(CardsPage), { route: '/cards?q=sicar' })
     const router = useRouter()
     await wrapper
       .findAll('[data-testid="card-filters"]')[0]!
@@ -64,10 +71,14 @@ describe('card search page', () => {
     )
     expect(router.currentRoute.value.path).toBe('/cards')
     await vi.waitFor(() => expect(calls.some((c) => c.includes('faction=orks'))).toBe(true))
+    // Trait and keyword counts follow the filters.
+    await vi.waitFor(() =>
+      expect(facetCalls.some((c) => c.includes('faction=orks') && !c.includes('page='))).toBe(true),
+    )
   })
 
   it('shows the table view when the URL asks for it', async () => {
-    const wrapper = await mountSuspended(CardsPage, { route: '/cards?view=table' })
+    const wrapper = await mountSuspended(withApp(CardsPage), { route: '/cards?view=table' })
     const table = wrapper.get('[data-testid="card-table"]')
     expect(table.text()).toContain('Doom')
     expect(table.find('a[href="/cards/doom"]').exists()).toBe(true)

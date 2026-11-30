@@ -3,6 +3,7 @@ import {
   activeFilterCount,
   searchStateFromQuery,
   searchStateToApiQuery,
+  searchStateToFacetQuery,
   searchStateToQuery,
   slugifyName,
 } from '~/utils/card-search'
@@ -49,6 +50,15 @@ describe('card search URL state', () => {
     expect(searchStateFromQuery(query as Record<string, string>)).toEqual(state)
     expect(searchStateToApiQuery(state)).toMatchObject({ page: 3, pageSize: 48 })
     expect(searchStateToApiQuery(state)).not.toHaveProperty('view')
+  })
+
+  it('reads a known format, counts it as a filter and sends it to the facet query', () => {
+    const state = searchStateFromQuery({ format: 'ffg', faction: 'orks', sort: 'cost', page: '2' })
+    expect(state.format).toBe('ffg')
+    expect(activeFilterCount(state)).toBe(2)
+    expect(searchStateToQuery(state)).toMatchObject({ format: 'ffg' })
+    expect(searchStateToFacetQuery(state)).toEqual({ format: 'ffg', faction: 'orks' })
+    expect(searchStateFromQuery({ format: 'standard' }).format).toBeNull()
   })
 
   it('leaves defaults out of the URL', () => {

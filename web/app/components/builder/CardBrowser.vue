@@ -5,11 +5,19 @@ import type { CardType } from '#shared/domain'
 import type { z } from 'zod'
 import { CARD_TYPE_LABELS } from '~/utils/card-meta'
 import {
+  formatAvailability,
+  restrictToFormat,
+  type FilterFormat,
+  type ReleaseCycle,
+} from '~/utils/card-filters'
+import {
   activeFilterCount,
   emptySearchState,
   searchStateToApiQuery,
+  searchStateToFacetQuery,
   type CardSearchState,
 } from '~/utils/card-search'
+import { TOOLTIP_UI } from '~/utils/stat-help'
 
 type LegalCardItem = z.infer<typeof LegalCard>
 interface LegalPage {
@@ -17,14 +25,6 @@ interface LegalPage {
   total: number
   page: number
   pageSize: number
-}
-interface CycleList {
-  items: {
-    slug: string
-    name: string
-    releaseOrder: number
-    packs: { slug: string; name: string; releaseOrder: number }[]
-  }[]
 }
 
 /**
@@ -86,11 +86,38 @@ const { data, status, error, refresh } = useFetch<LegalPage>('/api/v1/cards/lega
   immediate: !!draft.value?.warlord,
   watch: [query],
 })
+const deckFormat = computed(() => draft.value?.format ?? 'apoka')
+// Trait and keyword counts follow the filters and the deck's format.
+const facetQuery = computed(() => ({
+  ...searchStateToFacetQuery(state.value),
+  format: deckFormat.value,
+}))
 const { data: facets } = useLazyFetch<CardFacets>('/api/v1/card-facets', {
-  key: 'card-facets',
+  key: 'builder-card-facets',
+  query: facetQuery,
   server: false,
 })
-const { data: cycles } = useLazyFetch<CycleList>('/api/v1/cycles', { key: 'cycles', server: false })
+const { data: cycles } = useLazyFetch<{ items: ReleaseCycle[] }>('/api/v1/cycles', {
+  key: 'cycles',
+  server: false,
+})
+const { data: formats } = useLazyFetch<{ items: FilterFormat[] }>('/api/v1/formats', {
+  key: 'formats',
+  server: false,
+})
+const format = computed(() => formats.value?.items.find((f) => f.slug === deckFormat.value))
+const availability = computed(() => formatAvailability(format.value))
+
+// The deck's format rules some filters out: clear them when it (or the catalogue) changes.
+watch(
+  [format, () => cycles.value?.items],
+  () => {
+    if (!format.value) return
+    const patch = restrictToFormat(state.value, cycles.value?.items ?? [], format.value)
+    if (Object.keys(patch).length > 0) update(patch)
+  },
+  { immediate: true },
+)
 
 const items = computed(() => data.value?.items ?? [])
 const total = computed(() => data.value?.total ?? 0)
@@ -153,14 +180,24 @@ watch(
         :aria-pressed="state.type.includes(type) ? 'true' : 'false'"
         @click="toggleType(type)"
       />
-      <UButton
-        size="xs"
-        :color="pledgesOnly ? 'primary' : 'neutral'"
-        :variant="pledgesOnly ? 'solid' : 'outline'"
-        label="Pledges"
-        :aria-pressed="pledgesOnly ? 'true' : 'false'"
-        @click="update({ isPledge: pledgesOnly ? null : true })"
-      />
+      <UTooltip
+        :ui="TOOLTIP_UI"
+        :text="availability.pledgeReason ?? ''"
+        :disabled="!availability.pledgeReason"
+      >
+        <span>
+          <UButton
+            size="xs"
+            :color="pledgesOnly ? 'primary' : 'neutral'"
+            :variant="pledgesOnly ? 'solid' : 'outline'"
+            label="Pledges"
+            :disabled="!availability.pledges"
+            :aria-pressed="pledgesOnly ? 'true' : 'false'"
+            :aria-description="availability.pledgeReason ?? undefined"
+            @click="update({ isPledge: pledgesOnly ? null : true })"
+          />
+        </span>
+      </UTooltip>
       <UButton
         v-if="builder.needsSynapse.value"
         size="xs"
@@ -308,6 +345,8 @@ watch(
           :state="state"
           :cycles="cycles?.items"
           :facets="facets"
+          :formats="formats?.items"
+          :locked-format="deckFormat"
           bare
           @update="update"
           @reset="reset"

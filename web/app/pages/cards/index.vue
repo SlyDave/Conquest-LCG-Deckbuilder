@@ -3,27 +3,20 @@ import type { TableColumn } from '@nuxt/ui'
 import type { CardFacets, CardPage, CardSummary } from '#shared/api/cards'
 import { FACTION_NAMES } from '#shared/domain'
 import { CARD_TYPE_LABELS, SORT_LABELS } from '~/utils/card-meta'
+import type { FilterFormat, ReleaseCycle } from '~/utils/card-filters'
 import {
   PAGE_SIZE,
   activeFilterCount,
   emptySearchState,
   searchStateFromQuery,
   searchStateToApiQuery,
+  searchStateToFacetQuery,
   searchStateToQuery,
   slugifyName,
   type CardSearchState,
   type CardSort,
   type CardView,
 } from '~/utils/card-search'
-
-interface CycleList {
-  items: {
-    slug: string
-    name: string
-    releaseOrder: number
-    packs: { slug: string; name: string; releaseOrder: number }[]
-  }[]
-}
 
 const route = useRoute()
 const state = computed(() => searchStateFromQuery(route.query))
@@ -33,8 +26,18 @@ const { data, status, error, refresh } = await useFetch<CardPage>('/api/v1/cards
   key: 'card-search',
   query: apiQuery,
 })
-const { data: facets } = useLazyFetch<CardFacets>('/api/v1/card-facets', { key: 'card-facets' })
-const { data: cycles } = useLazyFetch<CycleList>('/api/v1/cycles', { key: 'cycles' })
+// Trait and keyword counts follow the other filters.
+const facetQuery = computed(() => searchStateToFacetQuery(state.value))
+const { data: facets } = useLazyFetch<CardFacets>('/api/v1/card-facets', {
+  key: 'card-facets',
+  query: facetQuery,
+})
+const { data: cycles } = useLazyFetch<{ items: ReleaseCycle[] }>('/api/v1/cycles', {
+  key: 'cycles',
+})
+const { data: formats } = useLazyFetch<{ items: FilterFormat[] }>('/api/v1/formats', {
+  key: 'formats',
+})
 
 const items = computed<CardSummary[]>(() => data.value?.items ?? [])
 const total = computed(() => data.value?.total ?? 0)
@@ -182,11 +185,15 @@ useSeoMeta({
 
     <div class="grid gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
       <aside class="hidden lg:block" aria-label="Card filters">
-        <PlatePanel :rivets="false" class="sticky top-[calc(var(--ui-header-height)+1rem)]">
+        <PlatePanel
+          :rivets="false"
+          class="sticky top-[calc(var(--ui-header-height)+1rem)] max-h-[calc(100dvh-var(--ui-header-height)-2rem)] overflow-y-auto overscroll-contain"
+        >
           <CardFilterPanel
             :state="state"
             :cycles="cycles?.items"
             :facets="facets"
+            :formats="formats?.items"
             @update="update"
             @reset="reset"
           />
@@ -420,9 +427,10 @@ useSeoMeta({
               }}</span>
             </template>
             <template #pack-cell="{ row }">
-              <span class="block min-w-32 whitespace-normal text-muted">{{
-                row.original.pack.name
-              }}</span>
+              <span class="flex min-w-32 flex-wrap items-center gap-1.5 text-muted">
+                <span class="whitespace-normal">{{ row.original.pack.name }}</span>
+                <ReleaseBadge :cycle="row.original.cycle" compact size="xs" />
+              </span>
             </template>
           </UTable>
 
@@ -451,6 +459,7 @@ useSeoMeta({
           :state="state"
           :cycles="cycles?.items"
           :facets="facets"
+          :formats="formats?.items"
           bare
           @update="update"
           @reset="reset"

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { CardSummary } from '#shared/api/cards'
 
-/** A card in the search grid: image, name and a banned marker, linking to the card page. */
+/**
+ * A card in the search grid: image, name, an official/unofficial tag and a banned marker,
+ * linking to the card page.
+ */
 const props = defineProps<{ card: CardSummary; eager?: boolean }>()
 </script>
 
@@ -19,6 +22,13 @@ const props = defineProps<{ card: CardSummary; eager?: boolean }>()
         sizes="(min-width: 1280px) 200px, (min-width: 640px) 25vw, 45vw"
       />
       <BannedMarker v-if="props.card.banned" class="absolute top-2 right-2" />
+      <ReleaseBadge
+        :cycle="props.card.cycle"
+        compact
+        inert
+        size="xs"
+        class="absolute bottom-2 left-2 shadow-md"
+      />
     </div>
     <p
       class="mt-2 flex items-start gap-1.5 text-sm leading-snug font-semibold text-highlighted group-hover:text-primary"
@@ -30,6 +40,14 @@ const props = defineProps<{ card: CardSummary; eager?: boolean }>()
         :style="{ color: `var(--color-faction-${props.card.faction})` }"
       />
       <span class="min-w-0">{{ props.card.name }}</span>
+    </p>
+    <p class="mt-0.5 ps-5 text-xs text-muted">
+      {{ props.card.pack.name }}
+      <span class="sr-only">{{
+        props.card.cycle.official
+          ? '(official Fantasy Flight Games card)'
+          : `(unofficial ${props.card.cycle.source ?? 'fan-made'} card)`
+      }}</span>
     </p>
   </NuxtLink>
 </template>
