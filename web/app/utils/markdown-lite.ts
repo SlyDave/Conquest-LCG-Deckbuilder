@@ -15,7 +15,7 @@ function safeHref(href: string): string | null {
   return /^https?:\/\//i.test(href) ? href : null
 }
 
-export function parseInline(text: string): InlineNode[] {
+function parseInline(text: string): InlineNode[] {
   const out: InlineNode[] = []
   let last = 0
   for (const m of text.matchAll(INLINE)) {
