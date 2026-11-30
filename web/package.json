@@ -19,6 +19,12 @@
     "db:seed": "bun scripts/seed.ts"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7",
+    "@fortawesome/pro-duotone-svg-icons": "^7",
+    "@fortawesome/pro-light-svg-icons": "^7",
+    "@fortawesome/pro-regular-svg-icons": "^7",
+    "@fortawesome/pro-solid-svg-icons": "^7",
+    "@fortawesome/vue-fontawesome": "^3",
     "@nuxt/ui": "^4.13.1",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",

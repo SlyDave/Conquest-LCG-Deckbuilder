@@ -7,7 +7,7 @@ ENV NUXT_TELEMETRY_DISABLED=1
 
 # Dependencies. The Font Awesome Pro token is passed as a build secret and never stored in a layer.
 FROM base AS deps
-COPY package.json bun.lock* bunfig.toml* ./
+COPY package.json bun.lock* bunfig.toml* .npmrc ./
 RUN --mount=type=secret,id=fontawesome_token,env=FONTAWESOME_PACKAGE_TOKEN \
     bun install --frozen-lockfile --ignore-scripts
 
