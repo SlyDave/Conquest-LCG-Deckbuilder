@@ -2,12 +2,24 @@
 import { MAIN_NAV } from '~/utils/navigation'
 
 const route = useRoute()
-const { user, loggedIn, refresh, signIn, signOut } = useUser()
+const { user, profile, loggedIn, loadProfile, signOut } = useUser()
+// Come back here after signing in (but not to the sign-in pages themselves).
+const signInTo = computed(() => {
+  const back = safeRedirect(route.fullPath)
+  return { path: '/sign-in', query: back === '/' ? {} : { redirect: back } }
+})
 const mobileOpen = ref(false)
 const menuId = useId()
 
+// The session itself comes from the server render; the avatar loads afterwards.
 onMounted(() => {
-  void refresh()
+  watch(
+    () => user.value?.id,
+    (id) => {
+      if (id && !profile.value) void loadProfile()
+    },
+    { immediate: true },
+  )
 })
 
 // Close the mobile menu on navigation and on Escape.
@@ -28,10 +40,23 @@ const more = MAIN_NAV.find((item) => item.children)
 const moreItems = computed(() =>
   (more?.children ?? []).map((child) => ({ label: child.label, icon: child.icon, to: child.to })),
 )
-const userItems = computed(() => [
-  [{ label: user.value?.name ?? 'Account', type: 'label' as const }],
-  [{ label: 'Sign out', icon: 'i-fas-right-from-bracket', onSelect: () => void signOut() }],
-])
+const displayName = computed(() => profile.value?.displayName || user.value?.username || '')
+const userItems = computed(() => {
+  const username = user.value?.username ?? ''
+  return [
+    [{ label: displayName.value, avatar: avatarProps.value, type: 'label' as const }],
+    [
+      { label: 'Profile', icon: 'i-fas-user', to: `/users/${encodeURIComponent(username)}` },
+      { label: 'My decks', icon: 'i-fas-book', to: '/decks/mine' },
+      { label: 'Account', icon: 'i-fas-gear', to: '/account' },
+    ],
+    [{ label: 'Sign out', icon: 'i-fas-right-from-bracket', onSelect: () => void signOut() }],
+  ]
+})
+const avatarProps = computed(() => ({
+  src: profile.value?.avatar ?? undefined,
+  alt: user.value?.username ?? '',
+}))
 
 function isActive(to: string) {
   return route.path === to || route.path.startsWith(`${to}/`)
@@ -89,14 +114,17 @@ function isActive(to: string) {
           <template #fallback><span class="inline-block size-8" /></template>
         </ClientOnly>
         <template v-if="loggedIn">
-          <UDropdownMenu :items="userItems">
+          <UDropdownMenu :items="userItems" :content="{ align: 'end' }">
             <UButton
-              icon="i-fas-user"
               color="neutral"
               variant="outline"
               size="sm"
-              :label="user?.name"
-              class="hidden sm:inline-flex"
+              :label="displayName"
+              :avatar="avatarProps"
+              :aria-label="`Account menu for ${displayName}`"
+              class="hidden max-w-48 sm:inline-flex"
+              :ui="{ label: 'truncate normal-case tracking-normal' }"
+              data-testid="user-menu"
             />
           </UDropdownMenu>
         </template>
@@ -108,7 +136,7 @@ function isActive(to: string) {
           variant="outline"
           size="sm"
           class="hidden sm:inline-flex"
-          @click="signIn"
+          :to="signInTo"
         />
         <UButton
           :icon="mobileOpen ? 'i-fas-xmark' : 'i-fas-bars'"
@@ -164,22 +192,46 @@ function isActive(to: string) {
               </template>
             </ul>
           </nav>
-          <UButton
-            v-if="loggedIn"
-            block
-            icon="i-fas-right-from-bracket"
-            label="Sign out"
-            color="neutral"
-            variant="outline"
-            @click="signOut"
-          />
+          <div v-if="loggedIn" class="space-y-2">
+            <p class="flex items-center gap-2 text-sm text-muted">
+              <UAvatar v-bind="avatarProps" size="xs" />
+              Signed in as
+              <span class="font-semibold text-highlighted">{{ displayName }}</span>
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <UButton
+                block
+                icon="i-fas-book"
+                label="My decks"
+                to="/decks/mine"
+                color="neutral"
+                variant="outline"
+              />
+              <UButton
+                block
+                icon="i-fas-gear"
+                label="Account"
+                to="/account"
+                color="neutral"
+                variant="outline"
+              />
+            </div>
+            <UButton
+              block
+              icon="i-fas-right-from-bracket"
+              label="Sign out"
+              color="neutral"
+              variant="ghost"
+              @click="signOut"
+            />
+          </div>
           <UButton
             v-else
             block
             icon="i-fas-right-to-bracket"
             label="Sign in"
             color="primary"
-            @click="signIn"
+            :to="signInTo"
           />
         </div>
       </div>
