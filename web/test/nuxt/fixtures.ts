@@ -23,6 +23,7 @@ export function summary(overrides: Partial<CardSummary> = {}): CardSummary {
     cycle: { slug: 'core-set', name: 'Core Set' },
     images: { bloodied: false, errataApoka: false },
     banned: false,
+    deckLimit: 3,
     ...overrides,
   }
 }

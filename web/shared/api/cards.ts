@@ -54,6 +54,10 @@ export const CardSummary = component(
     cycle: CycleRef,
     images: CardImages,
     banned: z.boolean().describe('Whether the card is on the Standard ban list'),
+    deckLimit: z
+      .number()
+      .int()
+      .describe('Printed per-deck limit, so clients can run the shared rules engine'),
   }),
   'The fields of a card that lists and search results need.',
 )
@@ -149,7 +153,6 @@ export const CardDetail = component(
   'CardDetail',
   CardSummary.extend({
     text: z.string().nullable(),
-    deckLimit: z.number().int(),
     quantityInPack: z.number().int().nullable(),
     legacyCode: z.string().nullable().describe('The card code used in old-site URLs'),
     warlord: WarlordDetails.nullable(),

@@ -118,6 +118,7 @@ export function loadCardSummaries(db: Db, ids: readonly string[]): Map<string, C
       cycle: { slug: cycleSlug, name: cycleName },
       images: { bloodied: bloodied.has(card.id), errataApoka: errataApoka.has(card.id) },
       banned: banned.has(card.id),
+      deckLimit: card.deckLimit,
     })
   }
   return result
@@ -353,7 +354,6 @@ export function getCardDetail(db: Db, slugOrCode: string): CardDetail | null {
   return {
     ...summary,
     text: card.text,
-    deckLimit: card.deckLimit,
     quantityInPack: card.quantityInPack,
     legacyCode: card.legacyCode,
     warlord,
