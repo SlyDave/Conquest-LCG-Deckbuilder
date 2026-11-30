@@ -4,6 +4,8 @@ import { FACTION_NAMES } from '#shared/domain'
 import { CARD_TYPE_LABELS, LOYALTY_LABELS, keywordLabel } from '~/utils/card-meta'
 import { cardImageUrl, type CardImageVariant } from '~/utils/card-images'
 import { rulesTextToPlain } from '~/utils/rules-text'
+import { unofficialTag } from '~/utils/card-filters'
+import { factionHelp, LOYALTY_HELP, STAT_HELP, TOOLTIP_UI } from '~/utils/stat-help'
 import { diffWords } from '~/utils/word-diff'
 
 interface FormatList {
@@ -239,24 +241,27 @@ useHead({
             class="stencil mt-1 flex flex-wrap items-center gap-x-3 text-3xl leading-tight sm:text-4xl"
           >
             <span>{{ c.name }}</span>
-            <UIcon
-              v-if="c.unique"
-              name="i-fas-star"
-              class="size-5 text-gilt-400"
-              aria-label="Unique"
-            />
+            <HelpTip v-if="c.unique" :text="STAT_HELP.unique" data-testid="unique-help">
+              <UIcon name="i-fas-star" class="size-5 text-gilt-400" aria-hidden="true" />
+            </HelpTip>
           </h1>
           <div class="mt-3 flex flex-wrap items-center gap-2">
-            <NuxtLink :to="{ path: '/cards', query: { faction: c.faction } }">
-              <FactionChip :faction="c.faction" />
-            </NuxtLink>
-            <PuritySeal
-              v-if="seal"
-              :label="seal"
-              :glyph="c.loyalty === 'loyal' ? 'skull' : 'cog'"
-            />
-            <UBadge v-if="c.isPledge" color="secondary" variant="solid" label="Pledge" />
+            <UTooltip :text="factionHelp(FACTION_NAMES[c.faction])" :ui="TOOLTIP_UI">
+              <NuxtLink
+                :to="{ path: '/cards', query: { faction: c.faction } }"
+                :aria-label="`${FACTION_NAMES[c.faction]}: see every card of this faction`"
+              >
+                <FactionChip :faction="c.faction" />
+              </NuxtLink>
+            </UTooltip>
+            <HelpTip v-if="seal" :text="LOYALTY_HELP[c.loyalty]" data-testid="loyalty-help">
+              <PuritySeal :label="seal" :glyph="c.loyalty === 'loyal' ? 'skull' : 'cog'" />
+            </HelpTip>
+            <HelpTip v-if="c.isPledge" :text="STAT_HELP.pledge">
+              <UBadge color="secondary" variant="solid" label="Pledge" />
+            </HelpTip>
             <BannedMarker v-if="c.banned" />
+            <ReleaseBadge :cycle="c.cycle" data-testid="release-badge" />
           </div>
           <div class="mt-4 flex flex-wrap gap-2" data-testid="add-to-deck">
             <UButton
@@ -278,29 +283,64 @@ useHead({
           </div>
         </header>
 
-        <div v-if="stats.length" class="flex flex-wrap gap-2" data-testid="card-stats">
-          <StatPip v-for="[stat, value] in stats" :key="stat" :stat="stat" :value="value" />
-        </div>
+        <!-- The card's profile: the primary readout, so it leads and stands out. -->
+        <PlatePanel
+          v-if="stats.length || c.traits.length || c.keywords.length"
+          title="Card profile"
+          :eyebrow="`${CARD_TYPE_LABELS[c.type]} · ${FACTION_NAMES[c.faction]}`"
+          class="profile-plate"
+          data-testid="card-profile"
+        >
+          <div class="space-y-5">
+            <div v-if="stats.length" class="flex flex-wrap gap-3" data-testid="card-stats">
+              <StatPip
+                v-for="[stat, value] in stats"
+                :key="stat"
+                :stat="stat"
+                :value="value"
+                size="lg"
+              />
+            </div>
 
-        <p v-if="c.traits.length" class="flex flex-wrap gap-x-1.5 font-semibold text-toned italic">
-          <NuxtLink
-            v-for="trait in c.traits"
-            :key="trait"
-            :to="{ path: '/cards', query: { trait } }"
-            class="hover:text-primary hover:underline"
-            >{{ trait }}.</NuxtLink
-          >
-        </p>
+            <div v-if="c.traits.length">
+              <HelpTip :text="STAT_HELP.traits" class="mb-1.5">
+                <span class="profile-label">Traits</span>
+              </HelpTip>
+              <p
+                class="flex flex-wrap gap-x-2 text-lg font-semibold text-highlighted italic"
+                data-testid="card-traits"
+              >
+                <NuxtLink
+                  v-for="trait in c.traits"
+                  :key="trait"
+                  :to="{ path: '/cards', query: { trait } }"
+                  class="hover:text-primary hover:underline"
+                  >{{ trait }}.</NuxtLink
+                >
+              </p>
+            </div>
 
-        <div v-if="c.keywords.length" class="flex flex-wrap gap-1.5">
-          <NuxtLink
-            v-for="k in c.keywords"
-            :key="k.keyword"
-            :to="{ path: '/cards', query: { keyword: k.keyword } }"
-          >
-            <UBadge color="neutral" variant="outline" :label="keywordLabel(k.keyword, k.value)" />
-          </NuxtLink>
-        </div>
+            <div v-if="c.keywords.length">
+              <HelpTip :text="STAT_HELP.keywords" class="mb-1.5">
+                <span class="profile-label">Keywords</span>
+              </HelpTip>
+              <div class="flex flex-wrap gap-2" data-testid="card-keywords">
+                <NuxtLink
+                  v-for="k in c.keywords"
+                  :key="k.keyword"
+                  :to="{ path: '/cards', query: { keyword: k.keyword } }"
+                >
+                  <UBadge
+                    color="primary"
+                    variant="outline"
+                    size="lg"
+                    :label="keywordLabel(k.keyword, k.value)"
+                  />
+                </NuxtLink>
+              </div>
+            </div>
+          </div>
+        </PlatePanel>
 
         <PlatePanel v-if="c.text" title="Card text" :rivets="false">
           <RulesText
@@ -343,8 +383,18 @@ useHead({
               <div>
                 <p class="eyebrow mb-2 !text-crimson-300">Bloodied side</p>
                 <div class="flex flex-wrap gap-2">
-                  <StatPip stat="attack" :value="c.warlord.bloodiedAttack" />
-                  <StatPip stat="health" :value="c.warlord.bloodiedHealth" />
+                  <StatPip
+                    stat="attack"
+                    :value="c.warlord.bloodiedAttack"
+                    label="Bloodied attack"
+                    :hint="STAT_HELP.bloodiedAttack"
+                  />
+                  <StatPip
+                    stat="health"
+                    :value="c.warlord.bloodiedHealth"
+                    label="Bloodied hit points"
+                    :hint="STAT_HELP.bloodiedHealth"
+                  />
                 </div>
               </div>
               <RulesText
@@ -353,15 +403,18 @@ useHead({
                 class="text-toned"
               />
             </div>
-            <CogitatorPanel
-              title="Deployment"
-              :flicker="false"
-              :rows="[
-                { label: 'Starting hand', value: c.warlord.startingHand },
-                { label: 'Starting resources', value: c.warlord.startingResources },
-              ]"
-              class="sm:min-w-56"
-            />
+            <CogitatorPanel title="Deployment" :flicker="false" class="sm:min-w-56">
+              <dl class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1" data-testid="deployment">
+                <dt class="opacity-80">
+                  <HelpTip :text="STAT_HELP.startingHand">Starting hand</HelpTip>
+                </dt>
+                <dd class="text-end tabular-nums">{{ c.warlord.startingHand }}</dd>
+                <dt class="opacity-80">
+                  <HelpTip :text="STAT_HELP.startingResources">Starting resources</HelpTip>
+                </dt>
+                <dd class="text-end tabular-nums">{{ c.warlord.startingResources }}</dd>
+              </dl>
+            </CogitatorPanel>
           </div>
 
           <template v-if="c.warlord.signatureSquad.length">
@@ -460,10 +513,12 @@ useHead({
               <dd>{{ FACTION_NAMES[c.faction] }}</dd>
               <dt>Type</dt>
               <dd>{{ CARD_TYPE_LABELS[c.type] }}</dd>
-              <dt>Loyalty</dt>
+              <dt><HelpTip :text="LOYALTY_HELP[c.loyalty]">Loyalty</HelpTip></dt>
               <dd>{{ LOYALTY_LABELS[c.loyalty] }}</dd>
-              <dt>Unique</dt>
+              <dt><HelpTip :text="STAT_HELP.unique">Unique</HelpTip></dt>
               <dd>{{ c.unique ? 'Yes' : 'No' }}</dd>
+              <dt>Source</dt>
+              <dd><ReleaseBadge :cycle="c.cycle" size="xs" /></dd>
               <dt>Pack</dt>
               <dd>
                 <NuxtLink
@@ -480,8 +535,11 @@ useHead({
                   class="text-primary hover:underline"
                   >{{ c.cycle.name }}</NuxtLink
                 >
+                <span v-if="!c.cycle.official" class="text-muted">
+                  {{ unofficialTag(c.cycle) }}</span
+                >
               </dd>
-              <dt>Deck limit</dt>
+              <dt><HelpTip :text="STAT_HELP.deckLimit">Deck limit</HelpTip></dt>
               <dd>{{ c.deckLimit }}</dd>
             </dl>
           </PlatePanel>
@@ -555,6 +613,24 @@ useHead({
 <style scoped>
 .card-hero :deep(img) {
   filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.55));
+}
+.profile-plate {
+  border-color: color-mix(in srgb, var(--color-gilt-400) 60%, transparent);
+  box-shadow:
+    inset 4px 0 0 var(--color-gilt-400),
+    0 0 0 1px color-mix(in srgb, var(--color-gilt-400) 25%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-gilt-400) 12%, transparent),
+    0 10px 30px rgb(0 0 0 / 0.35);
+}
+.profile-plate :deep(h2) {
+  font-size: 1.5rem;
+}
+.profile-label {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ui-text-toned);
 }
 .detail-list {
   display: grid;

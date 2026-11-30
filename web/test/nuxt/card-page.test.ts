@@ -3,6 +3,7 @@ import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import CardPage from '~/pages/cards/[slug].vue'
 import { catoDetail } from './fixtures'
+import { withApp } from './with-app'
 
 registerEndpoint('/api/v1/cards/captain-cato-sicarius', () => catoDetail())
 registerEndpoint('/api/v1/cards/Captain_Cato_Sicarius', () => catoDetail())
@@ -12,7 +13,9 @@ registerEndpoint('/api/v1/formats', () => ({
 
 describe('card page', () => {
   it('renders stats, rules text, the signature squad and FAQs', async () => {
-    const wrapper = await mountSuspended(CardPage, { route: '/cards/captain-cato-sicarius' })
+    const wrapper = await mountSuspended(withApp(CardPage), {
+      route: '/cards/captain-cato-sicarius',
+    })
     expect(wrapper.get('h1').text()).toContain('Captain Cato Sicarius')
     expect(wrapper.get('[data-testid="card-text"] strong').text()).toBe('Reaction:')
 
@@ -39,7 +42,7 @@ describe('card page', () => {
   })
 
   it('redirects an old-site card code to the canonical URL', async () => {
-    await mountSuspended(CardPage, { route: '/cards/Captain_Cato_Sicarius' })
+    await mountSuspended(withApp(CardPage), { route: '/cards/Captain_Cato_Sicarius' })
     await flushPromises()
     expect(useRouter().currentRoute.value.path).toBe('/cards/captain-cato-sicarius')
   })

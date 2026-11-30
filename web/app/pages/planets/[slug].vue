@@ -2,6 +2,8 @@
 import type { PlanetDetail } from '#shared/api/planets'
 import { cardImageUrl } from '~/utils/card-images'
 import { rulesTextToPlain } from '~/utils/rules-text'
+import { unofficialTag } from '~/utils/card-filters'
+import { STAT_HELP } from '~/utils/stat-help'
 
 const route = useRoute()
 const param = computed(() => String(route.params.slug ?? ''))
@@ -59,30 +61,39 @@ useSeoMeta({
       <div class="min-w-0 space-y-6">
         <header>
           <p class="eyebrow">
-            {{ p.cycle.name }}<template v-if="p.sector"> · {{ p.sector }} sector</template>
+            {{ p.cycle.name
+            }}<template v-if="!p.cycle.official"> {{ unofficialTag(p.cycle) }}</template
+            ><template v-if="p.sector"> · {{ p.sector }} sector</template>
           </p>
           <h1 class="stencil mt-1 text-3xl sm:text-4xl">{{ p.name }}</h1>
+          <div class="mt-3">
+            <ReleaseBadge :cycle="p.cycle" data-testid="release-badge" />
+          </div>
         </header>
-        <div class="flex flex-wrap gap-2">
-          <span
-            class="bevel inline-flex h-8 items-center gap-1.5 rounded-(--ui-radius) border border-black/50 bg-gunmetal-800 px-2.5 font-mono text-gunmetal-50"
-          >
-            <GameSymbol name="resource" class="size-4 text-gilt-300" /> {{ p.resources }}
-            <span class="sr-only">resources</span>
-          </span>
-          <span
-            class="bevel inline-flex h-8 items-center gap-1.5 rounded-(--ui-radius) border border-black/50 bg-gunmetal-800 px-2.5 font-mono text-gunmetal-50"
-          >
-            <UIcon name="i-fad-cards-blank" class="size-4 text-plasma-300" /> {{ p.cards }}
-            <span class="sr-only">cards</span>
-          </span>
-          <span
-            v-for="icon in icons"
-            :key="icon"
-            class="bevel inline-flex h-8 items-center gap-1.5 rounded-(--ui-radius) border border-black/50 bg-gunmetal-800 px-2.5 text-sm font-semibold tracking-wider text-gunmetal-50 uppercase"
-          >
-            <GameSymbol :name="icon" class="size-4 text-gilt-300" /> {{ ICON_LABELS[icon] }}
-          </span>
+        <div class="flex flex-wrap gap-2" data-testid="planet-stats">
+          <HelpTip :text="STAT_HELP.planetResources">
+            <span
+              class="bevel inline-flex h-8 items-center gap-1.5 rounded-(--ui-radius) border border-black/50 bg-gunmetal-800 px-2.5 font-mono text-gunmetal-50"
+            >
+              <GameSymbol name="resource" class="size-4 text-gilt-300" /> {{ p.resources }}
+              <span class="sr-only">resources</span>
+            </span>
+          </HelpTip>
+          <HelpTip :text="STAT_HELP.planetCards">
+            <span
+              class="bevel inline-flex h-8 items-center gap-1.5 rounded-(--ui-radius) border border-black/50 bg-gunmetal-800 px-2.5 font-mono text-gunmetal-50"
+            >
+              <UIcon name="i-fad-cards-blank" class="size-4 text-plasma-300" /> {{ p.cards }}
+              <span class="sr-only">cards</span>
+            </span>
+          </HelpTip>
+          <HelpTip v-for="icon in icons" :key="icon" :text="STAT_HELP[icon]">
+            <span
+              class="bevel inline-flex h-8 items-center gap-1.5 rounded-(--ui-radius) border border-black/50 bg-gunmetal-800 px-2.5 text-sm font-semibold tracking-wider text-gunmetal-50 uppercase"
+            >
+              <GameSymbol :name="icon" class="size-4 text-gilt-300" /> {{ ICON_LABELS[icon] }}
+            </span>
+          </HelpTip>
         </div>
         <PlatePanel v-if="p.text || p.commitText" title="Planet text" :rivets="false">
           <RulesText :text="p.text" />
