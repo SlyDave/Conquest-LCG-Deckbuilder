@@ -274,6 +274,8 @@ export const users = sqliteTable(
     avatar: text('avatar'),
     bio: text('bio'),
     role: text('role', { enum: USER_ROLES }).notNull().default('user'),
+    /** Sessions signed in before this moment are no longer valid (set on a password change). */
+    sessionsValidAfter: integer('sessions_valid_after', { mode: 'timestamp_ms' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -5,9 +5,12 @@ import {
   type RequestEvent,
   type SessionConfig,
 } from 'nuxt/server'
+import { eq } from 'drizzle-orm'
 import { SessionUser } from '../../shared/api/auth'
+import { users } from '../db/schema'
 import type { UserRole } from '../../shared/domain'
 import { appContext } from './context'
+import { getDb } from './db'
 import { problems } from './problem'
 
 /**
@@ -47,7 +50,17 @@ export async function getSessionUser(event: RequestEvent): Promise<SessionUser |
   if (!getCookie(event, config.name ?? SESSION_COOKIE)) return null
   const session = await useSession<AuthSessionData>(event, config)
   const parsed = SessionUser.safeParse(session.data.user)
-  return parsed.success ? parsed.data : null
+  if (!parsed.success) return null
+  // A password change ends every session that began before it.
+  const row = getDb(event)
+    .select({ validAfter: users.sessionsValidAfter })
+    .from(users)
+    .where(eq(users.id, parsed.data.id))
+    .get()
+  if (!row) return null
+  const loggedInAt = Date.parse(session.data.loggedInAt ?? '')
+  if (row.validAfter && !(loggedInAt >= row.validAfter.getTime())) return null
+  return parsed.data
 }
 
 /** Signs a user in: starts a fresh session (new id, so no fixation) holding the user. */

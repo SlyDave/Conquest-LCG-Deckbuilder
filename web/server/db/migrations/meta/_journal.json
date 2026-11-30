@@ -22,6 +22,13 @@
       "when": 1796037775269,
       "tag": "0002_deck_slots",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796056791337,
+      "tag": "0003_session_cutoff",
+      "breakpoints": true
     }
   ]
 }

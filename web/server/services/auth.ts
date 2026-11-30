@@ -183,4 +183,6 @@ export async function changePassword(
     .set({ passwordHash, lastUsedAt: new Date() })
     .where(eq(authIdentities.id, identity.id))
     .run()
+  // Signs out every other device: their sessions began before this moment.
+  db.update(users).set({ sessionsValidAfter: new Date() }).where(eq(users.id, user.id)).run()
 }

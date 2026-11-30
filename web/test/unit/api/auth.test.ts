@@ -230,6 +230,24 @@ describe('changing the password', () => {
     expect(newLogin.status).toBe(200)
   })
 
+  it('signs out every other device', async () => {
+    const laptop = new ApiClient(db)
+    await laptop.post('/api/v1/auth/register', { username: 'Harker', password })
+    const phone = new ApiClient(db)
+    expect((await phone.post('/api/v1/auth/login', { username: 'Harker', password })).status).toBe(
+      200,
+    )
+    expect((await phone.get('/api/v1/auth/me')).body.user?.username).toBe('Harker')
+
+    const changed = await laptop.post('/api/v1/auth/password', {
+      currentPassword: password,
+      newPassword,
+    })
+    expect(changed.status).toBe(204)
+    expect((await laptop.get('/api/v1/auth/me')).body.user?.username).toBe('Harker')
+    expect((await phone.get('/api/v1/auth/me')).body.user ?? null).toBeNull()
+  })
+
   it('needs a session', async () => {
     const res = await new ApiClient(db).post('/api/v1/auth/password', {
       currentPassword: password,
