@@ -1,0 +1,357 @@
+/*
+ * Eldar skin (Biel-Tan craftworld): everything here applies only under
+ * html[data-skin='eldar']. Grace over force: plates shaped like leaves with flowing
+ * wraithbone filigree, spirit stones in place of rivets, tapering lens-shaped rules,
+ * garland-scalloped band edges, sweeping curves in the page texture and psychic crystal
+ * matrices for the screens.
+ *
+ * Readability rules: body text, card text, stats, tables and forms keep the site's body font
+ * and colours. Only headings (.stencil) and the wordmark use the display font, Uncial Antiqua
+ * (SIL OFL 1.1, @fontsource/uncial-antiqua), written as a literal font-family so @nuxt/fonts
+ * emits the @font-face. Motion is limited to a rare, soft shimmer on screens marked
+ * data-flicker=true, off under prefers-reduced-motion.
+ */
+
+html[data-skin='eldar'] {
+  --eldar-bone: var(--color-gilt-200);
+  --eldar-bone-deep: var(--color-gilt-500);
+  --eldar-jade: var(--color-ultramarine-500);
+  --eldar-stone: radial-gradient(
+    circle at 38% 32%,
+    #fff 0 0.8px,
+    var(--color-plasma-300) 1.4px,
+    var(--color-plasma-600) 3px,
+    var(--color-plasma-900) 3.8px,
+    var(--eldar-bone) 4.2px 5.2px,
+    transparent 5.6px
+  );
+  --eldar-tex-sweeps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.035' stroke-width='1.2'%3E%3Cpath d='M-20 330C140 210 320 400 660 250'/%3E%3Cpath d='M-20 120C190 30 380 190 660 70'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.02' stroke-width='.8'%3E%3Cpath d='M-20 345C150 230 330 415 660 268'/%3E%3Cpath d='M-20 136C200 50 390 205 660 88'/%3E%3C/g%3E%3C/svg%3E");
+  --eldar-tex-sweeps-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420'%3E%3Cg fill='none' stroke='%23004b2a' stroke-opacity='.05' stroke-width='1.2'%3E%3Cpath d='M-20 330C140 210 320 400 660 250'/%3E%3Cpath d='M-20 120C190 30 380 190 660 70'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@layer components {
+  /* Page: the craftworld's dome at night, long sweeping curves and an emerald glow. */
+  html[data-skin='eldar'] .page-texture {
+    background-image:
+      radial-gradient(
+        120% 60% at 50% -12%,
+        color-mix(in srgb, var(--color-ultramarine-600) 16%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(100% 80% at 50% 120%, var(--haze), transparent 60%), var(--eldar-tex-sweeps),
+      var(--tex-noise);
+  }
+  html[data-skin='eldar']:not(.dark) .page-texture {
+    background-image:
+      radial-gradient(
+        120% 60% at 50% -12%,
+        color-mix(in srgb, var(--color-ultramarine-200) 30%, transparent),
+        transparent 62%
+      ),
+      var(--eldar-tex-sweeps-light), var(--tex-noise);
+  }
+
+  /* Plates: smooth psychoplastic, a soft sheen, no scratches; leaf-shaped corners. */
+  html[data-skin='eldar'] .metal-texture {
+    background-image:
+      radial-gradient(140% 90% at 0% 0%, rgb(255 255 255 / 0.06), transparent 55%),
+      linear-gradient(180deg, transparent 60%, rgb(0 0 0 / 0.2)), var(--tex-noise);
+  }
+  html[data-skin='eldar']:not(.dark) .metal-texture {
+    background-image:
+      radial-gradient(140% 90% at 0% 0%, rgb(255 255 255 / 0.6), transparent 55%), var(--tex-noise);
+  }
+  html[data-skin='eldar'] .plate {
+    border: 1px solid color-mix(in srgb, var(--plate-edge) 50%, var(--eldar-bone-deep));
+    border-radius: 1.25rem 0.25rem 1.25rem 0.25rem;
+    box-shadow:
+      inset 0 1px 0 var(--plate-highlight),
+      inset 0 0 0 1px rgb(0 0 0 / 0.3),
+      0 10px 26px -14px var(--plate-shadow);
+  }
+  html[data-skin='eldar']:not(.dark) .plate {
+    border-color: color-mix(in srgb, var(--plate-edge) 55%, var(--eldar-jade));
+    box-shadow:
+      inset 0 1px 0 var(--plate-highlight),
+      0 8px 20px -14px var(--plate-shadow);
+  }
+  /* No rivets: the PlateDecor part sets a spirit stone instead. */
+  html[data-skin='eldar'] .rivets::after {
+    content: none;
+  }
+
+  /* PlateDecor. */
+  .eldar-plate {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .eldar-plate__stone {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    width: 12px;
+    height: 12px;
+    background: var(--eldar-stone);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-plasma-400) 55%, transparent));
+  }
+  .eldar-plate__sweep {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: min(120px, 35%);
+    height: auto;
+    fill: var(--eldar-bone);
+    opacity: 0.16;
+  }
+  html[data-skin='eldar']:not(.dark) .eldar-plate__sweep {
+    fill: var(--eldar-jade);
+    opacity: 0.14;
+  }
+
+  /* Rules: a lens of wraithbone, thickest in the middle, tapering to nothing. */
+  html[data-skin='eldar'] .gilt-rule {
+    height: 3px;
+    border-radius: 50%;
+    box-shadow: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--rule) 15%,
+      color-mix(in srgb, var(--rule) 50%, #fff) 50%,
+      var(--rule) 85%,
+      transparent
+    );
+  }
+  /* Divider pips become small spirit stones. */
+  html[data-skin='eldar'] .divider-pip {
+    width: 0.7rem;
+    height: 0.7rem;
+    rotate: none;
+    opacity: 1;
+    background: var(--eldar-stone) center / 0.7rem 0.7rem no-repeat;
+  }
+
+  /* Band edges: a garland of hanging arcs under the header and hero, arches over the footer. */
+  html[data-skin='eldar'] .gilt-edge-b {
+    border-bottom: 1px solid var(--eldar-bone-deep);
+  }
+  html[data-skin='eldar'] .gilt-edge-b::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 9px;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 50% 0,
+        transparent 13px,
+        var(--eldar-bone) 13.5px 15px,
+        transparent 15.5px
+      )
+      0 -6px / 32px 15px repeat-x;
+    opacity: 0.85;
+  }
+  html[data-skin='eldar'] .gilt-edge-t {
+    position: relative;
+    border-top: 1px solid var(--eldar-bone-deep);
+    padding-top: 9px;
+  }
+  html[data-skin='eldar'] .gilt-edge-t::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 9px;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 50% 100%,
+        transparent 13px,
+        var(--eldar-bone) 13.5px 15px,
+        transparent 15.5px
+      )
+      0 0 / 32px 15px repeat-x;
+    opacity: 0.85;
+  }
+  html[data-skin='eldar']:not(.dark) .gilt-edge-b::after,
+  html[data-skin='eldar']:not(.dark) .gilt-edge-t::before {
+    --eldar-bone: var(--eldar-jade);
+    opacity: 0.6;
+  }
+
+  /* Wordmark lettering. */
+  .eldar-wordmark__letter,
+  .eldar-wordmark__sub text {
+    font-family: 'Uncial Antiqua', 'Black Ops One', serif;
+    paint-order: stroke fill;
+    stroke: #04140d;
+    stroke-linejoin: round;
+  }
+  .eldar-wordmark__letter {
+    stroke-width: 6px;
+  }
+  .eldar-wordmark__sub text {
+    stroke-width: 0;
+    fill: var(--color-gilt-100);
+  }
+  .eldar-wordmark {
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
+  }
+  /* On the pale header the letters turn emerald, edged in bone, to keep their contrast. */
+  html:not(.dark) .eldar-wordmark__letter {
+    fill: var(--color-ultramarine-700);
+    stroke: var(--color-gilt-50);
+  }
+  html:not(.dark) .eldar-wordmark {
+    filter: drop-shadow(0 1px 1.5px rgb(0 40 20 / 0.55));
+  }
+
+  /* Screens: psychic crystal matrices set in wraithbone. */
+  html[data-skin='eldar'] .cogitator {
+    --cog-fg: #c4f5dc;
+    --cog-glow: rgb(70 220 150 / 0.5);
+    --cog-bg: #03140d;
+    border: 1px solid var(--eldar-bone-deep);
+    border-radius: 1.1rem 0.25rem 1.1rem 0.25rem;
+    background:
+      radial-gradient(
+        90% 70% at 25% 15%,
+        color-mix(in srgb, var(--cog-fg) 12%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(150deg, rgb(20 147 90 / 0.18), transparent 50%, rgb(0 0 0 / 0.4)),
+      var(--cog-bg);
+    box-shadow:
+      inset 0 0 0 2px rgb(0 0 0 / 0.55),
+      inset 0 0 26px rgb(0 0 0 / 0.8),
+      0 1px 0 var(--plate-highlight);
+  }
+  html[data-skin='eldar'] .cogitator[data-tone='cyan'] {
+    --cog-fg: #ffc6cd;
+    --cog-glow: rgb(255 120 140 / 0.45);
+    --cog-bg: #16070a;
+  }
+  /* Crystal lattice instead of scanlines. */
+  html[data-skin='eldar'] .cogitator::after {
+    background:
+      repeating-linear-gradient(60deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(-60deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(180deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 4px);
+  }
+  html[data-skin='eldar'] .cogitator__screen {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ScreenOverlay part. */
+  .eldar-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .eldar-screen__sweep {
+    position: absolute;
+    width: 40px;
+    height: auto;
+    fill: var(--eldar-bone, #e6e4da);
+    opacity: 0.75;
+  }
+  .eldar-screen__sweep--tl {
+    top: 2px;
+    left: 2px;
+  }
+  .eldar-screen__sweep--br {
+    right: 2px;
+    bottom: 2px;
+    rotate: 180deg;
+  }
+  .eldar-screen__stone {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    background: var(--eldar-stone);
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-plasma-400) 60%, transparent));
+  }
+  .eldar-screen__shimmer {
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 50%;
+    opacity: 0;
+    background: radial-gradient(
+      50% 80% at 50% 50%,
+      color-mix(in srgb, var(--cog-fg) 16%, transparent),
+      transparent 70%
+    );
+    mix-blend-mode: screen;
+  }
+
+  /* Loader colours. */
+  .eldar-loader__rune {
+    color: var(--eldar-bone, #e6e4da);
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.7));
+  }
+  .eldar-loader__stone {
+    color: var(--color-plasma-400);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-plasma-400) 60%, transparent));
+  }
+  html[data-skin='eldar']:not(.dark) .eldar-loader__rune {
+    color: var(--eldar-jade);
+  }
+}
+
+/* Headings: flowing uncial lettering. Body text is untouched. Unlayered, because theme.css
+   sets the display font on h1-h3 outside any layer. */
+html[data-skin='eldar'] .stencil {
+  font-family: 'Uncial Antiqua', 'Black Ops One', ui-serif, Georgia, serif;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 1px 0 rgb(0 0 0 / 0.85),
+    0 0 12px color-mix(in srgb, var(--color-ultramarine-500) 35%, transparent);
+}
+html[data-skin='eldar']:not(.dark) .stencil {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+}
+
+/* Buttons: leaf-shaped, swept at two corners. Unlayered so it beats Nuxt UI's utilities. */
+html[data-skin='eldar'] .skin-btn {
+  border-radius: 0.85rem 0.2rem 0.85rem 0.2rem;
+}
+html[data-skin='eldar'] .skin-btn.bevel {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 4px rgb(0 0 0 / 0.2),
+    0 1px 0 rgb(0 0 0 / 0.45),
+    0 4px 10px -6px rgb(0 0 0 / 0.6);
+}
+html[data-skin='eldar'] .skin-btn.bevel:not(.metal-texture) {
+  background-image: radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.16), transparent 60%);
+}
+
+/* A rare, soft psychic shimmer over screens that flicker, only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='eldar'] .eldar-screen__shimmer {
+    animation: eldar-shimmer 12s ease-in-out infinite;
+  }
+}
+
+@keyframes eldar-shimmer {
+  0%,
+  86% {
+    left: -60%;
+    opacity: 0;
+  }
+  88% {
+    opacity: 1;
+  }
+  94% {
+    left: 110%;
+    opacity: 1;
+  }
+  95%,
+  100% {
+    left: 110%;
+    opacity: 0;
+  }
+}
