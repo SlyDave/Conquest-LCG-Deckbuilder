@@ -7,11 +7,15 @@ const props = withDefaults(defineProps<{ label?: string; size?: 'sm' | 'md' | 'l
   size: 'md',
 })
 const px = { sm: 'size-10', md: 'size-16', lg: 'size-24' }
+// A faction skin may replace the drone artwork with a Loader part; label and status stay here.
+const { part } = useSkin()
+const skinned = part('Loader')
 </script>
 
 <template>
   <div role="status" aria-live="polite" class="inline-flex flex-col items-center gap-2">
-    <div class="relative motion-safe:animate-hover-bob" :class="px[props.size]">
+    <component :is="skinned" v-if="skinned" :class="px[props.size]" />
+    <div v-else class="relative motion-safe:animate-hover-bob" :class="px[props.size]">
       <svg viewBox="0 0 48 48" class="size-full overflow-visible" aria-hidden="true">
         <!-- scan beam -->
         <g class="origin-[28.6px_16.8px] motion-safe:animate-scan">

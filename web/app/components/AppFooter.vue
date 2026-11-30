@@ -32,8 +32,8 @@
                 >.
               </li>
               <li>
-                Icons by Font Awesome. Typefaces Black Ops One, Saira and Share Tech Mono (SIL Open
-                Font Licence).
+                Icons by Font Awesome. Typefaces Black Ops One, Saira, Share Tech Mono and Rubik
+                Dirt (SIL Open Font Licence).
               </li>
               <li>Faction and game symbols drawn for this site.</li>
             </ul>

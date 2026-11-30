@@ -17,6 +17,10 @@ const slots = defineSlots<{
   actions?: () => unknown
 }>()
 const headingId = useId()
+// Faction skins restyle .plate/.rivets/.metal-texture in CSS and may add a PlateDecor part
+// (welds, glyph stamps) laid over the plate behind the content.
+const { part } = useSkin()
+const decor = part('PlateDecor')
 </script>
 
 <template>
@@ -26,6 +30,7 @@ const headingId = useId()
     :class="{ rivets: props.rivets }"
     :aria-labelledby="props.title ? headingId : undefined"
   >
+    <component :is="decor" v-if="decor" />
     <header
       v-if="props.title || slots.header || slots.actions"
       class="flex items-center justify-between gap-3 border-b border-(--rule-soft) px-5 py-3"

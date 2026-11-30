@@ -23,6 +23,9 @@ const wax = (() => {
 })()
 const glyphPath = props.glyph === 'skull' ? SKULL : cogPath(8, 10.5, 8, 3.4)
 const gradId = `wax-${useId()}`
+// A faction skin's Glyph part replaces the skull or cog stamped into the wax.
+const { part } = useSkin()
+const skinGlyph = part('Glyph')
 </script>
 
 <template>
@@ -53,7 +56,16 @@ const gradId = `wax-${useId()}`
         stroke-opacity=".55"
         stroke-width=".8"
       />
+      <g
+        v-if="skinGlyph"
+        transform="translate(12 12) scale(.42) translate(-12 -12)"
+        fill-opacity=".85"
+        style="color: #f3c9b8"
+      >
+        <component :is="skinGlyph" :glyph="props.glyph" x="0" y="0" width="24" height="24" />
+      </g>
       <path
+        v-else
         :d="glyphPath"
         fill="#f3c9b8"
         fill-opacity=".85"

@@ -2,6 +2,8 @@
 /**
  * Original CSS wordmark: heavy stencil caps with a brushed bone-silver face, hard bevel and
  * stamped shadow (see .wordmark-face in assets/css/components.css). Not an image of any logo.
+ * A faction skin may replace the artwork with its own Wordmark part (same props); the
+ * accessible name stays on this wrapper.
  */
 const props = withDefaults(
   defineProps<{ size?: 'sm' | 'md' | 'lg' | 'xl'; subtitle?: boolean }>(),
@@ -23,6 +25,9 @@ const subSize = {
   lg: 'text-xs sm:text-sm mt-2',
   xl: 'text-[0.7rem] sm:text-base mt-3',
 }
+
+const { part } = useSkin()
+const skinned = part('Wordmark')
 </script>
 
 <template>
@@ -31,18 +36,27 @@ const subSize = {
     aria-label="Conquest Deckbuilder"
     role="img"
   >
-    <span aria-hidden="true" class="wordmark-face block" :class="faceSize[props.size]"
-      >Conquest</span
-    >
-    <span
-      v-if="props.subtitle"
+    <component
+      :is="skinned"
+      v-if="skinned"
       aria-hidden="true"
-      class="wordmark-sub flex w-full items-center justify-center gap-[0.6em] ps-[0.5em]"
-      :class="subSize[props.size]"
-    >
-      <span class="h-px flex-1 bg-current opacity-60" />
-      Deckbuilder
-      <span class="h-px flex-1 bg-current opacity-60" />
-    </span>
+      :size="props.size"
+      :subtitle="props.subtitle"
+    />
+    <template v-else>
+      <span aria-hidden="true" class="wordmark-face block" :class="faceSize[props.size]"
+        >Conquest</span
+      >
+      <span
+        v-if="props.subtitle"
+        aria-hidden="true"
+        class="wordmark-sub flex w-full items-center justify-center gap-[0.6em] ps-[0.5em]"
+        :class="subSize[props.size]"
+      >
+        <span class="h-px flex-1 bg-current opacity-60" />
+        Deckbuilder
+        <span class="h-px flex-1 bg-current opacity-60" />
+      </span>
+    </template>
   </span>
 </template>

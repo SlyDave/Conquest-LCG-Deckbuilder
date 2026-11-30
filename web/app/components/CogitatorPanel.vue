@@ -12,11 +12,21 @@ const props = withDefaults(
   }>(),
   { title: undefined, tone: 'green', rows: undefined, flicker: true },
 )
+// Faction skins restyle the glass via CSS (.cogitator, .cogitator__screen, data-flicker) and
+// may lay decoration over it with a ScreenOverlay part (cracks, glyph frames). Pass
+// flicker=false where the readout is read closely; skins then keep it still.
+const { part } = useSkin()
+const overlay = part('ScreenOverlay')
 </script>
 
 <template>
-  <div class="cogitator p-4 text-sm" :data-tone="props.tone">
-    <div :class="props.flicker ? 'motion-safe:animate-flicker' : ''">
+  <div
+    class="cogitator p-4 text-sm"
+    :data-tone="props.tone"
+    :data-flicker="props.flicker ? 'true' : 'false'"
+  >
+    <component :is="overlay" v-if="overlay" :tone="props.tone" :flicker="props.flicker" />
+    <div class="cogitator__screen" :class="props.flicker ? 'motion-safe:animate-flicker' : ''">
       <p
         v-if="props.title"
         class="mb-2 border-b border-current/30 pb-1.5 text-xs uppercase tracking-[0.2em]"

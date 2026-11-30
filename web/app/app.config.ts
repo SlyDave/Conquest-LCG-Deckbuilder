@@ -64,7 +64,8 @@ export default defineAppConfig({
     },
     button: {
       slots: {
-        base: 'font-semibold uppercase tracking-[0.08em] transition-[color,background-color,box-shadow]',
+        // skin-btn: hook for faction skins (assets/css/skins/*.css); no styles of its own.
+        base: 'skin-btn font-semibold uppercase tracking-[0.08em] transition-[color,background-color,box-shadow]',
       },
       compoundVariants: [
         {
