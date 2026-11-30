@@ -87,6 +87,40 @@ describe('GET /api/v1/cards', () => {
     expect(cycle.items.every((c) => c.cycle.slug === 'warlord-cycle')).toBe(true)
   })
 
+  it('treats packs and cycles as one any-of choice', async () => {
+    const core = await search('pack=core-set&pageSize=1')
+    const warlordCycle = await search('cycle=warlord-cycle&pageSize=1')
+    const both = await search('pack=core-set&cycle=warlord-cycle&pageSize=100')
+    expect(both.total).toBe(core.total + warlordCycle.total)
+    expect(new Set(both.items.map((c) => c.cycle.slug))).toEqual(
+      new Set(['core-set', 'warlord-cycle']),
+    )
+    // Other filters still narrow the union.
+    const orks = await search('pack=core-set&cycle=warlord-cycle&faction=orks&pageSize=100')
+    expect(orks.total).toBeGreaterThan(0)
+    expect(orks.total).toBeLessThan(both.total)
+    expect(orks.items.every((c) => c.faction === 'orks')).toBe(true)
+  })
+
+  it('limits results to a format’s card pool', async () => {
+    const all = await search('pageSize=1')
+    const ffg = await search('format=ffg&pageSize=100')
+    expect(ffg.total).toBeGreaterThan(0)
+    expect(ffg.total).toBeLessThan(all.total)
+    expect(ffg.items.every((c) => c.cycle.official)).toBe(true)
+    expect((await search('format=apoka&pageSize=1')).total).toBe(all.total)
+    expect((await search('format=ffg&isPledge=true')).total).toBe(0)
+    expect((await search('format=ffg&cycle=navida-prime-cycle')).total).toBe(0)
+    expect((await api.get('/api/v1/cards?format=standard')).status).toBe(400)
+  })
+
+  it('says which cards are official and whose the others are', async () => {
+    const official = (await search('pack=core-set&pageSize=1')).items[0]!
+    expect(official.cycle).toMatchObject({ official: true, source: null })
+    const apoka = (await search('cycle=bloodied-path-cycle&pageSize=1')).items[0]!
+    expect(apoka.cycle).toMatchObject({ official: false, source: 'Apoka' })
+  })
+
   it('filters by traits and keywords (all of)', async () => {
     const page = await search('trait=Ultramarines&trait=scout&pageSize=100')
     expect(slugs(page)).toContain('10th-company-scout')
@@ -143,13 +177,54 @@ describe('GET /api/v1/cards', () => {
 })
 
 describe('GET /api/v1/card-facets', () => {
-  it('lists traits and keywords with counts', async () => {
-    const res = await api.get('/api/v1/card-facets')
+  type Facets = {
+    traits: { name: string; count: number; total: number }[]
+    keywords: { keyword: string; count: number; total: number }[]
+  }
+  const facets = async (query = '') => {
+    const res = await api.get<Facets>(`/api/v1/card-facets${query ? `?${query}` : ''}`)
     expect(res.status).toBe(200)
-    expect(res.body.traits).toEqual(
-      expect.arrayContaining([{ name: 'Ultramarines', count: expect.any(Number) }]),
-    )
-    expect(res.body.keywords.length).toBeGreaterThan(5)
+    return res.body
+  }
+  const trait = (f: Facets, name: string) => f.traits.find((t) => t.name === name)
+
+  it('lists traits and keywords with counts', async () => {
+    const all = await facets()
+    const ultramarines = trait(all, 'Ultramarines')!
+    expect(ultramarines.count).toBeGreaterThan(0)
+    expect(ultramarines.count).toBe(ultramarines.total)
+    expect(all.keywords.length).toBeGreaterThan(5)
+    expect(all.keywords.every((k) => k.count === k.total)).toBe(true)
+  })
+
+  it('counts only cards matching the filters, alongside the totals', async () => {
+    const all = await facets()
+    const orks = await facets('faction=orks')
+    // Every trait is still listed, with its full total.
+    expect(orks.traits.map((t) => t.name)).toEqual(all.traits.map((t) => t.name))
+    expect(trait(orks, 'Ultramarines')).toMatchObject({
+      count: 0,
+      total: trait(all, 'Ultramarines')!.total,
+    })
+    const orkTrait = orks.traits.find((t) => t.count > 0)!
+    expect(orkTrait.count).toBeLessThanOrEqual(orkTrait.total)
+    // The count is exactly what the card search finds.
+    const found = await search(`faction=orks&trait=${encodeURIComponent(orkTrait.name)}`)
+    expect(found.total).toBe(orkTrait.count)
+
+    const deepStrike = orks.keywords.find((k) => k.keyword === 'deep-strike')
+    const orkDeepStrike = await search('faction=orks&keyword=deep-strike')
+    expect(deepStrike?.count ?? 0).toBe(orkDeepStrike.total)
+  })
+
+  it('follows the format and pack filters too', async () => {
+    const ffg = await facets('format=ffg')
+    const apoka = await facets()
+    const fewer = ffg.traits.filter((t) => t.count < (trait(apoka, t.name)?.count ?? 0))
+    expect(fewer.length).toBeGreaterThan(0)
+    const core = await facets('pack=core-set')
+    const coreUltra = trait(core, 'Ultramarines')!
+    expect(coreUltra.count).toBe((await search('pack=core-set&trait=Ultramarines')).total)
   })
 })
 

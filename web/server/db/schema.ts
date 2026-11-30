@@ -47,6 +47,8 @@ export const cycles = sqliteTable('cycles', {
   slug: text('slug').notNull().unique(),
   name: text('name').notNull(),
   releaseOrder: integer('release_order').notNull(),
+  /** Who published the cycle when it is not Fantasy Flight Games, e.g. `Apoka`; null for FFG. */
+  source: text('source'),
 })
 
 export const packs = sqliteTable(

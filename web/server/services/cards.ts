@@ -1,11 +1,13 @@
-import { and, asc, count, eq, inArray, isNotNull, sql, type SQL } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, isNotNull, or, sql, type SQL } from 'drizzle-orm'
 import type {
   CardDetail,
   CardFacets,
+  CardFacetsQuery,
   CardPage,
   CardSearchQuery,
   CardSummary,
 } from '../../shared/api/cards'
+import { FFG_CYCLES, isFormatSlug } from '../../shared/rules'
 import type { Db } from '../db/client'
 import {
   cardErrata,
@@ -20,10 +22,25 @@ import {
   signatureSquads,
   warlordDetails,
 } from '../db/schema'
+import { getRulesData } from './rules-data'
 import { loadFaqsMentioningCard, loadRulings } from './rulings'
 
 /** The format whose ban list sets `banned` on cards. */
 export const DEFAULT_FORMAT = 'apoka'
+
+/** A cycle as other resources refer to it: FFG cycles are official, the rest name a source. */
+export function cycleRef(cycle: {
+  slug: string
+  name: string
+  source: string | null
+}): CardSummary['cycle'] {
+  return {
+    slug: cycle.slug,
+    name: cycle.name,
+    official: FFG_CYCLES.has(cycle.slug),
+    source: cycle.source,
+  }
+}
 
 /** Loads card summaries by id, in one query per child table. Missing ids are skipped. */
 export function loadCardSummaries(db: Db, ids: readonly string[]): Map<string, CardSummary> {
@@ -38,6 +55,7 @@ export function loadCardSummaries(db: Db, ids: readonly string[]): Map<string, C
       packName: packs.name,
       cycleSlug: cycles.slug,
       cycleName: cycles.name,
+      cycleSource: cycles.source,
     })
     .from(cards)
     .innerJoin(packs, eq(packs.id, cards.packId))
@@ -97,7 +115,7 @@ export function loadCardSummaries(db: Db, ids: readonly string[]): Map<string, C
       .map((r) => r.cardId),
   )
 
-  for (const { card, packSlug, packName, cycleSlug, cycleName } of rows) {
+  for (const { card, packSlug, packName, cycleSlug, cycleName, cycleSource } of rows) {
     result.set(card.id, {
       id: card.id,
       slug: card.slug,
@@ -115,7 +133,7 @@ export function loadCardSummaries(db: Db, ids: readonly string[]): Map<string, C
       traits: (traits.get(card.id) ?? []).map((t) => t.trait),
       keywords: (keywords.get(card.id) ?? []).map((k) => ({ keyword: k.keyword, value: k.value })),
       pack: { slug: packSlug, name: packName },
-      cycle: { slug: cycleSlug, name: cycleName },
+      cycle: cycleRef({ slug: cycleSlug, name: cycleName, source: cycleSource }),
       images: { bloodied: bloodied.has(card.id), errataApoka: errataApoka.has(card.id) },
       banned: banned.has(card.id),
       deckLimit: card.deckLimit,
@@ -168,16 +186,23 @@ const STAT_FILTERS = [
   ['shields', cards.shields],
 ] as const
 
-export function searchCards(db: Db, query: CardSearchQuery): CardPage {
+/** The filters of a card search, as a join (`from`) and a where clause; `fts` is the text query. */
+function cardFilter(db: Db, query: CardFacetsQuery) {
   const where: SQL[] = []
   const fts = query.q ? toFtsQuery(query.q) : null
-  const exactSlug = query.q ? slugify(query.q) : ''
 
   if (query.faction) where.push(inArray(cards.faction, query.faction))
   if (query.loyalty) where.push(inArray(cards.loyalty, query.loyalty))
   if (query.type) where.push(inArray(cards.type, query.type))
-  if (query.pack) where.push(inArray(packs.slug, query.pack))
-  if (query.cycle) where.push(inArray(cycles.slug, query.cycle))
+  // Packs and cycles are one "where from" choice: any listed pack or cycle matches.
+  const release: SQL[] = []
+  if (query.pack) release.push(inArray(packs.slug, query.pack))
+  if (query.cycle) release.push(inArray(cycles.slug, query.cycle))
+  if (release.length > 0) where.push(or(...release)!)
+  if (query.format && isFormatSlug(query.format)) {
+    const allowed = getRulesData(db).formats[query.format].allowedPacks
+    if (allowed) where.push(inArray(packs.slug, [...allowed]))
+  }
   for (const trait of query.trait ?? []) {
     where.push(
       sql`exists (select 1 from ${cardTraits} where ${cardTraits.cardId} = ${cards.id} and ${cardTraits.trait} = ${trait} collate nocase)`,
@@ -206,6 +231,12 @@ export function searchCards(db: Db, query: CardSearchQuery): CardPage {
     )
   }
   const whereClause = where.length > 0 ? sql` where ${sql.join(where, sql` and `)}` : sql``
+  return { from, whereClause, fts }
+}
+
+export function searchCards(db: Db, query: CardSearchQuery): CardPage {
+  const { from, whereClause, fts } = cardFilter(db, query)
+  const exactSlug = query.q ? slugify(query.q) : ''
 
   const total =
     db.all<{ n: number }>(sql`select count(*) as n from ${from}${whereClause}`)[0]?.n ?? 0
@@ -374,21 +405,44 @@ export function getCardDetail(db: Db, slugOrCode: string): CardDetail | null {
   }
 }
 
-/** Every trait and keyword in use, with card counts, by name. */
-export function listCardFacets(db: Db): CardFacets {
-  return {
+/**
+ * Every trait and keyword in use, by name, with how many cards matching the filters have it
+ * (`count`) and how many cards have it at all (`total`).
+ */
+export function listCardFacets(db: Db, query: CardFacetsQuery = {}): CardFacets {
+  const totals = {
     traits: db
-      .select({ name: cardTraits.trait, count: count() })
+      .select({ name: cardTraits.trait, total: count() })
       .from(cardTraits)
       .groupBy(cardTraits.trait)
       .orderBy(sql`${cardTraits.trait} collate nocase asc`)
       .all(),
     keywords: db
-      .select({ keyword: cardKeywords.keyword, count: count() })
+      .select({ keyword: cardKeywords.keyword, total: count() })
       .from(cardKeywords)
       .groupBy(cardKeywords.keyword)
       .orderBy(asc(cardKeywords.keyword))
       .all(),
+  }
+  const { from, whereClause } = cardFilter(db, query)
+  const matching = sql`select ${cards.id} from ${from}${whereClause}`
+  const traitCounts = new Map(
+    db
+      .all<{ name: string; n: number }>(
+        sql`select ${cardTraits.trait} as name, count(*) as n from ${cardTraits} where ${cardTraits.cardId} in (${matching}) group by ${cardTraits.trait}`,
+      )
+      .map((r) => [r.name, r.n]),
+  )
+  const keywordCounts = new Map(
+    db
+      .all<{ keyword: string; n: number }>(
+        sql`select ${cardKeywords.keyword} as keyword, count(*) as n from ${cardKeywords} where ${cardKeywords.cardId} in (${matching}) group by ${cardKeywords.keyword}`,
+      )
+      .map((r) => [r.keyword, r.n]),
+  )
+  return {
+    traits: totals.traits.map((t) => ({ ...t, count: traitCounts.get(t.name) ?? 0 })),
+    keywords: totals.keywords.map((k) => ({ ...k, count: keywordCounts.get(k.keyword) ?? 0 })),
   }
 }
 

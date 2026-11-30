@@ -7,7 +7,13 @@ const uuid = z.uuid({ version: 'v7' })
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const nullableInt = z.number().int().nullable()
 
-export const seedCycle = z.object({ slug, name: z.string(), releaseOrder: z.number().int() })
+export const seedCycle = z.object({
+  slug,
+  name: z.string(),
+  releaseOrder: z.number().int(),
+  /** Publisher of a non-FFG cycle (e.g. `Apoka`); null for Fantasy Flight Games cycles. */
+  source: z.string().min(1).nullable(),
+})
 export const seedPack = z.object({
   slug,
   name: z.string(),

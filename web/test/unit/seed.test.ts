@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { eq, sql } from 'drizzle-orm'
 import { createDb, migrateDb, type Db } from '../../server/db/client'
 import { parseBanList, parseRulesFile, readSeedData } from '../../server/db/seed/files'
-import { loadSeedData } from '../../server/db/seed/load'
+import { SeedError, loadSeedData } from '../../server/db/seed/load'
 import { cards, signatureSquads } from '../../server/db/schema'
 
 const dataDir = resolve(import.meta.dirname, '../../data')
@@ -80,5 +80,20 @@ describe('loading the real seed data', () => {
     expect(search('"sicariuss chosen"')).toContain('sicariuss-chosen')
     expect(search('name:"Sicarius"')).toContain('captain-cato-sicarius')
     expect(search('ulthwe')).toContain('ulthwe-spirit-stone')
+  })
+
+  it('refuses a cycle whose source does not match whether FFG published it', async () => {
+    const data = await readSeedData(dataDir)
+    const fresh = () => {
+      const db = createDb(':memory:')
+      migrateDb(db)
+      return db
+    }
+    const official = data.cycles.map((c) => (c.slug === 'core-set' ? { ...c, source: 'Apoka' } : c))
+    expect(() => loadSeedData(fresh(), { ...data, cycles: official })).toThrow(SeedError)
+    const sourceless = data.cycles.map((c) =>
+      c.slug === 'navida-prime-cycle' ? { ...c, source: null } : c,
+    )
+    expect(() => loadSeedData(fresh(), { ...data, cycles: sourceless })).toThrow(/needs a source/)
   })
 })

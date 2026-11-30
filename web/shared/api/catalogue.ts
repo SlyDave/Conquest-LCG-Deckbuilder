@@ -22,6 +22,11 @@ export const Cycle = component(
     slug: z.string(),
     name: z.string(),
     releaseOrder: z.number().int(),
+    official: z.boolean().describe('Published by Fantasy Flight Games'),
+    source: z
+      .string()
+      .nullable()
+      .describe('Who published an unofficial cycle, e.g. `Apoka`; null for official cycles'),
     packs: z.array(
       z.object({ slug: z.string(), name: z.string(), releaseOrder: z.number().int() }),
     ),
@@ -55,6 +60,10 @@ export const FormatSummary = component(
     description: z.string().nullable(),
     bannedCount: z.number().int(),
     isDefault: z.boolean().describe('The format new decks use unless told otherwise'),
+    pledgeCount: z
+      .number()
+      .int()
+      .describe('Pledge cards in the format’s card pool (0 when the format has no pledges)'),
     rules: FormatRules,
   }),
 )
@@ -86,7 +95,8 @@ export const listCycles = defineContract({
   path: '/api/v1/cycles',
   operationId: 'listCycles',
   summary: 'List cycles',
-  description: 'Every cycle with its packs, in release order.',
+  description:
+    'Every cycle with its packs, in release order. `official` marks Fantasy Flight Games cycles; `source` names the publisher of the others.',
   tags: ['Catalogue'],
   response: component('CycleList', z.object({ items: z.array(Cycle) })),
 })

@@ -76,6 +76,13 @@ CYCLE_ORDER = [
     "Bloodied Path Cycle",
 ]
 
+# Cycles published by Fantasy Flight Games (shared/rules/formats.ts FFG_CYCLES); every other
+# cycle comes from the Apoka community project (conquestdb/templates/play_formats.html).
+FFG_CYCLE_NAMES = {
+    "Core Set", "Warlord Cycle", "The Great Devourer", "Planetfall Cycle",
+    "Legions of Death", "Death World Cycle",
+}
+
 # conquestdb/cards/views.py sorter_warpacks(); "Last Stand" is missing there
 # and is appended at the end (it is the 4th Bloodied Path pack in SetData.py).
 PACK_ORDER = [
@@ -416,7 +423,9 @@ def main(argv=None) -> int:
     for name in pack_cycle:
         if name not in PACK_ORDER:
             problems.append(f"Pack {name!r} missing from release order")
-    cycles = [{"slug": slugify(n), "name": n, "releaseOrder": i + 1} for i, n in enumerate(CYCLE_ORDER)]
+    cycles = [{"slug": slugify(n), "name": n, "releaseOrder": i + 1,
+               "source": None if n in FFG_CYCLE_NAMES else "Apoka"}
+              for i, n in enumerate(CYCLE_ORDER)]
     for cyc in set(pack_cycle.values()):
         if cyc not in CYCLE_ORDER:
             problems.append(f"Cycle {cyc!r} missing from cycle order")

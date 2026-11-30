@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { DECK_TAGS, DECK_VISIBILITY } from '../domain'
-import { DEFAULT_FORMAT, FORMAT_SLUGS } from '../rules/formats'
+import { DEFAULT_FORMAT } from '../rules/formats'
 import { CardSearchQuery, CardSummary } from './cards'
 import {
   CardType,
   Faction,
+  FormatSlug,
   Slug,
   Timestamp,
   multiValue,
@@ -21,7 +22,7 @@ export const DECK_DESCRIPTION_MAX = 20_000
 
 export const DeckTag = component('DeckTag', z.enum(DECK_TAGS))
 export const DeckVisibility = component('DeckVisibility', z.enum(DECK_VISIBILITY))
-export const FormatSlug = component('FormatSlug', z.enum(FORMAT_SLUGS))
+export { FormatSlug }
 
 /** Short, URL-safe, random deck key (12 base62 characters; the old site used 16). */
 export const DeckKey = z

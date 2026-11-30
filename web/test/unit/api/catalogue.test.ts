@@ -24,6 +24,36 @@ describe('catalogue', () => {
     expect(body.items.every((c: { packs: unknown[] }) => c.packs.length > 0)).toBe(true)
   })
 
+  it('marks official cycles and names the source of the others', async () => {
+    const { body } = await api.get('/api/v1/cycles')
+    type Item = { slug: string; official: boolean; source: string | null }
+    const official = body.items.filter((c: Item) => c.official).map((c: Item) => c.slug)
+    expect(official).toEqual([
+      'core-set',
+      'warlord-cycle',
+      'the-great-devourer',
+      'planetfall-cycle',
+      'legions-of-death',
+      'death-world-cycle',
+    ])
+    expect(body.items.filter((c: Item) => c.official).every((c: Item) => c.source === null)).toBe(
+      true,
+    )
+    expect(
+      body.items.filter((c: Item) => !c.official).every((c: Item) => c.source === 'Apoka'),
+    ).toBe(true)
+    const packs = await api.get('/api/v1/packs')
+    expect(packs.body.items[0].cycle).toMatchObject({ official: true, source: null })
+  })
+
+  it('says how many pledge cards each format allows', async () => {
+    const { body } = await api.get('/api/v1/formats')
+    const counts = Object.fromEntries(
+      body.items.map((f: { slug: string; pledgeCount: number }) => [f.slug, f.pledgeCount]),
+    )
+    expect(counts).toEqual({ ffg: 0, apoka: 28, 'anything-goes': 28 })
+  })
+
   it('lists the three formats with their rules, and the Apoka ban list', async () => {
     const list = await api.get('/api/v1/formats')
     expect(list.body.items.map((f: { slug: string }) => f.slug)).toEqual([

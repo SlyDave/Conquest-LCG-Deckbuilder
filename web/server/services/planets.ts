@@ -2,6 +2,7 @@ import { asc, eq, inArray, or } from 'drizzle-orm'
 import type { PlanetDetail, PlanetSummary } from '../../shared/api/planets'
 import type { Db } from '../db/client'
 import { cycles, packs, planets } from '../db/schema'
+import { cycleRef } from './cards'
 import { loadRulings } from './rulings'
 
 function planetQuery(db: Db) {
@@ -10,6 +11,7 @@ function planetQuery(db: Db) {
       planet: planets,
       cycleSlug: cycles.slug,
       cycleName: cycles.name,
+      cycleSource: cycles.source,
       packSlug: packs.slug,
       packName: packs.name,
     })
@@ -34,7 +36,7 @@ function toSummary(row: PlanetRow): PlanetSummary {
     },
     resources: planet.resources,
     cards: planet.cards,
-    cycle: { slug: row.cycleSlug, name: row.cycleName },
+    cycle: cycleRef({ slug: row.cycleSlug, name: row.cycleName, source: row.cycleSource }),
     pack: row.packSlug && row.packName ? { slug: row.packSlug, name: row.packName } : null,
   }
 }

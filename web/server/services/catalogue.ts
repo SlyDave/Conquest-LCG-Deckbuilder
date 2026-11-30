@@ -3,8 +3,14 @@ import type { z } from 'zod'
 import type { Cycle, FormatDetail, FormatSummary, Pack } from '../../shared/api/catalogue'
 import type { Db } from '../db/client'
 import { cards, cycles, formatBans, formats, packs } from '../db/schema'
-import { DEFAULT_FORMAT, FORMAT_SLUGS, isFormatSlug, type Format } from '../../shared/rules'
-import { loadCardSummaries } from './cards'
+import {
+  DEFAULT_FORMAT,
+  FORMAT_SLUGS,
+  isFormatSlug,
+  isPackLegal,
+  type Format,
+} from '../../shared/rules'
+import { cycleRef, loadCardSummaries } from './cards'
 import { getRulesData } from './rules-data'
 
 function formatRules(format: Format): z.infer<typeof FormatSummary>['rules'] {
@@ -21,7 +27,13 @@ function formatRules(format: Format): z.infer<typeof FormatSummary>['rules'] {
 
 function formatExtras(db: Db, slug: string) {
   if (!isFormatSlug(slug)) return null
-  return { isDefault: slug === DEFAULT_FORMAT, rules: formatRules(getRulesData(db).formats[slug]) }
+  const data = getRulesData(db)
+  const format = data.formats[slug]
+  return {
+    isDefault: slug === DEFAULT_FORMAT,
+    pledgeCount: data.cards.filter((c) => c.isPledge && isPackLegal(format, c.pack)).length,
+    rules: formatRules(format),
+  }
 }
 
 export function listPacks(db: Db): z.infer<typeof Pack>[] {
@@ -34,17 +46,17 @@ export function listPacks(db: Db): z.infer<typeof Pack>[] {
       .map((r) => [r.packId, r.n]),
   )
   return db
-    .select({ pack: packs, cycleSlug: cycles.slug, cycleName: cycles.name })
+    .select({ pack: packs, cycle: cycles })
     .from(packs)
     .innerJoin(cycles, eq(cycles.id, packs.cycleId))
     .orderBy(asc(packs.releaseOrder), asc(packs.name))
     .all()
-    .map(({ pack, cycleSlug, cycleName }) => ({
+    .map(({ pack, cycle }) => ({
       slug: pack.slug,
       name: pack.name,
       releaseOrder: pack.releaseOrder,
       official: pack.official,
-      cycle: { slug: cycleSlug, name: cycleName },
+      cycle: cycleRef(cycle),
       cardCount: counts.get(pack.id) ?? 0,
     }))
 }
@@ -57,8 +69,7 @@ export function listCycles(db: Db): z.infer<typeof Cycle>[] {
     .orderBy(asc(cycles.releaseOrder), asc(cycles.name))
     .all()
     .map((cycle) => ({
-      slug: cycle.slug,
-      name: cycle.name,
+      ...cycleRef(cycle),
       releaseOrder: cycle.releaseOrder,
       packs: allPacks
         .filter((p) => p.cycleId === cycle.id)

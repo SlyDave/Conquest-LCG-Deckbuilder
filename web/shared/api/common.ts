@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CARD_TYPES, FACTIONS, LOYALTIES, USER_ROLES } from '../domain'
+import { FORMAT_SLUGS } from '../rules/formats'
 import { component } from './registry'
 
 export const Slug = z
@@ -12,6 +13,7 @@ export const Faction = component('Faction', z.enum(FACTIONS))
 export const Loyalty = component('Loyalty', z.enum(LOYALTIES))
 export const CardType = component('CardType', z.enum(CARD_TYPES))
 export const UserRole = component('UserRole', z.enum(USER_ROLES))
+export const FormatSlug = component('FormatSlug', z.enum(FORMAT_SLUGS))
 
 /**
  * A query parameter that may be repeated (`?faction=orks&faction=tau`) or comma-separated
@@ -62,8 +64,16 @@ export const PackRef = component(
 )
 export const CycleRef = component(
   'CycleRef',
-  z.object({ slug: z.string(), name: z.string() }),
-  'A cycle, by slug and name.',
+  z.object({
+    slug: z.string(),
+    name: z.string(),
+    official: z.boolean().describe('Published by Fantasy Flight Games'),
+    source: z
+      .string()
+      .nullable()
+      .describe('Who published an unofficial cycle, e.g. `Apoka`; null for official cycles'),
+  }),
+  'A cycle, by slug and name, with who published it.',
 )
 
 export const Timestamp = z.iso.datetime().describe('ISO 8601 date-time (UTC)')

@@ -3,6 +3,7 @@ import {
   CardType,
   CycleRef,
   Faction,
+  FormatSlug,
   Loyalty,
   PackRef,
   Slug,
@@ -200,8 +201,15 @@ export const CardSearchQuery = z.object({
   faction: multiValue(Faction).describe('Any of these factions'),
   loyalty: multiValue(Loyalty).describe('Any of these loyalties'),
   type: multiValue(CardType).describe('Any of these card types'),
-  pack: multiValue(Slug).describe('Any of these packs (slugs)'),
-  cycle: multiValue(Slug).describe('Any of these cycles (slugs)'),
+  pack: multiValue(Slug).describe(
+    'In any of these packs (slugs). Combines with `cycle` as one choice: a card in any listed pack or cycle matches.',
+  ),
+  cycle: multiValue(Slug).describe(
+    'In any of these cycles (slugs). Combines with `pack` as one choice: a card in any listed pack or cycle matches.',
+  ),
+  format: FormatSlug.optional().describe(
+    'Only cards in this format’s card pool (e.g. `ffg`: Fantasy Flight Games packs only)',
+  ),
   trait: multiValue(z.string().min(1).max(60)).describe('Has all of these traits'),
   keyword: multiValue(z.string().min(1).max(60)).describe('Has all of these keywords'),
   costMin: queryInt(),
@@ -234,29 +242,44 @@ export const searchCards = defineContract({
   operationId: 'searchCards',
   summary: 'Search cards',
   description:
-    'Filters combine with AND. Repeat a multi-value parameter or separate values with commas. Cards with no value for a stat (e.g. no cost) are excluded by that stat’s bounds and sort last.',
+    'Filters combine with AND, except `pack` and `cycle`, which together form one any-of choice. Repeat a multi-value parameter or separate values with commas. Cards with no value for a stat (e.g. no cost) are excluded by that stat’s bounds and sort last.',
   tags: ['Cards'],
   query: CardSearchQuery,
   response: CardPage,
 })
 
+const facetCounts = {
+  count: z.number().int().describe('Cards matching the filters that have it'),
+  total: z.number().int().describe('Cards in the whole catalogue that have it'),
+}
+
 export const CardFacets = component(
   'CardFacets',
   z.object({
-    traits: z.array(z.object({ name: z.string(), count: z.number().int() })),
-    keywords: z.array(z.object({ keyword: z.string(), count: z.number().int() })),
+    traits: z.array(z.object({ name: z.string(), ...facetCounts })),
+    keywords: z.array(z.object({ keyword: z.string(), ...facetCounts })),
   }),
-  'Every trait and keyword in use, with the number of cards that have it, by name.',
+  'Every trait and keyword in use, by name, with how many cards match the filters and how many exist.',
 )
 export type CardFacets = z.infer<typeof CardFacets>
+
+export const CardFacetsQuery = CardSearchQuery.omit({
+  sort: true,
+  order: true,
+  page: true,
+  pageSize: true,
+})
+export type CardFacetsQuery = z.infer<typeof CardFacetsQuery>
 
 export const listCardFacets = defineContract({
   method: 'GET',
   path: '/api/v1/card-facets',
   operationId: 'listCardFacets',
   summary: 'List card traits and keywords',
-  description: 'For filter pickers: every trait and keyword, with card counts.',
+  description:
+    'For filter pickers: every trait and keyword, with the number of cards matching the `/api/v1/cards` filters given (`count`) and in the whole catalogue (`total`).',
   tags: ['Cards'],
+  query: CardFacetsQuery,
   response: CardFacets,
 })
 

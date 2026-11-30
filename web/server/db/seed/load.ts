@@ -1,6 +1,7 @@
 import { eq, inArray, notInArray, sql } from 'drizzle-orm'
 import {
   DEFAULT_FORMAT,
+  FFG_CYCLES,
   FORMAT_SLUGS,
   buildFormats,
   isFormatSlug,
@@ -57,12 +58,20 @@ export function loadSeedData(db: Db, data: SeedData): SeedSummary {
   return db.transaction((tx) => {
     const cycleIds = new Map<string, string>()
     for (const cycle of data.cycles) {
+      const official = FFG_CYCLES.has(cycle.slug)
+      if (official !== (cycle.source === null)) {
+        throw new SeedError(
+          official
+            ? `Cycle ${cycle.slug} is a Fantasy Flight Games cycle but has source ${cycle.source}`
+            : `Cycle ${cycle.slug} is not a Fantasy Flight Games cycle, so it needs a source`,
+        )
+      }
       const [row] = tx
         .insert(cycles)
         .values(cycle)
         .onConflictDoUpdate({
           target: cycles.slug,
-          set: { name: cycle.name, releaseOrder: cycle.releaseOrder },
+          set: { name: cycle.name, releaseOrder: cycle.releaseOrder, source: cycle.source },
         })
         .returning({ id: cycles.id })
         .all()

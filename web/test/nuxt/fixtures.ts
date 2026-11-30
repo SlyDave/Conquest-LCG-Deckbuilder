@@ -20,7 +20,7 @@ export function summary(overrides: Partial<CardSummary> = {}): CardSummary {
     traits: ['Soldier'],
     keywords: [],
     pack: { slug: 'core-set', name: 'Core Set' },
-    cycle: { slug: 'core-set', name: 'Core Set' },
+    cycle: { slug: 'core-set', name: 'Core Set', official: true, source: null },
     images: { bloodied: false, errataApoka: false },
     banned: false,
     deckLimit: 3,
