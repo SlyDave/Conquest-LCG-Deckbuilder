@@ -84,6 +84,9 @@ describe('catalogue', () => {
     const page = await api.get<string>('/api/docs')
     expect(page.headers.get('content-type')).toBe('text/html')
     expect(page.body).toContain('/api/openapi.json')
+    // The viewer is bundled and served by the app, not fetched from a CDN.
+    expect(page.body).toContain('<script src="/_scalar/api-reference.js">')
+    expect(page.body).not.toMatch(/https?:\/\//)
     expect((await api.get('/api/health')).body).toEqual({ status: 'ok' })
   })
 })

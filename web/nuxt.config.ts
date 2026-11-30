@@ -35,6 +35,13 @@ export default defineNuxtConfig({
         dir: fileURLToPath(new URL('./.generated/images', import.meta.url)),
         maxAge: 60 * 60 * 24 * 365,
       },
+      // The API reference viewer's bundle, copied from @scalar/api-reference by
+      // scripts/build-scalar.ts so /api/docs needs no CDN.
+      {
+        baseURL: '/_scalar',
+        dir: fileURLToPath(new URL('./.generated/scalar', import.meta.url)),
+        maxAge: 60 * 60 * 24,
+      },
     ],
   },
   alias: {

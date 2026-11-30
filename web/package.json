@@ -7,7 +7,7 @@
     "build": "bun run assets && bun --bun nuxt build",
     "preview": "bun .output/server/index.mjs",
     "postinstall": "nuxt prepare && bun scripts/build-fa-icons.ts",
-    "assets": "bun scripts/build-fa-icons.ts && bun scripts/build-images.ts",
+    "assets": "bun scripts/build-fa-icons.ts && bun scripts/build-images.ts && bun scripts/build-scalar.ts",
     "icons": "bun scripts/build-fa-icons.ts",
     "images": "bun scripts/build-images.ts",
     "typecheck": "nuxt typecheck",
@@ -43,6 +43,7 @@
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.4.0",
+    "@scalar/api-reference": "1.85.0",
     "@types/bun": "latest",
     "@vue/test-utils": "^2.6.0",
     "drizzle-kit": "^0.31.11",

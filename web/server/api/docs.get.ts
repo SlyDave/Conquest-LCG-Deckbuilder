@@ -1,9 +1,11 @@
 import { meta } from '../../shared/api'
 import { defineApiHandler } from '../utils/api-handler'
 
-/** Scalar's standalone bundle, pinned. The page needs network access to load it. */
-const SCALAR_BUNDLE =
-  'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.85.0/dist/browser/standalone.js'
+/**
+ * Scalar's standalone bundle, served by this app: scripts/build-scalar.ts copies it from the
+ * pinned @scalar/api-reference package and Nitro serves it as a public asset.
+ */
+const SCALAR_BUNDLE = '/_scalar/api-reference.js'
 
 const page = `<!doctype html>
 <html lang="en-GB">
@@ -18,7 +20,7 @@ const page = `<!doctype html>
       <a href="/api/openapi.json">/api/openapi.json</a>.
     </noscript>
     <div id="app"></div>
-    <script src="${SCALAR_BUNDLE}" crossorigin="anonymous"></script>
+    <script src="${SCALAR_BUNDLE}"></script>
     <script>
       if (window.Scalar) {
         Scalar.createApiReference('#app', { url: '/api/openapi.json', theme: 'default' })
