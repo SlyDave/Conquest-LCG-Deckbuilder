@@ -55,7 +55,7 @@ const KEYWORD_NAMES = new Map(
  * A keyword as printed: its name (longest first, so "No Wargear Attachments" beats "No
  * Attachments"), an optional value in brackets, and not inside a longer word. The first letter
  * must be a capital (checked after matching), so "ranged skirmish" and "a mobile unit" stay
- * plain words.
+ * plain words; keywords that take a value need it.
  */
 const KEYWORD = new RegExp(
   `(?<![\\p{L}])(${[...KEYWORD_NAMES.keys()]
@@ -73,6 +73,8 @@ function splitKeywords(text: string): RulesSegment[] {
     const first = name.charAt(0)
     if (first !== first.toUpperCase()) continue
     const keyword = KEYWORD_NAMES.get(name.toLowerCase())!
+    // A keyword that takes a value is one only with it: "After you Deep Strike this unit" is a verb.
+    if (KEYWORD_GLOSSARY[keyword]!.valued && match[2] === undefined) continue
     if (match.index > last) out.push(...splitTokens(text.slice(last, match.index)))
     const raw = match[2]
     const value = raw === undefined || raw.toUpperCase() === 'X' ? null : Number(raw)

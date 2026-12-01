@@ -65,8 +65,8 @@ describe('keyword glossary', () => {
     expect(keywordHelp('sweep', 2)).toMatch(/^Sweep \(2\): .*\(2\).*\(Apoka keyword\.\)$/)
     expect(keywordHelp('area-effect', 3)).toContain('deal 3 damage to each enemy unit')
     expect(keywordHelp('area-effect', 3)).toMatch(/^Area Effect \(3\): /)
-    expect(keywordHelp('deep-strike')).toMatch(/^Deep Strike \(X\): .*pay X more/)
-    expect(keywordHelp('deep-strike', 0)).toContain('pay 0 more')
+    expect(keywordHelp('deep-strike')).toMatch(/^Deep Strike \(X\): .*Deep Strike value \(X\)/)
+    expect(keywordHelp('deep-strike', 0)).toContain('Deep Strike value (0)')
     expect(keywordHelp('armorbane', 4)).toMatch(/^Armorbane: /)
     expect(keywordHelp('goes-fasta')).toMatch(/^Goes Fasta!: /)
     expect(keywordHelp('armorbane')).not.toContain('Apoka')
@@ -89,7 +89,11 @@ describe('keyword glossary', () => {
       { kind: 'keyword', text: 'HIVE MIND', keyword: 'hive-mind', value: null },
       { kind: 'keyword', text: 'Brutal', keyword: 'brutal', value: null },
     ])
-    // Lower-case game terms are not keywords, and keywords are off by default.
+    // Lower-case game terms, and valued keywords used without a value, are not keywords.
+    expect(
+      parseRulesText('After you Deep Strike this unit, ready it.', { keywords: true })[0],
+    ).toEqual([{ kind: 'text', text: 'After you Deep Strike this unit, ready it.' }])
+    // Keywords are off by default.
     const plain = parseRulesText('It attacks in the ranged skirmish with a mobile unit.', {
       keywords: true,
     })[0]!
@@ -109,7 +113,8 @@ describe('keyword glossary', () => {
         // Printed with a capital (as a keyword, not a lower-case game term).
         const name = keywordLabel(k.keyword).replace('!', '')
         // (Some data runs words together, e.g. "AttachmentsThis": those are skipped.)
-        const printed = card.text.match(new RegExp(`(?<![\\w-])${name}(?![a-z])`, 'i'))
+        const valued = k.value !== null ? '\\s?\\(\\d+\\)' : ''
+        const printed = card.text.match(new RegExp(`(?<![\\w-])${name}${valued}(?![a-z])`, 'i'))
         if (printed && /^[A-Z]/.test(printed[0])) {
           expect(found.has(k.keyword), `${card.name}: ${k.keyword}`).toBe(true)
         }

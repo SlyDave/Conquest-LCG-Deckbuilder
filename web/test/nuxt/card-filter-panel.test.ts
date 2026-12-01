@@ -110,7 +110,7 @@ describe('card filter panel', () => {
     const option = document.body.querySelector('[data-help^="Deep Strike (X): "]')!
     expect(option.textContent).toBe('Deep Strike')
     // Screen readers hear the explanation with the option.
-    expect(option.closest('[role="option"]')?.textContent).toContain('pay X more')
+    expect(option.closest('[role="option"]')?.textContent).toContain('Deep Strike value (X)')
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
 
     const { wrapper: traits } = await mountPanel()

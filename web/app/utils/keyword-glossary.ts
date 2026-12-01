@@ -7,8 +7,9 @@
  * - FFG keywords: the Warhammer 40,000: Conquest Rules Reference (glossary entries), as
  *   summarised in Universal Head's rules summary (orderofgamers.com, W40KConquest_v1.pdf) and
  *   the FFG FAQ 1.0 (9 March 2015), plus the reminder text printed on the cards.
- * - Deep Strike: the FFG previews for the Death World cycle ("Unforgiven", 25 March 2016) and
- *   the Rules Reference text quoted on the FFG forum ("Necrons and Deep Strike", June 2016).
+ * - Deep Strike: the reminder text on 8th Company Assault Squad, the FFG preview of the
+ *   Unforgiven pack (25 March 2016) and the Rules Reference text quoted on the FFG forum
+ *   ("Necrons and Deep Strike", June 2016).
  * - Ability labels (Bloodthirst, Goes Fasta!, Hive Mind, Unstoppable): the effect is printed on
  *   each card; the shared condition below is the one every card in the data repeats.
  * - Apoka keywords: Team Apoka's own previews in the "Addicted to Cards: The LCG" column on
@@ -54,7 +55,7 @@ export const KEYWORD_GLOSSARY: Readonly<Record<string, KeywordEntry>> = {
   'deep-strike': {
     origin: 'ffg',
     valued: true,
-    text: 'In the deploy phase you may place this card facedown in reserve at a planet for 1 resource instead of deploying it. When a battle begins there, you may pay {X} more to Deep Strike it: turn it faceup and it joins the fight. Events with Deep Strike can only be played this way.',
+    text: 'In the deploy phase you may place this card facedown in reserve at a planet for 1 resource instead of deploying it. When a battle begins there, you may pay its Deep Strike value ({X}) to turn it faceup so it joins the fight. Events with Deep Strike can only be played this way.',
   },
   flying: {
     origin: 'ffg',
