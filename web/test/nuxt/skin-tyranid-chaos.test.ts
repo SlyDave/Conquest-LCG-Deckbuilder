@@ -57,6 +57,6 @@ describe.each(SKINS)('$skin skin', ({ theme, skin, prefix, motion }) => {
     const seal = await mountSuspended(PuritySeal, { props: { label: 'Signature' } })
     expect(seal.text()).toContain('Signature')
     expect(seal.findAll('svg svg').length).toBe(1)
-    useTheme().theme.value = 'default'
+    useTheme().theme.value = 'ultramarines'
   })
 })

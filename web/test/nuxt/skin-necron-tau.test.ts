@@ -21,7 +21,7 @@ describe.each(SKINS)('$label skin', ({ theme, skin, label }) => {
     for (const part of ['Wordmark', 'Glyph', 'ScreenOverlay', 'Loader'] as const) {
       expect(skinPart(skin, part)).toBeTruthy()
     }
-    useTheme().theme.value = 'default'
+    useTheme().theme.value = 'ultramarines'
   })
 
   it('swaps in its wordmark, glyphs, screen and loader, keeping names and roles', async () => {
@@ -63,6 +63,6 @@ describe.each(SKINS)('$label skin', ({ theme, skin, label }) => {
     const seal = await mountSuspended(PuritySeal, { props: { label: 'Signature' } })
     expect(seal.text()).toContain('Signature')
     expect(seal.findAll('svg svg').length).toBe(1)
-    useTheme().theme.value = 'default'
+    useTheme().theme.value = 'ultramarines'
   })
 })

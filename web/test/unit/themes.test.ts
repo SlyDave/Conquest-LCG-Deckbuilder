@@ -86,7 +86,7 @@ describe('theme catalogue', () => {
     const groups = THEME_GROUPS.map((g) => g.id)
     for (const t of THEMES) {
       expect(groups).toContain(t.group)
-      if (t.id !== 'default') expect(t.sources.length).toBeGreaterThan(0)
+      expect(t.sources.length).toBeGreaterThan(0)
     }
   })
 
@@ -126,7 +126,7 @@ describe('theme catalogue', () => {
     expect(isThemeId('salamanders')).toBe(true)
     expect(isThemeId('khorne')).toBe(false)
     expect(isThemeId(undefined)).toBe(false)
-    expect(themeById('nope').id).toBe('default')
+    expect(themeById('nope').id).toBe('ultramarines')
   })
 })
 

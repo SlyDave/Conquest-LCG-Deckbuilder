@@ -6,10 +6,10 @@ import ThemePicker from '~/components/ThemePicker.vue'
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30))
 
 describe('colour theme', () => {
-  it('defaults to the gunmetal theme', () => {
+  it('defaults to the Ultramarines theme', () => {
     const { theme, current } = useTheme()
-    expect(theme.value).toBe('default')
-    expect(current.value.label).toContain('Gunmetal')
+    expect(theme.value).toBe('ultramarines')
+    expect(current.value.label).toBe('Ultramarines')
   })
 
   it('persists the choice in a cookie and shares it between callers', async () => {
@@ -31,8 +31,8 @@ describe('colour theme', () => {
     const { theme } = useTheme()
     theme.value = 'khorne-berzerkers'
     await nextTick()
-    expect(theme.value).toBe('default')
-    expect(document.cookie).toContain('theme=default')
+    expect(theme.value).toBe('ultramarines')
+    expect(document.cookie).toContain('theme=ultramarines')
   })
 
   it('names the current theme on the picker button', async () => {

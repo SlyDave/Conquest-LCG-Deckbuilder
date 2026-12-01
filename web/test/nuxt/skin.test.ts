@@ -12,7 +12,7 @@ describe('faction skin', () => {
   it('follows the colour theme', () => {
     const { theme } = useTheme()
     const { skin, current } = useSkin()
-    theme.value = 'default'
+    theme.value = 'ultramarines'
     expect(skin.value).toBe('imperial')
     theme.value = 'evil-sunz'
     expect(skin.value).toBe('ork')
@@ -40,7 +40,7 @@ describe('faction skin', () => {
   })
 
   it('keeps the imperial wordmark, divider and screens by default', async () => {
-    useTheme().theme.value = 'default'
+    useTheme().theme.value = 'ultramarines'
     const mark = await mountSuspended(AppWordmark)
     expect(mark.find('.wordmark-face').exists()).toBe(true)
     expect(mark.find('.ork-wordmark').exists()).toBe(false)
@@ -80,6 +80,6 @@ describe('faction skin', () => {
     const seal = await mountSuspended(PuritySeal, { props: { label: 'Signature' } })
     expect(seal.text()).toContain('Signature')
     expect(seal.findAll('svg svg').length).toBe(1)
-    useTheme().theme.value = 'default'
+    useTheme().theme.value = 'ultramarines'
   })
 })

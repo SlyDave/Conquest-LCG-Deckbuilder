@@ -1,5 +1,5 @@
 /**
- * Site colour themes: the default gunmetal-and-gilt look plus one scheme per faction, per
+ * Site colour themes (Ultramarines is the default): one scheme per faction, per
  * listed Space Marine chapter and per listed Ork clan. Each entry records the canonical
  * colours (Citadel paint names where Games Workshop publishes them) and the sources used.
  *
@@ -11,7 +11,6 @@
 export type ThemeGroup = 'general' | 'chapters' | 'clans' | 'factions'
 
 export const THEME_GROUPS: { id: ThemeGroup; label: string }[] = [
-  { id: 'general', label: 'General' },
   { id: 'chapters', label: 'Space Marine chapters' },
   { id: 'clans', label: 'Ork clans' },
   { id: 'factions', label: 'Factions' },
@@ -48,21 +47,10 @@ const WHC_NIDS =
 const WHC_LEGIONS =
   'https://www.warhammer-community.com/en-gb/articles/6qpc8cnl/grotmas-calendar-day-3-loyalist-legion-painting-guide/'
 
-export const DEFAULT_THEME = 'default'
+/** Ultramarines is the default (the old Gunmetal theme was removed at the owner's request). */
+export const DEFAULT_THEME = 'ultramarines'
 
 export const THEMES: ThemeSpec[] = [
-  {
-    id: 'default',
-    label: 'Gunmetal (default)',
-    group: 'general',
-    scheme: 'Scratched gunmetal plates, tarnished gold trim, ultramarine enamel, plasma glow.',
-    sources: [],
-    accent: { hex: '#275da0', at: 6 },
-    trim: { hex: '#bb9a68', at: 4 },
-    glow: { hex: '#9fe8ff', at: 3 },
-    surface: { hue: 250, chroma: 0.005 },
-  },
-
   // Space Marine chapters
   {
     id: 'ultramarines',

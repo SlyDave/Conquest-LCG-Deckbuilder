@@ -2,8 +2,8 @@
  * Faction skins: the shape layer on top of the colour themes (themes.ts). A theme changes
  * colours; a skin changes the furniture: wordmark, divider glyphs, screen displays, plate
  * textures, borders, buttons and heading font. Several themes share one skin (all six Ork
- * clans use the `ork` skin; every Space Marine chapter, Astra Militarum and the default
- * gunmetal theme use `imperial`, the base look).
+ * clans use the `ork` skin; every Space Marine chapter, including the default Ultramarines, and
+ * Astra Militarum use `imperial`, the base look).
  *
  * The applied skin lives on <html data-skin="..."> next to data-theme, rendered on the
  * server from the `theme` cookie, so there is no flash. See app/components/skins/README.md
