@@ -32,6 +32,8 @@ const { data: facets } = useLazyFetch<CardFacets>('/api/v1/card-facets', {
   key: 'card-facets',
   query: facetQuery,
 })
+// Catalogue-wide totals ride along with the facets, for the trait tooltips in the table.
+const traitCounts = computed(() => traitCountsFrom(facets.value))
 const { data: cycles } = useLazyFetch<{ items: ReleaseCycle[] }>('/api/v1/cycles', {
   key: 'cycles',
 })
@@ -422,9 +424,14 @@ useSeoMeta({
               >
             </template>
             <template #traits-cell="{ row }">
-              <span class="block min-w-36 whitespace-normal text-muted">{{
-                row.original.traits.join(', ') || '–'
-              }}</span>
+              <span class="block min-w-36 whitespace-normal text-muted">
+                <template v-for="(trait, i) in row.original.traits" :key="trait"
+                  ><template v-if="i">, </template
+                  ><TraitTip :trait="trait" :counts="traitCounts" :focusable="false"
+                    ><span class="cursor-help">{{ trait }}</span></TraitTip
+                  ></template
+                ><template v-if="!row.original.traits.length">–</template>
+              </span>
             </template>
             <template #pack-cell="{ row }">
               <span class="flex min-w-32 flex-wrap items-center gap-1.5 text-muted">

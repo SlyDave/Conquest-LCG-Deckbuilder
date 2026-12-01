@@ -97,6 +97,8 @@ const { data: facets } = useLazyFetch<CardFacets>('/api/v1/card-facets', {
   query: facetQuery,
   server: false,
 })
+// Catalogue-wide totals ride along with the facets, for the trait tooltips in each row.
+const traitCounts = computed(() => traitCountsFrom(facets.value))
 const { data: cycles } = useLazyFetch<{ items: ReleaseCycle[] }>('/api/v1/cycles', {
   key: 'cycles',
   server: false,
@@ -270,7 +272,15 @@ watch(
             {{ CARD_TYPE_LABELS[item.card.type] }}
             <template v-if="item.card.isPledge"> · Pledge</template>
             <template v-if="item.card.cost !== null"> · Cost {{ item.card.cost }}</template>
-            <template v-if="item.card.traits.length"> · {{ item.card.traits.join(', ') }}</template>
+            <template v-if="item.card.traits.length">
+              ·
+              <template v-for="(trait, i) in item.card.traits" :key="trait"
+                ><template v-if="i">, </template
+                ><TraitTip :trait="trait" :counts="traitCounts" :focusable="false"
+                  ><span class="cursor-help">{{ trait }}</span></TraitTip
+                ></template
+              >
+            </template>
           </p>
           <p v-if="!item.legal" class="mt-0.5 text-xs text-error" data-testid="illegal-reason">
             {{ item.illegalReason }}

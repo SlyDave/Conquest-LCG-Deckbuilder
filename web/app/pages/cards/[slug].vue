@@ -33,6 +33,8 @@ if (card.value.slug !== param.value) {
 }
 
 const { data: formats } = useLazyFetch<FormatList>('/api/v1/formats', { key: 'formats' })
+// How many cards share each trait, for the trait tooltips.
+const traitCounts = useTraitCounts()
 
 const c = computed(() => card.value!)
 
@@ -310,13 +312,20 @@ useHead({
                 class="flex flex-wrap gap-x-2 text-lg font-semibold text-highlighted italic"
                 data-testid="card-traits"
               >
-                <NuxtLink
+                <TraitTip
                   v-for="trait in c.traits"
                   :key="trait"
-                  :to="{ path: '/cards', query: { trait } }"
-                  class="hover:text-primary hover:underline"
-                  >{{ trait }}.</NuxtLink
+                  :trait="trait"
+                  :counts="traitCounts"
+                  :focusable="false"
                 >
+                  <NuxtLink
+                    :to="{ path: '/cards', query: { trait } }"
+                    class="hover:text-primary hover:underline"
+                    :data-trait="trait"
+                    >{{ trait }}.</NuxtLink
+                  >
+                </TraitTip>
               </p>
             </div>
 
@@ -325,18 +334,25 @@ useHead({
                 <span class="profile-label">Keywords</span>
               </HelpTip>
               <div class="flex flex-wrap gap-2" data-testid="card-keywords">
-                <NuxtLink
+                <KeywordTip
                   v-for="k in c.keywords"
                   :key="k.keyword"
-                  :to="{ path: '/cards', query: { keyword: k.keyword } }"
+                  :keyword="k.keyword"
+                  :value="k.value"
+                  :focusable="false"
                 >
-                  <UBadge
-                    color="primary"
-                    variant="outline"
-                    size="lg"
-                    :label="keywordLabel(k.keyword, k.value)"
-                  />
-                </NuxtLink>
+                  <NuxtLink
+                    :to="{ path: '/cards', query: { keyword: k.keyword } }"
+                    :data-keyword="k.keyword"
+                  >
+                    <UBadge
+                      color="primary"
+                      variant="outline"
+                      size="lg"
+                      :label="keywordLabel(k.keyword, k.value)"
+                    />
+                  </NuxtLink>
+                </KeywordTip>
               </div>
             </div>
           </div>

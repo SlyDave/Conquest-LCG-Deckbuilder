@@ -19,6 +19,7 @@ import {
   type StatKey,
 } from '~/utils/card-search'
 import { FACTION_SLUGS } from '~/utils/factions'
+import { keywordHelp, traitHelp } from '~/utils/keyword-glossary'
 import { TOOLTIP_UI } from '~/utils/stat-help'
 
 /** The card search filters. Emits partial state changes; the page writes them to the URL. */
@@ -77,7 +78,12 @@ const countLabel = (count: number, total: number) =>
 const traitItems = computed(() =>
   (props.facets?.traits ?? [])
     .filter((t) => t.count > 0 || props.state.trait.includes(t.name))
-    .map((t) => ({ label: t.name, value: t.name, count: countLabel(t.count, t.total) })),
+    .map((t) => ({
+      label: t.name,
+      value: t.name,
+      count: countLabel(t.count, t.total),
+      help: traitHelp(t.name, { total: t.total, mentions: t.mentions }),
+    })),
 )
 const keywordItems = computed(() =>
   (props.facets?.keywords ?? [])
@@ -86,6 +92,7 @@ const keywordItems = computed(() =>
       label: keywordLabel(k.keyword),
       value: k.keyword,
       count: countLabel(k.count, k.total),
+      help: keywordHelp(k.keyword),
     })),
 )
 const traitModel = computed({
@@ -236,11 +243,25 @@ const formatDescription = computed(() =>
         value-key="value"
         multiple
         placeholder="Any trait"
+        data-testid="trait-filter"
         :search-input="{ placeholder: 'Find a trait…' }"
         :loading="!props.facets"
         :virtualize="traitItems.length > 80"
         class="w-full"
       >
+        <template #item-label="{ item }">
+          <UTooltip
+            :text="item.help ?? undefined"
+            :disabled="!item.help"
+            :content="{ side: 'right', sideOffset: 12 }"
+            :ui="TOOLTIP_UI"
+          >
+            <span class="glossary-option" :data-help="item.help ?? undefined">{{
+              item.label
+            }}</span>
+          </UTooltip>
+          <span v-if="item.help" class="sr-only">. {{ item.help }}</span>
+        </template>
         <template #item-trailing="{ item }">
           <span class="font-mono text-xs whitespace-nowrap text-dimmed">{{ item.count }}</span>
         </template>
@@ -254,10 +275,24 @@ const formatDescription = computed(() =>
         value-key="value"
         multiple
         placeholder="Any keyword"
+        data-testid="keyword-filter"
         :search-input="{ placeholder: 'Find a keyword…' }"
         :loading="!props.facets"
         class="w-full"
       >
+        <template #item-label="{ item }">
+          <UTooltip
+            :text="item.help ?? undefined"
+            :disabled="!item.help"
+            :content="{ side: 'right', sideOffset: 12 }"
+            :ui="TOOLTIP_UI"
+          >
+            <span class="glossary-option" :data-help="item.help ?? undefined">{{
+              item.label
+            }}</span>
+          </UTooltip>
+          <span v-if="item.help" class="sr-only">. {{ item.help }}</span>
+        </template>
         <template #item-trailing="{ item }">
           <span class="font-mono text-xs whitespace-nowrap text-dimmed">{{ item.count }}</span>
         </template>

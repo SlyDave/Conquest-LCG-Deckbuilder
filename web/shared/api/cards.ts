@@ -264,7 +264,16 @@ const facetCounts = {
 export const CardFacets = component(
   'CardFacets',
   z.object({
-    traits: z.array(z.object({ name: z.string(), ...facetCounts })),
+    traits: z.array(
+      z.object({
+        name: z.string(),
+        ...facetCounts,
+        mentions: z
+          .number()
+          .int()
+          .describe('Cards in the whole catalogue whose rules text names the trait'),
+      }),
+    ),
     keywords: z.array(z.object({ keyword: z.string(), ...facetCounts })),
   }),
   'Every trait and keyword in use, by name, with how many cards match the filters and how many exist.',

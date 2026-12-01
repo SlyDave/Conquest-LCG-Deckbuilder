@@ -24,7 +24,7 @@ const facetCalls: string[] = []
 registerEndpoint('/api/v1/card-facets', (event: { path?: string; url?: URL }) => {
   facetCalls.push(event.url ? event.url.search : (event.path ?? ''))
   return {
-    traits: [{ name: 'Ultramarines', count: 20, total: 20 }],
+    traits: [{ name: 'Ultramarines', count: 20, total: 20, mentions: 3 }],
     keywords: [{ keyword: 'deep-strike', count: 49, total: 49 }],
   }
 })

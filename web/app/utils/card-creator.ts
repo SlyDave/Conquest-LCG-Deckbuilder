@@ -291,11 +291,13 @@ function tokenise(segments: RulesSegment[], italic: boolean): Token[] {
       out.push({ kind: 'symbol', text: seg.text, symbol: seg.symbol, bold: false, italic })
       continue
     }
-    const bold = seg.kind === 'trigger' || seg.kind === 'stat'
+    const bold = seg.kind === 'trigger' || seg.kind === 'stat' || seg.kind === 'keyword'
+    // Keywords (only parsed on request) print as bold text.
+    const kind = seg.kind === 'keyword' ? 'text' : seg.kind
     for (const part of seg.text.split(/(\s+)/)) {
       if (!part) continue
       if (/^\s+$/.test(part)) out.push({ kind: 'space', text: ' ', bold: false, italic })
-      else out.push({ kind: seg.kind, text: part, bold, italic })
+      else out.push({ kind, text: part, bold, italic })
     }
   }
   return out

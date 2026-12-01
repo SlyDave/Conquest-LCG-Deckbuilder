@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import RulesText from '~/components/RulesText.vue'
 import { parseRulesText, rulesTextToPlain } from '~/utils/rules-text'
+import { withApp } from './with-app'
+import { UTooltip } from '#components'
 
 describe('parseRulesText', () => {
   it('splits lines and bolds trigger labels at the start of each line', () => {
@@ -69,11 +71,11 @@ describe('parseRulesText', () => {
 
 describe('<RulesText>', () => {
   it('renders paragraphs, bold triggers and labelled symbols without injecting markup', async () => {
-    const wrapper = await mountSuspended(RulesText, {
-      props: {
+    const wrapper = await mountSuspended(
+      withApp(RulesText, {
         text: 'Reaction: After this unit enters play, gain 1 RESOURCE.\nDeploy Action: <b>x</b> +1 ATK.',
-      },
-    })
+      }),
+    )
     const paragraphs = wrapper.findAll('p')
     expect(paragraphs).toHaveLength(2)
     expect(paragraphs[0]!.get('strong').text()).toBe('Reaction:')
@@ -82,5 +84,22 @@ describe('<RulesText>', () => {
     expect(wrapper.get('abbr').attributes('title')).toBe('attack')
     expect(wrapper.find('b').exists()).toBe(false)
     expect(paragraphs[1]!.text()).toContain('<b>x</b>')
+  })
+
+  it('bolds printed keywords and explains them with the card’s value', async () => {
+    const wrapper = await mountSuspended(
+      withApp(RulesText, { text: 'Sweep (2). Armorbane.\nIt attacks in the ranged skirmish.' }),
+    )
+    const keywords = wrapper.findAll('.rules-keyword')
+    expect(keywords.map((k) => k.text())).toEqual(['Sweep (2)', 'Armorbane'])
+    // Each is a keyboard stop carrying its explanation for screen readers and the tooltip.
+    const sweep = wrapper.get('[data-keyword="sweep"]')
+    expect(sweep.attributes('tabindex')).toBe('0')
+    expect(sweep.get('.sr-only').text()).toContain('Sweep (2): ')
+    const tips = wrapper.findAllComponents(UTooltip).map((t) => t.props('text'))
+    expect(tips[0]).toMatch(/^Sweep \(2\): .*\(Apoka keyword\.\)$/)
+    expect(tips[1]).toMatch(/^Armorbane: .*shield/)
+    // "ranged skirmish" is a game term, not the keyword.
+    expect(wrapper.findAll('p')[1]!.find('.rules-keyword').exists()).toBe(false)
   })
 })

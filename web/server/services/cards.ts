@@ -416,9 +416,36 @@ export function getCardDetail(db: Db, slugOrCode: string): CardDetail | null {
   }
 }
 
+/** Per database: how many cards name each trait in their rules text (the catalogue is static). */
+const traitMentionCache = new WeakMap<Db, Map<string, number>>()
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** How many cards name each trait in their text, as a whole word with its printed case. */
+function traitMentions(db: Db, traits: readonly string[]): Map<string, number> {
+  const cached = traitMentionCache.get(db)
+  if (cached && traits.every((t) => cached.has(t))) return cached
+  const texts = db
+    .select({ text: cards.text })
+    .from(cards)
+    .where(isNotNull(cards.text))
+    .all()
+    .map((r) => r.text!)
+  const counts = new Map<string, number>()
+  for (const trait of traits) {
+    const pattern = new RegExp(`(?<![\\p{L}])${escapeRegExp(trait)}(?![\\p{L}])`, 'u')
+    counts.set(trait, texts.filter((t) => pattern.test(t)).length)
+  }
+  traitMentionCache.set(db, counts)
+  return counts
+}
+
 /**
  * Every trait and keyword in use, by name, with how many cards matching the filters have it
- * (`count`) and how many cards have it at all (`total`).
+ * (`count`), how many cards have it at all (`total`) and, for traits, how many cards name it in
+ * their text (`mentions`).
  */
 export function listCardFacets(db: Db, query: CardFacetsQuery = {}): CardFacets {
   const totals = {
@@ -451,8 +478,16 @@ export function listCardFacets(db: Db, query: CardFacetsQuery = {}): CardFacets 
       )
       .map((r) => [r.keyword, r.n]),
   )
+  const mentions = traitMentions(
+    db,
+    totals.traits.map((t) => t.name),
+  )
   return {
-    traits: totals.traits.map((t) => ({ ...t, count: traitCounts.get(t.name) ?? 0 })),
+    traits: totals.traits.map((t) => ({
+      ...t,
+      count: traitCounts.get(t.name) ?? 0,
+      mentions: mentions.get(t.name) ?? 0,
+    })),
     keywords: totals.keywords.map((k) => ({ ...k, count: keywordCounts.get(k.keyword) ?? 0 })),
   }
 }

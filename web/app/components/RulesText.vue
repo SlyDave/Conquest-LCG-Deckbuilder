@@ -3,10 +3,11 @@ import { parseRulesText } from '~/utils/rules-text'
 
 /**
  * Printed card text: one paragraph per line, bold trigger labels ("Reaction:"), game
- * symbols for RESOURCE and friends, and ATK/HP as stat abbreviations.
+ * symbols for RESOURCE and friends, ATK/HP as stat abbreviations, and bold keywords that
+ * explain themselves in a tooltip (hover or keyboard focus).
  */
 const props = defineProps<{ text: string | null | undefined }>()
-const lines = computed(() => parseRulesText(props.text))
+const lines = computed(() => parseRulesText(props.text, { keywords: true }))
 </script>
 
 <template>
@@ -21,6 +22,9 @@ const lines = computed(() => parseRulesText(props.text))
           class="rules-symbol"
           :data-symbol="seg.symbol"
         />
+        <KeywordTip v-else-if="seg.kind === 'keyword'" :keyword="seg.keyword" :value="seg.value"
+          ><strong class="rules-keyword">{{ seg.text }}</strong></KeywordTip
+        >
         <abbr v-else-if="seg.kind === 'stat'" :title="seg.label" class="rules-stat">{{
           seg.text
         }}</abbr>
@@ -32,6 +36,10 @@ const lines = computed(() => parseRulesText(props.text))
 
 <style scoped>
 .rules-trigger {
+  font-weight: 700;
+  color: var(--ui-text-highlighted);
+}
+.rules-keyword {
   font-weight: 700;
   color: var(--ui-text-highlighted);
 }

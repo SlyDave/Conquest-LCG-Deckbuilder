@@ -45,8 +45,8 @@ const formats: FilterFormat[] = [
 ]
 const facets: CardFacets = {
   traits: [
-    { name: 'Ultramarines', count: 0, total: 20 },
-    { name: 'Soldier', count: 1, total: 24 },
+    { name: 'Ultramarines', count: 0, total: 20, mentions: 3 },
+    { name: 'Soldier', count: 1, total: 24, mentions: 7 },
   ],
   keywords: [{ keyword: 'deep-strike', count: 49, total: 49 }],
 }
@@ -99,5 +99,27 @@ describe('card filter panel', () => {
     )!
     core.click()
     await vi.waitFor(() => expect(updates).toContainEqual({ cycle: ['core-set'], pack: [] }))
+  })
+
+  it('explains each trait and keyword option, with catalogue counts', async () => {
+    const { wrapper } = await mountPanel()
+    await wrapper.get('[data-testid="keyword-filter"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('[data-help^="Deep Strike (X): "]')).not.toBeNull(),
+    )
+    const option = document.body.querySelector('[data-help^="Deep Strike (X): "]')!
+    expect(option.textContent).toBe('Deep Strike')
+    // Screen readers hear the explanation with the option.
+    expect(option.closest('[role="option"]')?.textContent).toContain('pay X more')
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+
+    const { wrapper: traits } = await mountPanel()
+    await traits.get('[data-testid="trait-filter"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('[data-help^="Soldier: a trait."]')).not.toBeNull(),
+    )
+    expect(
+      document.body.querySelector('[data-help^="Soldier: a trait."]')!.getAttribute('data-help'),
+    ).toContain('24 cards have it, and 7 name it in their text.')
   })
 })

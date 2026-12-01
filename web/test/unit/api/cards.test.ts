@@ -178,7 +178,7 @@ describe('GET /api/v1/cards', () => {
 
 describe('GET /api/v1/card-facets', () => {
   type Facets = {
-    traits: { name: string; count: number; total: number }[]
+    traits: { name: string; count: number; total: number; mentions: number }[]
     keywords: { keyword: string; count: number; total: number }[]
   }
   const facets = async (query = '') => {
@@ -215,6 +215,18 @@ describe('GET /api/v1/card-facets', () => {
     const deepStrike = orks.keywords.find((k) => k.keyword === 'deep-strike')
     const orkDeepStrike = await search('faction=orks&keyword=deep-strike')
     expect(deepStrike?.count ?? 0).toBe(orkDeepStrike.total)
+  })
+
+  it('counts the cards that name each trait in their text, catalogue-wide', async () => {
+    const all = await facets()
+    const orks = await facets('faction=orks')
+    const vehicle = trait(all, 'Vehicle')!
+    // Gorzod's text names Vehicle units, among many others.
+    expect(vehicle.mentions).toBeGreaterThan(10)
+    expect(trait(orks, 'Vehicle')!.mentions).toBe(vehicle.mentions)
+    // Whole words with the printed capital only: "Elite" counts "non-Elite", not "elite".
+    expect(trait(all, 'Elite')!.mentions).toBeGreaterThan(10)
+    expect(all.traits.every((t) => Number.isInteger(t.mentions) && t.mentions >= 0)).toBe(true)
   })
 
   it('follows the format and pack filters too', async () => {
