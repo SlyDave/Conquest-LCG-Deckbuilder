@@ -20,8 +20,12 @@ services:
       SEED_ON_START: ${SEED_ON_START:-true}
       DATABASE_URL: /app/.data/conquest.sqlite
     ports:
-      - '3000:3000'
-      - '24678:24678'
+      # Docker picks the first free host port in the range (3000 to 3010 by default), so another
+      # app already on 3000 doesn't stop this one. See which port it got with:
+      #   docker compose port web 3000
+      # To pin one port instead, set WEB_PORT in .env (e.g. WEB_PORT=3005, or a range like
+      # 8080-8090). Live reload goes over the same connection, so no other port is needed.
+      - '${WEB_PORT:-3000-3010}:3000'
     volumes:
       - ./web:/app
       - node_modules:/app/node_modules
