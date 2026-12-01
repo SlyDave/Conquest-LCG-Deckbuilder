@@ -355,3 +355,10 @@ html[data-skin='eldar'] .skin-btn.bevel:not(.metal-texture) {
     opacity: 0;
   }
 }
+
+/* Badges and buttons set inside a heading keep the plain sans face: the display face is too
+   ornate to read at badge size. */
+html[data-skin='eldar'] .stencil [data-slot='base'] {
+  font-family: var(--font-sans);
+  text-shadow: none;
+}

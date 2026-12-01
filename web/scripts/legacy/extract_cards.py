@@ -131,6 +131,10 @@ CARD_FIXES = [
     ("Rok Bombardment", "loyalty", "Orks", "Loyal",
      "Loyalty field holds the faction name. The card image (Rok_Bombardment.jpg) shows the "
      "loyal icon, identical to Battle Cry (Loyal) and absent on Snotling Attack (Common)."),
+    ("Bloodied Reavers", "text",
+     "No Wargear AttachmentsThis unit gets +2 ATK while it is at a planet with a warlord.",
+     "No Wargear Attachments\nThis unit gets +2 ATK while it is at a planet with a warlord.",
+     "Line break between the keyword and the ability lost in DarkEldarCardsInit.py."),
 ]
 
 
@@ -385,7 +389,10 @@ def main(argv=None) -> int:
         for match, field, old, new, reason in CARD_FIXES:
             if c.name == match and getattr(c, field) == old:
                 setattr(c, field, new)
-                fixes_applied.append(f"**{match}** — `{field}`: `{old}` → `{new}`. {reason}")
+                shown = lambda v: str(v).replace("\n", "\\n")  # noqa: E731
+                fixes_applied.append(
+                    f"**{match}** — `{field}`: `{shown(old)}` → `{shown(new)}`. {reason}"
+                )
     for p in legacy_planets:
         if p.cycle == "Confrontation":
             p.cycle = "Confrontation Cycle"

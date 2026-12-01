@@ -53,7 +53,7 @@ const iconSize = computed(() =>
         <UIcon v-else :name="meta.icon!" :class="[meta.tone, iconSize]" />
         <span class="font-mono text-3xl text-gunmetal-50 tabular-nums">{{ display }}</span>
       </span>
-      <span class="text-[0.65rem] font-semibold tracking-[0.14em] text-toned uppercase">{{
+      <span class="text-[0.65rem] font-semibold tracking-[0.14em] text-gunmetal-200 uppercase">{{
         label
       }}</span>
     </span>

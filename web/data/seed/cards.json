@@ -3306,7 +3306,7 @@
     "health": 2,
     "shields": null,
     "unique": false,
-    "text": "No Wargear AttachmentsThis unit gets +2 ATK while it is at a planet with a warlord.",
+    "text": "No Wargear Attachments\nThis unit gets +2 ATK while it is at a planet with a warlord.",
     "traits": [
       "Vehicle"
     ],

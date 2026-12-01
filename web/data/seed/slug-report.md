@@ -142,6 +142,7 @@ Plain names (letters, digits, spaces, hyphens only) are omitted.
 
 - **Rok Bombardment** — `loyalty`: `Orks` → `Loyal`. Loyalty field holds the faction name. The card image (Rok_Bombardment.jpg) shows the loyal icon, identical to Battle Cry (Loyal) and absent on Snotling Attack (Common).
 - **idden Base** — `name`: `idden Base` → `'idden Base`. Leading apostrophe lost in OrksCardsInit.py; printed name is “'idden Base”.
+- **Bloodied Reavers** — `text`: `No Wargear AttachmentsThis unit gets +2 ATK while it is at a planet with a warlord.` → `No Wargear Attachments\nThis unit gets +2 ATK while it is at a planet with a warlord.`. Line break between the keyword and the ability lost in DarkEldarCardsInit.py.
 - **Planets in sectors Gardis and Veros** (20) — cycle `Confrontation` → `Confrontation Cycle` (matches the card cycle name). The legacy data also copied the cycle name into the war-pack field; the real pack is unknown, so `pack` is `null` and `cycle` is `confrontation-cycle`.
 - **"Subject: Ω-X62113"** — name NFC-normalised (U+2126 OHM SIGN → U+03A9 GREEK CAPITAL OMEGA, canonically equivalent).
 
