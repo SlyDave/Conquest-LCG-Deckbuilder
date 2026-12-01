@@ -271,6 +271,8 @@ useHead({
               :to="{ path: '/builder/new', query: { warlord: c.slug } }"
               icon="i-fas-pen-to-square"
               :label="`Build a deck with ${c.name}`"
+              class="max-w-full"
+              :ui="{ label: 'whitespace-normal text-start' }"
             />
             <ClientOnly v-else-if="c.type !== 'token' && c.loyalty !== 'signature'">
               <UButton

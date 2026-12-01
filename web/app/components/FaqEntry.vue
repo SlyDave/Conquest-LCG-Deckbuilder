@@ -12,7 +12,7 @@ const related = computed(() => props.faq.related.filter((r) => r.slug !== props.
   <article class="space-y-2">
     <h3 class="flex gap-2 font-sans! text-base font-semibold! tracking-normal! text-highlighted">
       <UIcon name="i-far-circle-question" class="mt-1 size-4 shrink-0 text-gilt-400" />
-      <span>{{ props.faq.question }}</span>
+      <span class="min-w-0 [overflow-wrap:anywhere]">{{ props.faq.question }}</span>
     </h3>
     <MarkdownLite :text="props.faq.answer" class="ps-6 text-toned" />
     <p v-if="related.length" class="ps-6 text-xs text-muted">
