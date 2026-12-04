@@ -1,0 +1,1332 @@
+[
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5422eb6575",
+    "slug": "agerath-minor",
+    "name": "Agerath Minor",
+    "sector": "Nepthis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Forced Battle: Your opponent draws a card and gains 1 resource.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Agerath_Minor",
+    "imageFile": "images/planets/agerath-minor.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87c2e1816d0",
+    "slug": "anshan",
+    "name": "Anshan",
+    "sector": "Gardis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Rally 6 a unit with printed cost 3 or lower, put it into play at this planet.",
+    "commitText": "Commit: For each player, have them draw 1 card or gain 1 resource.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Anshan",
+    "imageFile": "images/planets/anshan.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87320885f06",
+    "slug": "atrox-prime",
+    "name": "Atrox Prime",
+    "sector": "Traxis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Deal 1 damage to each enemy unit at a target HQ or adjacent planet.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Atrox_Prime",
+    "imageFile": "images/planets/atrox-prime.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c4af1fc1558",
+    "slug": "baneful-veil",
+    "name": "Baneful Veil",
+    "sector": "The Breach",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Trigger the battle ability of an adjacent left or right planet.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Baneful_Veil",
+    "imageFile": "images/planets/baneful-veil.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c8743ea6cad3",
+    "slug": "barlus",
+    "name": "Barlus",
+    "sector": "Traxis",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Discard 1 card at random from your opponent's hand.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Barlus",
+    "imageFile": "images/planets/barlus.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87d3c7181ca",
+    "slug": "beckel",
+    "name": "Beckel",
+    "sector": "Gardis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 1,
+    "text": "Battle: Name a card. Look at your opponent's hand. If there is a card by that name, gain 1 resource.",
+    "commitText": "Forced Commit: Deal 1 damage to a unit you control at this planet.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Beckel",
+    "imageFile": "images/planets/beckel.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c4950aa3bac",
+    "slug": "beheaded-hope",
+    "name": "Beheaded Hope",
+    "sector": "The Breach",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Return an army unit you control to your hand to gain 3 resources or deploy an army unit, reducing its cost by 2.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Beheaded_Hope",
+    "imageFile": "images/planets/beheaded-hope.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c536332c03c",
+    "slug": "belis",
+    "name": "Belis",
+    "sector": "Nepthis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Forced Battle: Discard a card.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Belis",
+    "imageFile": "images/planets/belis.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c88fa464da47",
+    "slug": "bhorsapolis-the-decadent",
+    "name": "Bhorsapolis The Decadent",
+    "sector": "Veros",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Put a non-Elite unit into play from your discard pile or your hand at the last planet or your HQ.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Bhorsapolis_The_Decadent",
+    "imageFile": "images/planets/bhorsapolis-the-decadent.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c66a38fa787",
+    "slug": "caldera",
+    "name": "Caldera",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Activity: Deal 1 damage to an army unit.\nBattle: Your opponent must sacrifice an army unit.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Caldera",
+    "imageFile": "images/planets/caldera.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87621e1d9a9",
+    "slug": "carnath",
+    "name": "Carnath",
+    "sector": "Traxis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Trigger the Battle ability of another planet in play",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Carnath",
+    "imageFile": "images/planets/carnath.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5e29d2087f",
+    "slug": "chiros-the-great-bazaar",
+    "name": "Chiros The Great Bazaar",
+    "sector": "Sargos",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 1,
+    "text": "Each warlord at this planet gets +1 ATK.\nBattle: Look at the planets removed from the game. Reveal one to trigger its battle ability.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Chiros_The_Great_Bazaar",
+    "imageFile": "images/planets/chiros-the-great-bazaar.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c486997b950",
+    "slug": "clipped-wings",
+    "name": "Clipped Wings",
+    "sector": "The Breach",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Draw a card or discard your hand to draw 4 cards.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Clipped_Wings",
+    "imageFile": "images/planets/clipped-wings.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c88ed475fe94",
+    "slug": "contaminated-world-adracan",
+    "name": "Contaminated World Adracan",
+    "sector": "Veros",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Deal 1 damage to up to 5 units at a target planet. Then, you may infest it.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Contaminated_World_Adracan",
+    "imageFile": "images/planets/contaminated-world-adracan.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c527a02e894",
+    "slug": "coradim",
+    "name": "Coradim",
+    "sector": "Nepthis",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": false
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Forced Battle: Sacrifice an army unit.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Coradim",
+    "imageFile": "images/planets/coradim.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c88db4188f32",
+    "slug": "craftworld-lugath",
+    "name": "Craftworld Lugath",
+    "sector": "Veros",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Switch this planet, if it is not the first planet, with another one or copy the Battle ability of an adjacent planet.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Craftworld_Lugath",
+    "imageFile": "images/planets/craftworld-lugath.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5d5fadc92a",
+    "slug": "daemon-world-ivandis",
+    "name": "Daemon World Ivandis",
+    "sector": "Sargos",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "While captured: owner's warlord gets +2 HP.\nBattle: Remove up to 3 damage from a unit, then you may turn your warlord to its hale side.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Daemon_World_Ivandis",
+    "imageFile": "images/planets/daemon-world-ivandis.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c88c9d651a5d",
+    "slug": "daprians-gate",
+    "name": "Daprian's Gate",
+    "sector": "Veros",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Exhaust an army unit. That unit cannot ready during the next headquarters phase.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Daprian's_Gate",
+    "imageFile": "images/planets/daprians-gate.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c65a69f48b9",
+    "slug": "deltadurne",
+    "name": "Deltadurne",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Activity: If you control only units of your warlord's faction at this planet, draw a card.\n Battle: Draw 1 card and gain 1 Resource.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Deltadurne",
+    "imageFile": "images/planets/deltadurne.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c515780f324",
+    "slug": "diamat",
+    "name": "Diamat",
+    "sector": "Nepthis",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Forced Battle: Deal 2 indirect damage among units you control.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Diamat",
+    "imageFile": "images/planets/diamat.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c875260cb2fd",
+    "slug": "elouith",
+    "name": "Elouith",
+    "sector": "Traxis",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Search the top 3 cards of your deck for a card. Add it to your hand, and place the remaining cards on the bottom of your deck in any order.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Elouith",
+    "imageFile": "images/planets/elouith.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c50f253af82",
+    "slug": "erekiel",
+    "name": "Erekiel",
+    "sector": "Nepthis",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Forced Battle: Your opponent chooses: place up to 4 faith among units he controls, or do it at the beginning of the next deploy phase.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Erekiel",
+    "imageFile": "images/planets/erekiel.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87eb42bc621",
+    "slug": "erida",
+    "name": "Erida",
+    "sector": "Gardis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 0,
+    "text": "Battle: Sacrifice an army unit to draw 2 cards and gain 2 resources.",
+    "commitText": "Forced Commit: Handsize is set to 8 this round.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Erida",
+    "imageFile": "images/planets/erida.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5c5d1581ff",
+    "slug": "essio",
+    "name": "Essio",
+    "sector": "Sargos",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Increase cost to deploy Elite units at this planet by 2.\nBattle: Discard up to 2 cards, for each card discarded draw 2 cards or gain 2 resources.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Essio",
+    "imageFile": "images/planets/essio.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87fc1409e38",
+    "slug": "excellor",
+    "name": "Excellor",
+    "sector": "Gardis",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Switch the location of two army units of the same player.",
+    "commitText": "Commit: Place 1 faith on an army unit.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Excellor",
+    "imageFile": "images/planets/excellor.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5b258030b9",
+    "slug": "fenos",
+    "name": "Fenos",
+    "sector": "Sargos",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Army units cannot enter play at this planet during the combat phase.\nBattle: Deal 2 damage among up to two target units.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Fenos",
+    "imageFile": "images/planets/fenos.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87947daf23b",
+    "slug": "ferrin",
+    "name": "Ferrin",
+    "sector": "Traxis",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": false
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Rout a target non-warlord unit.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Ferrin",
+    "imageFile": "images/planets/ferrin.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c6858b8c698",
+    "slug": "forge-world-dagon",
+    "name": "Forge World Dagon",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Activity: Remove 1 damage from your warlord.\nBattle: Gain 2 Resources.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Forge_World_Dagon",
+    "imageFile": "images/planets/forge-world-dagon.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5a80f70148",
+    "slug": "fortress-world-garid",
+    "name": "Fortress World Garid",
+    "sector": "Sargos",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": false
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "While captured: the first shield card the owner plays each round gains 1 shield.\nBattle: Draw 3 cards. Then discard a card.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Fortress_World_Garid",
+    "imageFile": "images/planets/fortress-world-garid.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c47fc28984b",
+    "slug": "freezing-tower",
+    "name": "Freezing Tower",
+    "sector": "The Breach",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Move an army unit with a printed cost of 3 or lower you control to a target planet or rout a target army unit.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Freezing_Tower",
+    "imageFile": "images/planets/freezing-tower.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5fcd542266",
+    "slug": "frontier-world-egulth",
+    "name": "Frontier World Egulth",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Activity: Exhaust a target army unit.\nBattle: Put 1 Khymera token into play at each adjacent planet.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Frontier_World_Egulth",
+    "imageFile": "images/planets/frontier-world-egulth.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c88b5a8f8e0f",
+    "slug": "frontier-world-jaris",
+    "name": "Frontier World Jaris",
+    "sector": "Veros",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 0,
+    "text": "Battle: If you have fewer cards in hand than your opponent, draw 3 cards.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Frontier_World_Jaris",
+    "imageFile": "images/planets/frontier-world-jaris.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c4fd9b799e8",
+    "slug": "gareth-prime",
+    "name": "Gareth Prime",
+    "sector": "Nepthis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 1,
+    "text": "Forced Battle: Your opponent may move a target army unit you control to a planet of his choice.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Gareth_Prime",
+    "imageFile": "images/planets/gareth-prime.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c676f3c29d6",
+    "slug": "hangyz",
+    "name": "Hangyz",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Activity: Look at the top card of your deck, you may discard it.\nBattle: Give 1 command icon to an army unit.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Hangyz",
+    "imageFile": "images/planets/hangyz.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c59388b6d97",
+    "slug": "heletine",
+    "name": "Heletine",
+    "sector": "Sargos",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Look at the top 4 cards of your deck. Place up to 4 at the bottom in any order. Then, gain 1 resource.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Heletine",
+    "imageFile": "images/planets/heletine.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c467ac6b401",
+    "slug": "hells-theet",
+    "name": "Hell's Theet",
+    "sector": "The Breach",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: A target army unit gets +3 HP or place 5 faith among units you control.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Hell's_Theet",
+    "imageFile": "images/planets/hells-theet.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c62587f15f2",
+    "slug": "helvetis",
+    "name": "Helvetis",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Forced Activity: Flip a coin, on tails, each player deals 2 indirect damage among units he controls at this planet. (Once for both players.)",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Helvetis",
+    "imageFile": "images/planets/helvetis.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c4ec39e1f66",
+    "slug": "hissan-xi",
+    "name": "Hissan XI",
+    "sector": "Nepthis",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Forced Battle: Have your opponent target another planet in play, you must trigger the battle ability of that planet.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Hissan_XI",
+    "imageFile": "images/planets/hissan-xi.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c64353d563c",
+    "slug": "hostaryn-xxi",
+    "name": "Hostaryn XXI",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Activity: Flip a coin, for each player, on tails: gain 1 Resource, on heads: lose 1 Resource. \nBattle: Draw two cards.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Hostaryn_XXI",
+    "imageFile": "images/planets/hostaryn-xxi.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c581f55c4e2",
+    "slug": "ice-world-hydras-iv",
+    "name": "Ice World Hydras IV",
+    "sector": "Sargos",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Reveal the top card of your deck until you reveal a unit, you may deploy it at a planet reducing its cost by 1. Then shuffle your deck.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Ice_World_Hydras_IV",
+    "imageFile": "images/planets/ice-world-hydras-iv.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c45b9c61393",
+    "slug": "immortal-sorrows",
+    "name": "Immortal Sorrows",
+    "sector": "The Breach",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Your warlord gains Brutal or Armorbane.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Immortal_Sorrows",
+    "imageFile": "images/planets/immortal-sorrows.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87b7b5bbfd4",
+    "slug": "iridial",
+    "name": "Iridial",
+    "sector": "Traxis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 1,
+    "text": "Battle: Remove all damage from a target unit.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Iridial",
+    "imageFile": "images/planets/iridial.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c88ac416be56",
+    "slug": "ironforge",
+    "name": "Ironforge",
+    "sector": "Veros",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: You may move an army unit to your HQ. Then an army unit in your HQ gets +2 ATK and +2 HP until the end of the game.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Ironforge",
+    "imageFile": "images/planets/ironforge.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c8806798fc2b",
+    "slug": "jalayerid",
+    "name": "Jalayerid",
+    "sector": "Gardis",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": false
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Deal 1 damage to a target enemy unit at each adjacent planet and each enemy HQ.",
+    "commitText": "Commit: Deal 1 damage to a non-warlord unit at this planet.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Jalayerid",
+    "imageFile": "images/planets/jalayerid.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c88170c68234",
+    "slug": "jaricho",
+    "name": "Jaricho",
+    "sector": "Gardis",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Resolve a battle at another non-first planet where no battle is taking place. (Can only be triggered during the combat phase.)",
+    "commitText": "Forced Commit: Reveal a card from your hand.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Jaricho",
+    "imageFile": "images/planets/jaricho.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c576c6394ce",
+    "slug": "josoon",
+    "name": "Josoon",
+    "sector": "Sargos",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "While Captured: owner gains 1 resource each deploy phase.\nBattle: Exhaust a target army unit. Then move it to an adjacent planet.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Josoon",
+    "imageFile": "images/planets/josoon.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c889e5ed255e",
+    "slug": "kunarog-the-slave-market",
+    "name": "Kunarog The Slave Market",
+    "sector": "Veros",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": false
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Put 2 token units (of any kind) into play exhausted at a target planet.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Kunarog_The_Slave_Market",
+    "imageFile": "images/planets/kunarog-the-slave-market.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5635078239",
+    "slug": "langeran",
+    "name": "Langeran",
+    "sector": "Sargos",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Have a target army unit or support lose its textbox until the end of the next round.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Langeran",
+    "imageFile": "images/planets/langeran.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c888684eab4b",
+    "slug": "mangeras",
+    "name": "Mangeras",
+    "sector": "Veros",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Remove up to 4 damage among cards you control.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Mangeras",
+    "imageFile": "images/planets/mangeras.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c614731aff6",
+    "slug": "mordatyne",
+    "name": "Mordatyne",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Activity: Move a non-Elite army unit you control at this planet to an adjacent planet.\n Battle: Rout a target army unit.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Mordatyne",
+    "imageFile": "images/planets/mordatyne.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c882e96259ee",
+    "slug": "munos",
+    "name": "Munos",
+    "sector": "Gardis",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Return a target army unit and each attachment on it to its owner's hand. Then the unit's owner gains resources equal to the unit cost.",
+    "commitText": "Commit: Look at the top card of your deck, you may place it on the bottom of your deck.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Munos",
+    "imageFile": "images/planets/munos.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c883ee365c5e",
+    "slug": "navida-prime",
+    "name": "Navida Prime",
+    "sector": "Gardis",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Copy the Battle Ability of a planet in a victory display.",
+    "commitText": "Commit: Copy the Commit Ability of an adjacent planet.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Navida_Prime",
+    "imageFile": "images/planets/navida-prime.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c884384641a0",
+    "slug": "nectavus-xi",
+    "name": "Nectavus XI",
+    "sector": "Gardis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Resolve a command struggle at a planet. While resolving it, control of each unit at that planet is switched with your opponent.",
+    "commitText": "Commit: Remove 1 damage from an army unit at this planet.",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Nectavus_XI",
+    "imageFile": "images/planets/nectavus-xi.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c4d58e040b8",
+    "slug": "new-vulcan",
+    "name": "New Vulcan",
+    "sector": "Nepthis",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Forced Battle: Move your warlord to the last planet. Then exhaust it.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "New_Vulcan",
+    "imageFile": "images/planets/new-vulcan.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87852b70000",
+    "slug": "osus-iv",
+    "name": "Osus IV",
+    "sector": "Traxis",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Take 1 resource from your opponent.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Osus_IV",
+    "imageFile": "images/planets/osus-iv.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c440b38440a",
+    "slug": "petrified-desolations",
+    "name": "Petrified Desolations",
+    "sector": "The Breach",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": false
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Battle: Remove 1 damage from up to 3 units, or deal 1 damage to up to 2 units.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Petrified_Desolations",
+    "imageFile": "images/planets/petrified-desolations.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87257a0bdba",
+    "slug": "plannum",
+    "name": "Plannum",
+    "sector": "Traxis",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle Ability: Move a non-warlord unit you control to a planet of your choice.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Plannum",
+    "imageFile": "images/planets/plannum.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c60b1ea3166",
+    "slug": "quarantined-world-arkos",
+    "name": "Quarantined World Arkos",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": false
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Activity: If you control no unit at this planet, draw a card.\nBattle: Target army unit gains +1 ATK and HP.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Quarantined_World_Arkos",
+    "imageFile": "images/planets/quarantined-world-arkos.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c5547aca59a",
+    "slug": "radex",
+    "name": "Radex",
+    "sector": "Sargos",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 0,
+    "text": "Battle: Exhaust a target non-Elite army unit to have it gain a keyword among Mobile, Flying, Armorbane, Sweep (3) or Retaliate (4).",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "for-the-enclaves",
+    "legacyCode": "Radex",
+    "imageFile": "images/planets/radex.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c4c9d087d1c",
+    "slug": "selphini-vii",
+    "name": "Selphini VII",
+    "sector": "Nepthis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Forced Battle: Your opponent may move a damage from a unit to another, then remove another damage.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Selphini_VII",
+    "imageFile": "images/planets/selphini-vii.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87783bd6720",
+    "slug": "tarrus",
+    "name": "Tarrus",
+    "sector": "Traxis",
+    "icons": {
+      "material": true,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: If you control fewer units than your opponent, gain 3 resources or draw 3 cards.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Tarrus",
+    "imageFile": "images/planets/tarrus.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c437ccd0f58",
+    "slug": "the-frozen-heart",
+    "name": "The Frozen Heart",
+    "sector": "The Breach",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 1,
+    "text": "Battle: Trigger the battle ability of a planet in your or your opponent's victory display.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "The_Frozen_Heart",
+    "imageFile": "images/planets/the-frozen-heart.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c42984bea0d",
+    "slug": "tool-of-abolition",
+    "name": "Tool of Abolition",
+    "sector": "The Breach",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Deal 2 damage to an army unit and exhaust it or remove 2 damage from a unit and ready it.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Tool_of_Abolition",
+    "imageFile": "images/planets/tool-of-abolition.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c885a492b053",
+    "slug": "vargus",
+    "name": "Vargus",
+    "sector": "Gardis",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": false
+    },
+    "resources": 0,
+    "cards": 2,
+    "text": "Battle: Move 1 damage from a unit to another. If that other unit is destroyed as a result of this effect, gain 1 resource.",
+    "commitText": "Commit: Gain 1 resource (or 2 if your warlord is bloodied).",
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Vargus",
+    "imageFile": "images/planets/vargus.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c417610d214",
+    "slug": "wounded-scream",
+    "name": "Wounded Scream",
+    "sector": "The Breach",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Gain 2 resources and draw 1 card. Then you may have this card's textbox be considered blank.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "the-shadow-in-the-warp",
+    "legacyCode": "Wounded_Scream",
+    "imageFile": "images/planets/wounded-scream.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c887b7564640",
+    "slug": "xenos-world-tallin",
+    "name": "Xenos World Tallin",
+    "sector": "Veros",
+    "icons": {
+      "material": false,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 1,
+    "text": "Battle: Target a planet. Your opponent must move an army unit he controls to that planet. Then you may move an army unit you control to that planet.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Xenos_World_Tallin",
+    "imageFile": "images/planets/xenos-world-tallin.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c4b768c6e63",
+    "slug": "xorlom",
+    "name": "Xorlom",
+    "sector": "Nepthis",
+    "icons": {
+      "material": false,
+      "technology": false,
+      "strongpoint": true
+    },
+    "resources": 2,
+    "cards": 0,
+    "text": "Forced Battle: Rout an army unit you control.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "herald-of-the-plague-god",
+    "legacyCode": "Xorlom",
+    "imageFile": "images/planets/xorlom.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c87ab27099ee",
+    "slug": "yvarn",
+    "name": "Y'varn",
+    "sector": "Traxis",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 1,
+    "cards": 0,
+    "text": "Battle: Each player puts a unit into play from his hand at his HQ.",
+    "commitText": null,
+    "cycle": "core-set",
+    "pack": "core-set",
+    "legacyCode": "Y'varn",
+    "imageFile": "images/planets/yvarn.jpg"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c6394b3de53",
+    "slug": "zadruk-prime",
+    "name": "Zadruk Prime",
+    "sector": "Monn-Rai",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 1,
+    "text": "Activity: Rally 6 a unit, deploy it at this planet, reducing its cost by 1.\nBattle: Remove up to 3 damage among cards.",
+    "commitText": null,
+    "cycle": "bloodied-path-cycle",
+    "pack": "last-stand",
+    "legacyCode": "Zadruk_Prime",
+    "imageFile": "images/planets/zadruk-prime.jpg"
+  },
+  {
+    "id": "01a22c00-50d0-76af-8351-c8864cdb04bf",
+    "slug": "zarvoss-foundry",
+    "name": "Zarvoss Foundry",
+    "sector": "Veros",
+    "icons": {
+      "material": true,
+      "technology": true,
+      "strongpoint": true
+    },
+    "resources": 0,
+    "cards": 1,
+    "text": "Battle: Rally 8 a support or attachment card, put it into play at your HQ or attached to an eligible target.",
+    "commitText": null,
+    "cycle": "confrontation-cycle",
+    "pack": null,
+    "legacyCode": "Zarvoss_Foundry",
+    "imageFile": "images/planets/zarvoss-foundry.jpg"
+  }
+]

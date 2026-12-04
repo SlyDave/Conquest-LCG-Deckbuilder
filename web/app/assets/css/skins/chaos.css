@@ -1,0 +1,459 @@
+/*
+ * Chaos skin (Black Legion): everything here applies only under html[data-skin='chaos'].
+ * Black iron edged in brass, blood-crimson pinstripes, spiked rules and band edges, barbed
+ * corner brackets, the eight-pointed star in the dividers, warp-light haze, and screens that
+ * stare back and tear now and then.
+ *
+ * Readability rules: body text, card text, stats, tables and forms keep the site's body font
+ * and colours. Only headings (.stencil) and the wordmark use the display font, Metal Mania
+ * (SIL OFL 1.1, @fontsource/metal-mania), written as a literal font-family so @nuxt/fonts
+ * emits the @font-face. Motion is decoration only plus a rare, brief warp tear on screens
+ * marked data-flicker=true, all of it off under prefers-reduced-motion.
+ *
+ * Layering: restyles of shared recipes sit in @layer components; rules that must beat Nuxt UI
+ * utilities or the unlayered h1-h3 font rule are unlayered.
+ */
+
+html[data-skin='chaos'] {
+  --chs-brass: var(--color-ultramarine-300);
+  --chs-brass-dark: var(--color-ultramarine-600);
+  --chs-blood: var(--color-gilt-500);
+  --chs-iron: #0b0707;
+  --chs-hammered: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='3' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .01 0 0 0 0 .01 0 0 -2.2 0 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23h)' opacity='.55'/%3E%3C/svg%3E");
+  --chs-warp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='turbulence' baseFrequency='.004 .012' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .08 0 0 0 0 .3 1.5 0 0 0 -.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --chs-spikes-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M0 12V10H7L9 0L11 10H18V12Z'/%3E%3C/svg%3E");
+  --chs-spikes-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14'%3E%3Cpath d='M0 0H20V4H12L10 14L8 4H0Z'/%3E%3C/svg%3E");
+  --chs-corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cg %3E%3Cpath d='M0 0H18L13.5 3H3V13.5L0 18Z' fill='%23c9a040' stroke='%231a1206' stroke-width='.8'/%3E%3Cpath d='M3.5 3.5L12 8.2 8.2 12Z' fill='%238f0002' stroke='%231a1206' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+  --chs-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cg transform='translate(18 0) scale(-1 1)'%3E%3Cpath d='M0 0H18L13.5 3H3V13.5L0 18Z' fill='%23c9a040' stroke='%231a1206' stroke-width='.8'/%3E%3Cpath d='M3.5 3.5L12 8.2 8.2 12Z' fill='%238f0002' stroke='%231a1206' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+  --chs-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cg transform='translate(0 18) scale(1 -1)'%3E%3Cpath d='M0 0H18L13.5 3H3V13.5L0 18Z' fill='%23c9a040' stroke='%231a1206' stroke-width='.8'/%3E%3Cpath d='M3.5 3.5L12 8.2 8.2 12Z' fill='%238f0002' stroke='%231a1206' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+  --chs-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cg transform='translate(18 18) scale(-1 -1)'%3E%3Cpath d='M0 0H18L13.5 3H3V13.5L0 18Z' fill='%23c9a040' stroke='%231a1206' stroke-width='.8'/%3E%3Cpath d='M3.5 3.5L12 8.2 8.2 12Z' fill='%238f0002' stroke='%231a1206' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@layer components {
+  /* Page: hammered black iron under a blood-and-warp haze. */
+  html[data-skin='chaos'] .page-texture {
+    background-image:
+      radial-gradient(120% 60% at 50% -10%, rgb(201 160 64 / 0.06), transparent 60%),
+      radial-gradient(90% 70% at 50% 115%, rgb(200 38 30 / 0.16), transparent 60%), var(--chs-warp),
+      var(--chs-hammered), var(--tex-noise);
+  }
+  html[data-skin='chaos']:not(.dark) .page-texture {
+    background-image:
+      radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / 0.4), transparent 60%),
+      radial-gradient(100% 80% at 50% 120%, var(--haze), transparent 60%), var(--tex-noise);
+  }
+
+  /* Plates: blackened iron, a faint ember glow at the foot. */
+  html[data-skin='chaos'] .metal-texture {
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 30%),
+      radial-gradient(90% 50% at 50% 110%, rgb(200 38 30 / 0.12), transparent 70%),
+      var(--chs-hammered), var(--tex-scratches), var(--tex-noise);
+  }
+  html[data-skin='chaos']:not(.dark) .metal-texture {
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.5), transparent 45%, rgb(143 0 2 / 0.05)),
+      var(--tex-noise);
+  }
+  /* Brass edge with a blood pinstripe inside it. */
+  html[data-skin='chaos'] .plate {
+    border: 2px solid var(--chs-brass-dark);
+    border-radius: 2px;
+    box-shadow:
+      inset 0 0 0 1px #000,
+      inset 0 0 0 3px color-mix(in srgb, var(--chs-blood) 55%, transparent),
+      inset 0 1px 0 4px rgb(0 0 0 / 0.35),
+      0 0 0 1px #000,
+      0 12px 26px -12px var(--plate-shadow);
+  }
+  html[data-skin='chaos']:not(.dark) .plate {
+    border-color: var(--color-ultramarine-500);
+    box-shadow:
+      inset 0 0 0 2px color-mix(in srgb, var(--chs-blood) 45%, transparent),
+      inset 0 1px 0 3px var(--plate-highlight),
+      0 1px 0 rgb(60 20 10 / 0.3),
+      0 8px 18px -12px var(--plate-shadow);
+  }
+
+  /* Rivets become barbed brass corner brackets. */
+  html[data-skin='chaos'] .rivets::after {
+    inset: 3px;
+    background:
+      var(--chs-corner-tl) left top / 18px 18px no-repeat,
+      var(--chs-corner-tr) right top / 18px 18px no-repeat,
+      var(--chs-corner-bl) left bottom / 18px 18px no-repeat,
+      var(--chs-corner-br) right bottom / 18px 18px no-repeat;
+  }
+
+  /* Rules: a brass bar crowned with a row of spikes, fading out at the ends. */
+  html[data-skin='chaos'] .gilt-rule {
+    height: 12px;
+    box-shadow: none;
+    background: linear-gradient(
+      180deg,
+      var(--color-ultramarine-200),
+      var(--chs-brass) 50%,
+      var(--chs-brass-dark)
+    );
+    -webkit-mask-image:
+      var(--chs-spikes-up), linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image:
+      var(--chs-spikes-up), linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-size:
+      18px 12px,
+      100% 100%;
+    mask-size:
+      18px 12px,
+      100% 100%;
+    -webkit-mask-repeat: repeat-x, no-repeat;
+    mask-repeat: repeat-x, no-repeat;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  /* Divider pips become blood-red spikes. */
+  html[data-skin='chaos'] .divider-pip {
+    width: 0.4rem;
+    height: 0.95rem;
+    rotate: none;
+    opacity: 1;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: linear-gradient(90deg, var(--color-gilt-400), var(--color-gilt-700));
+  }
+
+  /* Band edges: brass trim with spikes hanging below the header and hero, a row of spikes
+     rising over the footer. */
+  html[data-skin='chaos'] .gilt-edge-b {
+    border-bottom: 3px solid var(--chs-brass-dark);
+  }
+  html[data-skin='chaos'] .gilt-edge-b::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -15px;
+    height: 14px;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--chs-brass), var(--chs-brass-dark));
+    -webkit-mask: var(--chs-spikes-down) 0 0 / 20px 14px repeat-x;
+    mask: var(--chs-spikes-down) 0 0 / 20px 14px repeat-x;
+    filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.7));
+  }
+  /* Bands that clip their overflow (the heroes): the spikes rise from inside the bottom edge. */
+  html[data-skin='chaos'] .gilt-edge-b.overflow-hidden::after {
+    bottom: 0;
+    scale: 1 -1;
+  }
+  html[data-skin='chaos'] .gilt-edge-t {
+    position: relative;
+    border-top: 3px solid var(--chs-brass-dark);
+  }
+  html[data-skin='chaos'] .gilt-edge-t::before {
+    content: '';
+    position: absolute;
+    inset: -15px 0 auto;
+    height: 12px;
+    pointer-events: none;
+    background: linear-gradient(0deg, var(--chs-brass-dark), var(--chs-brass));
+    -webkit-mask: var(--chs-spikes-up) 0 0 / 18px 12px repeat-x;
+    mask: var(--chs-spikes-up) 0 0 / 18px 12px repeat-x;
+  }
+
+  /* Wordmark paint. */
+  .chs-wordmark__letter,
+  .chs-wordmark__sub text {
+    font-family: 'Metal Mania', 'Black Ops One', sans-serif;
+    paint-order: stroke fill;
+    stroke: #070404;
+    stroke-linejoin: miter;
+  }
+  .chs-wordmark__letter {
+    stroke-width: 6px;
+  }
+  .chs-wordmark__letters {
+    filter: drop-shadow(0 0 6px rgb(200 38 30 / 0.55));
+  }
+  .chs-wordmark__sub text {
+    stroke-width: 0;
+    fill: var(--color-gilt-400);
+  }
+  .chs-wordmark {
+    filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.5)) drop-shadow(0 6px 10px rgb(0 0 0 / 0.5));
+  }
+
+  /* Screens: smoked glass in a brass frame, blood-red readout (warp-pink for cyan). */
+  html[data-skin='chaos'] .cogitator {
+    --cog-fg: #ff7a66;
+    --cog-glow: rgb(255 70 50 / 0.45);
+    --cog-bg: #0e0404;
+    border: 2px solid var(--chs-brass-dark);
+    border-radius: 2px;
+    background:
+      radial-gradient(
+        120% 90% at 50% 40%,
+        color-mix(in srgb, var(--cog-fg) 8%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(70% 60% at 100% 100%, rgb(216 96 183 / 0.12), transparent 70%), var(--cog-bg);
+    box-shadow:
+      inset 0 0 0 1px #000,
+      inset 0 0 0 3px rgb(143 0 2 / 0.5),
+      inset 0 0 28px rgb(0 0 0 / 0.9),
+      0 0 0 1px #000,
+      0 3px 0 rgb(0 0 0 / 0.5);
+  }
+  html[data-skin='chaos'] .cogitator[data-tone='cyan'] {
+    --cog-fg: #ff9be3;
+    --cog-glow: rgb(255 122 217 / 0.45);
+    --cog-bg: #10030d;
+  }
+  /* Scanlines warped into slow ripples. */
+  html[data-skin='chaos'] .cogitator::after {
+    background:
+      repeating-linear-gradient(180deg, rgb(0 0 0 / 0.26) 0 1px, transparent 1px 3px),
+      repeating-radial-gradient(
+        140% 60% at 30% 120%,
+        transparent 0 22px,
+        rgb(255 60 60 / 0.035) 22px 24px
+      );
+  }
+  html[data-skin='chaos'] .cogitator__screen {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 0.4rem;
+  }
+  html[data-skin='chaos'] .cogitator__screen > p:first-child {
+    padding-inline-end: 2.2rem;
+  }
+
+  /* Warp screen furniture (ScreenOverlay part). */
+  .chs-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .chs-screen__corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.8));
+  }
+  .chs-screen__corner--tl {
+    left: 0;
+    top: 0;
+  }
+  .chs-screen__corner--tr {
+    right: 0;
+    top: 0;
+    scale: -1 1;
+  }
+  .chs-screen__corner--bl {
+    left: 0;
+    bottom: 0;
+    scale: 1 -1;
+  }
+  .chs-screen__corner--br {
+    right: 0;
+    bottom: 0;
+    scale: -1 -1;
+  }
+  .chs-screen__brass {
+    fill: var(--color-ultramarine-400, #aa852b);
+    stroke: #140c04;
+    stroke-width: 1;
+  }
+  .chs-screen__barb {
+    fill: var(--color-gilt-600, #ab1511);
+    stroke: #140c04;
+    stroke-width: 0.8;
+  }
+  .chs-screen__eye {
+    position: absolute;
+    top: 8px;
+    right: 22px;
+    width: 28px;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 5px var(--cog-glow));
+  }
+  .chs-screen__lashes {
+    stroke: var(--cog-fg);
+    stroke-opacity: 0.7;
+    stroke-width: 1.6;
+  }
+  .chs-screen__eye-white {
+    fill: #1d0606;
+  }
+  .chs-screen__iris {
+    fill: var(--cog-fg);
+  }
+  .chs-screen__pupil {
+    fill: #050101;
+  }
+  .chs-screen__eye-rim {
+    fill: none;
+    stroke: #050101;
+    stroke-width: 1.4;
+  }
+  .chs-screen__runes {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 4px;
+    height: 8px;
+    width: calc(100% - 48px);
+    stroke: var(--cog-fg);
+    stroke-opacity: 0.28;
+    stroke-width: 1.4;
+  }
+  .chs-screen__tear {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 40%;
+    height: 14%;
+    opacity: 0;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgb(255 122 217 / 0.3) 35%,
+      rgb(200 38 30 / 0.35) 65%,
+      transparent
+    );
+    mix-blend-mode: screen;
+    clip-path: polygon(
+      0 40%,
+      18% 10%,
+      37% 55%,
+      58% 0,
+      79% 60%,
+      100% 20%,
+      100% 80%,
+      72% 100%,
+      44% 60%,
+      22% 95%,
+      0 70%
+    );
+  }
+
+  /* Loader colours. */
+  .chs-loader__star {
+    color: var(--color-ultramarine-300, #c9a040);
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.9));
+  }
+  .chs-loader__glow {
+    background: radial-gradient(
+      circle,
+      var(--color-gilt-400, #e77162),
+      rgb(200 38 30 / 0.5) 45%,
+      transparent 70%
+    );
+  }
+}
+
+/* Headings: spiked, heavy-metal blackletter. Body text is untouched. Unlayered, because
+   theme.css sets the display font on h1-h3 outside any layer. */
+html[data-skin='chaos'] .stencil {
+  font-family: 'Metal Mania', 'Black Ops One', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 2px 0 rgb(0 0 0 / 0.9),
+    0 0 10px rgb(200 38 30 / 0.4);
+}
+html[data-skin='chaos']:not(.dark) .stencil {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+}
+/* Badges and buttons set inside a heading stay in the body font: the display face is too
+   ornate to read at badge size. */
+html[data-skin='chaos'] .stencil [data-slot='base'] {
+  font-family: var(--font-sans);
+  text-shadow: none;
+}
+
+/* Buttons: hard-edged, brass-framed iron. Unlayered to beat Nuxt UI. */
+html[data-skin='chaos'] .skin-btn {
+  border-radius: 1px;
+}
+html[data-skin='chaos'] .skin-btn.bevel {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--chs-brass) 70%, transparent),
+    inset 0 1px 0 1px rgb(255 255 255 / 0.18),
+    inset 0 -3px 0 rgb(0 0 0 / 0.35),
+    0 0 0 1px #000,
+    0 3px 6px -2px rgb(0 0 0 / 0.6);
+}
+html[data-skin='chaos'] .skin-btn.bevel:not(.metal-texture) {
+  background-image:
+    linear-gradient(135deg, var(--chs-brass) 0 5px, transparent 5px),
+    linear-gradient(315deg, var(--chs-brass) 0 5px, transparent 5px);
+}
+html[data-skin='chaos'] .skin-btn.bevel:active:not(:disabled) {
+  translate: 0 1px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--chs-brass) 70%, transparent),
+    inset 0 2px 4px rgb(0 0 0 / 0.5);
+}
+
+/* Warp tears: rare and brief, only on screens that flicker and only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='chaos'] .cogitator[data-flicker='true'] .cogitator__screen {
+    animation: chs-warp 11s steps(1, end) infinite;
+  }
+  html[data-skin='chaos'] .chs-screen__tear {
+    animation: chs-tear 11s linear infinite;
+  }
+}
+
+@keyframes chs-warp {
+  0%,
+  90% {
+    transform: none;
+    text-shadow: 0 0 6px var(--cog-glow);
+    filter: none;
+  }
+  90.6% {
+    transform: skewX(-6deg) translateX(2px);
+    text-shadow:
+      2px 0 0 rgb(255 122 217 / 0.8),
+      -2px 0 0 rgb(200 38 30 / 0.8);
+  }
+  91.2% {
+    transform: translateX(-3px);
+    filter: hue-rotate(-40deg) saturate(1.6);
+  }
+  91.8% {
+    transform: none;
+    filter: brightness(1.5);
+    text-shadow:
+      -1px 0 0 rgb(255 122 217 / 0.7),
+      1px 0 0 rgb(200 38 30 / 0.7);
+  }
+  92.4%,
+  100% {
+    transform: none;
+    text-shadow: 0 0 6px var(--cog-glow);
+    filter: none;
+  }
+}
+
+@keyframes chs-tear {
+  0%,
+  89.8% {
+    top: 40%;
+    opacity: 0;
+  }
+  90.2% {
+    top: 18%;
+    opacity: 1;
+  }
+  91.2% {
+    top: 62%;
+    opacity: 0.8;
+  }
+  92.4%,
+  100% {
+    top: 40%;
+    opacity: 0;
+  }
+}

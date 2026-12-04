@@ -1,0 +1,503 @@
+/*
+ * Ork kustom skin: everything here applies only under html[data-skin='ork'] (the six clan
+ * themes). Kustom scrap: mismatched, bolted, rust-streaked plates, black-and-white checks,
+ * dags (zig-zag teeth), hazard stripes, crude welds, cracked screens that glitch now and then.
+ *
+ * Readability rules: body text, card text, stats, tables and forms keep the site's body font
+ * and colours. Only headings (.stencil) and the wordmark use the Ork display font, Rubik Dirt
+ * (SIL OFL 1.1, @fontsource/rubik-dirt). Write it as a literal font-family (not via a custom
+ * property) so @nuxt/fonts sees it and emits the @font-face. Motion is
+ * limited to decorative chrome and a rare, brief glitch on screens marked data-flicker=true,
+ * all of it off under prefers-reduced-motion.
+ *
+ * Layering: rules that restyle shared recipes (.plate, .metal-texture, .gilt-rule, ...) sit in
+ * @layer components like the recipes; rules that must beat Nuxt UI utility classes (buttons,
+ * the screen animation) are unlayered.
+ */
+
+html[data-skin='ork'] {
+  --ork-rust: #8a4520;
+  --ork-rust-dark: #3f1c0a;
+  --ork-bolt-light: #e2dac4;
+  --ork-bolt-dark: #241e16;
+  --ork-weld: #cfc3a6;
+  --ork-check-a: #121210;
+  --ork-check-b: #ecebe4;
+  --ork-hazard-a: var(--color-gilt-400);
+  --ork-hazard-b: #121210;
+  --ork-tex-rust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .26 0 0 0 0 .1 1.5 0 0 0 -.74'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+  --ork-tex-seams: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240'%3E%3Cpath d='M0 .5H360M.5 0V240M180 120.5H360M180.5 120V240' stroke='%23000' stroke-opacity='.45' fill='none'/%3E%3Cpath d='M0 1.5H360M1.5 0V240M180 121.5H360M181.5 120V240' stroke='%23fff' stroke-opacity='.05' fill='none'/%3E%3Cg fill='%23fff' fill-opacity='.07'%3E%3Ccircle cx='12' cy='7' r='2'/%3E%3Ccircle cx='60' cy='7' r='2'/%3E%3Ccircle cx='108' cy='7' r='2'/%3E%3Ccircle cx='156' cy='7' r='2'/%3E%3Ccircle cx='204' cy='7' r='2'/%3E%3Ccircle cx='252' cy='7' r='2'/%3E%3Ccircle cx='300' cy='7' r='2'/%3E%3Ccircle cx='348' cy='7' r='2'/%3E%3Ccircle cx='7' cy='40' r='2'/%3E%3Ccircle cx='7' cy='100' r='2'/%3E%3Ccircle cx='7' cy='160' r='2'/%3E%3Ccircle cx='7' cy='220' r='2'/%3E%3Ccircle cx='187' cy='150' r='2'/%3E%3Ccircle cx='187' cy='200' r='2'/%3E%3Ccircle cx='230' cy='127' r='2'/%3E%3Ccircle cx='290' cy='127' r='2'/%3E%3Ccircle cx='340' cy='127' r='2'/%3E%3C/g%3E%3Cg fill='%23000' fill-opacity='.4'%3E%3Ccircle cx='12.6' cy='7.8' r='2'/%3E%3Ccircle cx='60.6' cy='7.8' r='2'/%3E%3Ccircle cx='108.6' cy='7.8' r='2'/%3E%3Ccircle cx='156.6' cy='7.8' r='2'/%3E%3Ccircle cx='204.6' cy='7.8' r='2'/%3E%3Ccircle cx='252.6' cy='7.8' r='2'/%3E%3Ccircle cx='300.6' cy='7.8' r='2'/%3E%3Ccircle cx='348.6' cy='7.8' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --ork-tex-dents:
+    radial-gradient(
+      60px 34px at 18% 30%,
+      rgb(255 255 255 / 0.05),
+      rgb(0 0 0 / 0.12) 70%,
+      transparent 72%
+    ),
+    radial-gradient(44px 28px at 78% 70%, rgb(0 0 0 / 0.14), transparent 70%),
+    radial-gradient(30px 22px at 62% 18%, rgb(255 255 255 / 0.04), transparent 70%);
+  --ork-checks: conic-gradient(
+      var(--ork-check-a) 25%,
+      var(--ork-check-b) 0 50%,
+      var(--ork-check-a) 0 75%,
+      var(--ork-check-b) 0
+    )
+    0 0 / 10px 10px;
+  --ork-hazard: repeating-linear-gradient(
+    -45deg,
+    var(--ork-hazard-a) 0 9px,
+    var(--ork-hazard-b) 9px 18px
+  );
+}
+
+/* Clan tweaks to the heraldry: Bad Moons check in yellow, Deathskulls in lucky blue,
+   Snakebites in bone and leather, Blood Axes in drab camo. */
+html[data-theme='bad-moons'] {
+  --ork-check-b: var(--color-ultramarine-300);
+}
+html[data-theme='deathskulls'] {
+  --ork-check-b: var(--color-ultramarine-300);
+  --ork-hazard-a: var(--color-ultramarine-400);
+}
+html[data-theme='snakebites'] {
+  --ork-check-a: #4a2a14;
+  --ork-check-b: var(--color-gilt-200);
+}
+html[data-theme='blood-axes'] {
+  --ork-check-a: #2f3320;
+  --ork-check-b: var(--color-ultramarine-300);
+}
+
+@layer components {
+  /* Page: rust-streaked scrap plating, riveted seams, grime. */
+  html[data-skin='ork'] .page-texture {
+    background-image:
+      radial-gradient(120% 70% at 50% -10%, rgb(200 150 90 / 0.06), transparent 60%),
+      radial-gradient(100% 80% at 50% 120%, var(--haze), transparent 60%), var(--ork-tex-rust),
+      var(--ork-tex-seams), var(--tex-noise);
+  }
+  html[data-skin='ork']:not(.dark) .page-texture {
+    background-image:
+      radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / 0.35), transparent 60%),
+      var(--ork-tex-rust), var(--tex-noise);
+  }
+
+  /* Plates: dented, rust-blotched scrap with a heavy, uneven edge. */
+  html[data-skin='ork'] .metal-texture {
+    background-image:
+      var(--ork-tex-dents), var(--ork-tex-rust), var(--tex-scratches),
+      linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%, rgb(0 0 0 / 0.25)),
+      var(--tex-noise);
+  }
+  html[data-skin='ork']:not(.dark) .metal-texture {
+    background-image:
+      var(--ork-tex-dents), var(--ork-tex-rust),
+      linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 45%, rgb(120 70 30 / 0.1)),
+      var(--tex-noise);
+  }
+  html[data-skin='ork'] .plate {
+    border: 2px solid color-mix(in srgb, var(--plate-edge) 55%, var(--ork-rust-dark));
+    border-radius: 3px 7px 2px 6px / 6px 2px 7px 3px;
+    box-shadow:
+      inset 0 1px 0 var(--plate-highlight),
+      inset 0 0 0 1px rgb(0 0 0 / 0.45),
+      inset 0 -3px 0 rgb(0 0 0 / 0.25),
+      0 2px 0 rgb(0 0 0 / 0.7),
+      0 12px 24px -12px var(--plate-shadow);
+  }
+  html[data-skin='ork']:not(.dark) .plate {
+    border-color: color-mix(in srgb, var(--plate-edge) 60%, var(--ork-rust));
+    box-shadow:
+      inset 0 1px 0 var(--plate-highlight),
+      inset 0 -3px 0 rgb(90 50 20 / 0.12),
+      0 2px 0 rgb(70 40 15 / 0.35),
+      0 8px 18px -12px var(--plate-shadow);
+  }
+
+  /* Rivets: bigger domed bolts in a row along the top and bottom edges. */
+  html[data-skin='ork'] .rivets::after {
+    inset: 4px;
+    --rivet: radial-gradient(
+      circle at 50% 50%,
+      var(--ork-bolt-light) 0 1px,
+      color-mix(in srgb, var(--ork-bolt-light) 40%, var(--ork-bolt-dark)) 1.8px 2.8px,
+      var(--ork-bolt-dark) 3.2px 3.8px,
+      transparent 4.2px
+    );
+    background:
+      var(--rivet) left top / 44px 9px space no-repeat,
+      var(--rivet) left bottom / 44px 9px space no-repeat;
+  }
+
+  /* Rules become dags: a bar with zig-zag teeth hanging off it, in the trim colour. */
+  html[data-skin='ork'] .gilt-rule {
+    height: 9px;
+    box-shadow: none;
+    background:
+      linear-gradient(var(--rule), var(--rule)) top / 100% 3px no-repeat,
+      linear-gradient(135deg, var(--rule) 25%, transparent 25%) -6px 3px / 12px 12px repeat-x,
+      linear-gradient(225deg, var(--rule) 25%, transparent 25%) -6px 3px / 12px 12px repeat-x;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.6));
+  }
+  /* Divider pips become bolts. */
+  html[data-skin='ork'] .divider-pip {
+    width: 0.55rem;
+    height: 0.55rem;
+    rotate: none;
+    opacity: 1;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 40% 35%,
+      var(--ork-bolt-light) 0 1px,
+      color-mix(in srgb, var(--ork-bolt-light) 40%, var(--ork-bolt-dark)) 2px 3px,
+      var(--ork-bolt-dark) 3.5px
+    );
+  }
+
+  /* Band edges: checks under the header and hero bands, hazard stripes over the footer. */
+  html[data-skin='ork'] .gilt-edge-b {
+    border-bottom: 0;
+  }
+  html[data-skin='ork'] .gilt-edge-b::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 10px;
+    pointer-events: none;
+    background: var(--ork-checks);
+    box-shadow:
+      0 -2px 0 rgb(0 0 0 / 0.85),
+      0 3px 6px rgb(0 0 0 / 0.5);
+  }
+  html[data-skin='ork'] .gilt-edge-t {
+    position: relative;
+    border-top: 0;
+    padding-top: 8px;
+  }
+  html[data-skin='ork'] .gilt-edge-t::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8px;
+    pointer-events: none;
+    background: var(--ork-hazard);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.8);
+  }
+
+  /* Wordmark paint. Letters: black outline under bone or trim paint. */
+  .ork-wordmark__letter,
+  .ork-wordmark__sub text {
+    font-family: 'Rubik Dirt', 'Black Ops One', sans-serif;
+    paint-order: stroke fill;
+    stroke: #0b0a09;
+    stroke-linejoin: round;
+  }
+  .ork-wordmark__letter {
+    stroke-width: 9px;
+    fill: #ece6d2;
+  }
+  .ork-wordmark__letter--trim {
+    fill: var(--color-gilt-300);
+  }
+  .ork-wordmark__sub text {
+    stroke-width: 0;
+    fill: var(--color-gilt-300);
+  }
+  .ork-wordmark {
+    filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.55)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.45));
+  }
+
+  /* Screens: grimy kustom glass in a riveted scrap bezel, toxic phosphor. */
+  html[data-skin='ork'] .cogitator {
+    --cog-fg: #b9e350;
+    --cog-glow: rgb(185 227 80 / 0.45);
+    --cog-bg: #0a0f04;
+    border: 3px solid #3b2a1b;
+    border-radius: 5px 11px 4px 12px / 11px 4px 12px 5px;
+    background:
+      radial-gradient(
+        120% 90% at 50% 40%,
+        color-mix(in srgb, var(--cog-fg) 10%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(80% 60% at 85% 100%, rgb(120 70 20 / 0.18), transparent 70%), var(--cog-bg);
+    box-shadow:
+      inset 0 0 0 2px #0a0806,
+      inset 0 0 28px rgb(0 0 0 / 0.95),
+      0 0 0 1px #000,
+      0 3px 0 rgb(0 0 0 / 0.6);
+  }
+  html[data-skin='ork'] .cogitator[data-tone='cyan'] {
+    --cog-fg: #ffb648;
+    --cog-glow: rgb(255 182 72 / 0.45);
+    --cog-bg: #120a02;
+  }
+  /* Bezel bolts in the four corners. */
+  html[data-skin='ork'] .cogitator::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    z-index: 3;
+    pointer-events: none;
+    --bolt: radial-gradient(
+      circle at 40% 35%,
+      #d8cfb6 0 1px,
+      #6e6656 1.8px 2.6px,
+      #1b1712 3px 3.4px,
+      transparent 3.8px
+    );
+    background:
+      var(--bolt) left top / 8px 8px no-repeat,
+      var(--bolt) right top / 8px 8px no-repeat,
+      var(--bolt) left bottom / 8px 8px no-repeat,
+      var(--bolt) right bottom / 8px 8px no-repeat;
+  }
+  html[data-skin='ork'] .cogitator__screen {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Screen damage (ScreenOverlay part). */
+  .ork-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ork-screen__crack {
+    position: absolute;
+  }
+  .ork-screen__crack--main {
+    top: 0;
+    right: 0;
+    width: min(220px, 65%);
+    height: auto;
+  }
+  /* Variant 1: hit low on the right; variant 2: hit high on the left. */
+  .ork-screen[data-variant='1'] .ork-screen__crack--main {
+    top: auto;
+    bottom: 0;
+    scale: 1 -1;
+  }
+  .ork-screen[data-variant='2'] .ork-screen__crack--main {
+    right: auto;
+    left: 0;
+    scale: -1 1;
+    width: min(180px, 55%);
+  }
+  .ork-screen[data-variant='2'] .ork-screen__crack--chip {
+    left: auto;
+    right: 0;
+    scale: -1 1;
+  }
+  .ork-screen__crack--chip {
+    left: 0;
+    bottom: 0;
+    width: 46px;
+    height: auto;
+  }
+  .ork-screen__crack-line {
+    stroke: rgb(235 255 220 / 0.38);
+    stroke-width: 0.9;
+  }
+  .ork-screen__crack-shadow {
+    stroke: rgb(0 0 0 / 0.65);
+    stroke-width: 1.1;
+  }
+  .ork-screen__impact {
+    fill: rgb(235 255 220 / 0.22);
+    stroke: rgb(235 255 220 / 0.4);
+    stroke-width: 0.6;
+  }
+  .ork-screen__tape {
+    position: absolute;
+    left: -16px;
+    top: 4px;
+    width: 52px;
+    height: 13px;
+    rotate: -40deg;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 4px),
+      linear-gradient(180deg, rgb(196 182 140 / 0.92), rgb(160 144 104 / 0.92));
+    clip-path: polygon(0 10%, 4% 0, 96% 8%, 100% 0, 98% 100%, 92% 88%, 6% 100%, 2% 86%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  }
+  .ork-screen__bar {
+    position: absolute;
+    inset: -20% 0 auto;
+    height: 18%;
+    opacity: 0;
+    background:
+      repeating-linear-gradient(180deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 3px),
+      linear-gradient(
+        180deg,
+        transparent,
+        color-mix(in srgb, var(--cog-fg) 22%, transparent),
+        transparent
+      );
+    mix-blend-mode: screen;
+  }
+
+  /* Loader colours. */
+  .ork-loader__cog {
+    color: var(--ork-rust, #8a4520);
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.8));
+  }
+  .ork-loader__skull {
+    color: var(--ork-bolt-light, #e2dac4);
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.9));
+  }
+}
+
+/* Headings: crude painted lettering. Body text is untouched. Unlayered, because theme.css
+   sets the display font on h1-h3 outside any layer. */
+html[data-skin='ork'] .stencil {
+  font-family: 'Rubik Dirt', 'Black Ops One', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 2px 0 rgb(0 0 0 / 0.9),
+    1px 0 0 rgb(0 0 0 / 0.6);
+}
+html[data-skin='ork']:not(.dark) .stencil {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+}
+
+/* Buttons: chunky, uneven, bolted. Unlayered so it beats Nuxt UI's utility classes. */
+html[data-skin='ork'] .skin-btn {
+  border-radius: 2px 8px 3px 9px / 8px 2px 9px 3px;
+  font-weight: 800;
+}
+html[data-skin='ork'] .skin-btn.bevel {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -3px 0 rgb(0 0 0 / 0.35),
+    0 2px 0 rgb(0 0 0 / 0.65),
+    0 4px 8px -4px rgb(0 0 0 / 0.6);
+}
+html[data-skin='ork'] .skin-btn.bevel:not(.metal-texture) {
+  background-image:
+    radial-gradient(
+      circle at 5px 5px,
+      rgb(255 255 255 / 0.45) 0 0.8px,
+      rgb(0 0 0 / 0.4) 1.4px 2px,
+      transparent 2.3px
+    ),
+    radial-gradient(
+      circle at calc(100% - 5px) calc(100% - 5px),
+      rgb(255 255 255 / 0.45) 0 0.8px,
+      rgb(0 0 0 / 0.4) 1.4px 2px,
+      transparent 2.3px
+    );
+}
+html[data-skin='ork'] .skin-btn.bevel:active:not(:disabled) {
+  translate: 0 1px;
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.45),
+    0 1px 0 rgb(0 0 0 / 0.65);
+}
+
+/* Glitches: rare and brief, only on screens that flicker and only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='ork'] .cogitator[data-flicker='true'] .cogitator__screen {
+    animation: ork-glitch 9s steps(1, end) infinite;
+  }
+  html[data-skin='ork'] .cogitator[data-flicker='true']::after {
+    animation: ork-scan-jitter 9s steps(1, end) infinite;
+  }
+  html[data-skin='ork'] .ork-screen__bar {
+    animation: ork-static-bar 9s linear infinite;
+  }
+}
+
+@keyframes ork-glitch {
+  0%,
+  89% {
+    transform: none;
+    filter: none;
+    clip-path: none;
+    opacity: 1;
+  }
+  89.6% {
+    transform: translateX(-3px) skewX(-8deg);
+    filter: hue-rotate(80deg) saturate(1.8);
+  }
+  90.2% {
+    transform: translateX(4px);
+    clip-path: inset(16% 0 54% 0);
+    filter: none;
+  }
+  90.8% {
+    transform: translate(-2px, 1px);
+    clip-path: inset(60% 0 10% 0);
+    filter: hue-rotate(-60deg);
+  }
+  91.4% {
+    transform: none;
+    clip-path: none;
+    filter: brightness(1.7);
+  }
+  92% {
+    opacity: 0.55;
+    filter: none;
+  }
+  92.6%,
+  100% {
+    transform: none;
+    filter: none;
+    clip-path: none;
+    opacity: 1;
+  }
+}
+
+@keyframes ork-scan-jitter {
+  0%,
+  89% {
+    background-position: 0 0;
+    opacity: 1;
+  }
+  89.6% {
+    background-position: 0 1px;
+    opacity: 1.6;
+  }
+  90.8% {
+    background-position: 0 2px;
+  }
+  92% {
+    background-position: 0 1px;
+  }
+  92.6%,
+  100% {
+    background-position: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes ork-static-bar {
+  0%,
+  88.5% {
+    top: -20%;
+    opacity: 0;
+  }
+  89% {
+    opacity: 1;
+  }
+  93% {
+    top: 105%;
+    opacity: 1;
+  }
+  93.5%,
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
+/* Badges and buttons set inside a heading keep the plain sans face: the display face is too
+   ornate to read at badge size. */
+html[data-skin='ork'] .stencil [data-slot='base'] {
+  font-family: var(--font-sans);
+  text-shadow: none;
+}

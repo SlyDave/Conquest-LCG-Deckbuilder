@@ -1,0 +1,248 @@
+[
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bfafa8e93bf",
+    "card": "ardent-auxiliaries",
+    "source": "apoka",
+    "publishedIn": "chronicles-of-heroes",
+    "changes": {
+      "text": "This unit is an Astra Militarum unit in addition to Tau.\nReaction: After this unit commits to a planet, if you control an Astra Militarum unit at this planet, ready this unit."
+    },
+    "imageFile": "images/cards/ardent-auxiliaries.errata-apoka.jpg",
+    "legacyCode": "Ardent_Auxiliaries_apoka"
+  },
+  {
+    "id": "01a22c00-50d1-7750-856e-8c6920d98c90",
+    "card": "baar-zuls-cleavers",
+    "source": "apoka",
+    "publishedIn": "chronicles-of-heroes",
+    "changes": {
+      "cost": 2
+    },
+    "imageFile": "images/cards/baar-zuls-cleavers.errata-apoka.jpg",
+    "legacyCode": "Ba'ar_Zul's_Cleavers_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bfdb9578786",
+    "card": "brotherhood-justicar",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Unstoppable - The first time this unit is assigned damage this turn, prevent 1 of that damage and place 1 faith on it.\nReaction: After you deploy this unit place 2 faith among units you control at this planet."
+    },
+    "imageFile": "images/cards/brotherhood-justicar.errata-apoka.jpg",
+    "legacyCode": "Brotherhood_Justicar_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bec06a6491a",
+    "card": "captain-markis",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Action: Sacrifice an Astra Militarum unit at this planet to exhaust a target non-warlord unit at this planet. (Limit once per round.)"
+    },
+    "imageFile": "images/cards/captain-markis.errata-apoka.jpg",
+    "legacyCode": "Captain_Markis_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bff001d889a",
+    "card": "commander-bravestorm",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Reaction: After you attach a non-Drone attachment to a unit at this planet, draw a card (Limit once per phase)."
+    },
+    "imageFile": "images/cards/commander-bravestorm.errata-apoka.jpg",
+    "legacyCode": "Commander_Bravestorm_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bed7f92afde",
+    "card": "death-serves-the-emperor",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Interrupt: When a Vehicle unit you control is destroyed, gain 2 resources."
+    },
+    "imageFile": "images/cards/death-serves-the-emperor.errata-apoka.jpg",
+    "legacyCode": "Death_Serves_the_Emperor_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bfbfe8ddd00",
+    "card": "endless-legions",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Reaction: After a Necrons unit enters your discard pile from play, exhaust this support and place 2 units from your discard pile at the bottom of your deck to Rally 6 a Necrons unit with a printed cost of 3 or lower, put it into play exhausted at a planet where no battle is taking place."
+    },
+    "imageFile": "images/cards/endless-legions.errata-apoka.jpg",
+    "legacyCode": "Endless_Legions_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf8243b92ee",
+    "card": "for-the-tauva",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Action: Ready a unit you control with 1 or more attachments."
+    },
+    "imageFile": "images/cards/for-the-tauva.errata-apoka.jpg",
+    "legacyCode": "For_the_Tau'va_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf5875e6ba6",
+    "card": "gut-and-pillage",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Reaction: After you win a battle at a Material planet (red), gain 2 RESOURCE. (Max 1 per round.)"
+    },
+    "imageFile": "images/cards/gut-and-pillage.errata-apoka.jpg",
+    "legacyCode": "Gut_and_Pillage_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf17e1d8757",
+    "card": "invasion-site",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Reaction: After an Elite unit you control is destroyed, sacrifice this support to gain 3 RESOURCE. "
+    },
+    "imageFile": "images/cards/invasion-site.errata-apoka.jpg",
+    "legacyCode": "Invasion_Site_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf49ca9a2d2",
+    "card": "kabalite-blackguard",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Reaction: After you win a battle at this planet, take up to 1 RESOURCE from your opponent."
+    },
+    "imageFile": "images/cards/kabalite-blackguard.errata-apoka.jpg",
+    "legacyCode": "Kabalite_Blackguard_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf3dab1aba9",
+    "card": "klaivex-warleader",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "attack": 1
+    },
+    "imageFile": "images/cards/klaivex-warleader.errata-apoka.jpg",
+    "legacyCode": "Klaivex_Warleader_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf93eb6c76d",
+    "card": "kroot-hunter",
+    "source": "apoka",
+    "publishedIn": "chronicles-of-heroes",
+    "changes": {
+      "traits": [
+        "Scout",
+        "Ally",
+        "Kroot"
+      ]
+    },
+    "imageFile": "images/cards/kroot-hunter.errata-apoka.jpg",
+    "legacyCode": "Kroot_Hunter_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bfe77c43cd8",
+    "card": "kwik-konstruckshun",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "shields": 1
+    },
+    "imageFile": "images/cards/kwik-konstruckshun.errata-apoka.jpg",
+    "legacyCode": "Kwik'_Konstruckshun_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf0e7abec56",
+    "card": "loamy-broodhive",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "unique": true
+    },
+    "imageFile": "images/cards/loamy-broodhive.errata-apoka.jpg",
+    "legacyCode": "Loamy_Broodhive_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bebd41b245c",
+    "card": "maksims-squadron",
+    "source": "apoka",
+    "publishedIn": "chronicles-of-heroes",
+    "changes": {
+      "text": "No Wargear Attachments.\nInterrupt: When you use a shield card to prevent this unit from taking damage, that card gains 1 shield icon and you draw 1 card.(Limit once per phase.)"
+    },
+    "imageFile": "images/cards/maksims-squadron.errata-apoka.jpg",
+    "legacyCode": "Maksim's_Squadron_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf63535c85f",
+    "card": "mighty-wraithknight",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "No Wargear Attachments.\nReaction: After this unit enters play, exhaust 2 non-Spirit units of each player at this planet."
+    },
+    "imageFile": "images/cards/mighty-wraithknight.errata-apoka.jpg",
+    "legacyCode": "Mighty_Wraithknight_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf77ad28090",
+    "card": "shrieking-exarch",
+    "source": "apoka",
+    "publishedIn": "chronicles-of-heroes",
+    "changes": {
+      "text": "Reaction: After an army unit is destroyed at this planet, draw 1 card and deal 1 damage to a target enemy unit. (Limit once per phase.)"
+    },
+    "imageFile": "images/cards/shrieking-exarch.errata-apoka.jpg",
+    "legacyCode": "Shrieking_Exarch_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2befdd8d8537",
+    "card": "shrieking-harpy",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Flying.\nCombat Action: After this unit is declared as an attacker at an infested planet, exhaust each enemy non-Elite army unit and token unit at this planet. (Limit once per phase.)"
+    },
+    "imageFile": "images/cards/shrieking-harpy.errata-apoka.jpg",
+    "legacyCode": "Shrieking_Harpy_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bee32b4bbad",
+    "card": "stc-fragment",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Limited.\nInterrupt: When you deploy an Elite unit, exhaust this support to reduce the cost of that unit by 2. Then exhaust that unit."
+    },
+    "imageFile": "images/cards/stc-fragment.errata-apoka.jpg",
+    "legacyCode": "STC_Fragment_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bf2333e8ca0",
+    "card": "syren-zythlex",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Forced Reaction: After an enemy unit is deployed at this planet, exhaust it. (Limit once per phase.)"
+    },
+    "imageFile": "images/cards/syren-zythlex.errata-apoka.jpg",
+    "legacyCode": "Syren_Zythlex_apoka"
+  },
+  {
+    "id": "01a22c00-50d2-714b-8f5d-2bfc1e4ec05c",
+    "card": "undying-saint",
+    "source": "apoka",
+    "publishedIn": "for-the-enclaves",
+    "changes": {
+      "text": "Lumbering.\nCan only be played if you control a Holy Crusade.\nReaction: After the deploy phase begins, if this unit is in your discard pile, put it into play at a target non-first planet (ignore this restriction if your opponent has the initiative)."
+    },
+    "imageFile": "images/cards/undying-saint.errata-apoka.jpg",
+    "legacyCode": "Undying_Saint_apoka"
+  }
+]

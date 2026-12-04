@@ -1,0 +1,7 @@
+.nuxt
+.output
+node_modules
+bun.lock
+data/images
+data
+server/db/migrations/meta

@@ -1,0 +1,301 @@
+/*
+ * Design tokens. Palette sampled from the game's box art: scratched gunmetal plates,
+ * tarnished gold trim, bone-silver highlights, one cyan-white plasma glow.
+ * Scales are wired to Nuxt UI's semantic colours in app/app.config.ts.
+ */
+@theme static {
+  --font-sans: 'Saira Variable', 'Saira', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Black Ops One', 'Saira Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Neutral: gunmetal plate, from highlight white down to deep black. */
+  --color-gunmetal-50: #f0f0ea;
+  --color-gunmetal-100: #dcdcd6;
+  --color-gunmetal-200: #bfc1c0;
+  --color-gunmetal-300: #9a9e9f;
+  --color-gunmetal-400: #72767a;
+  --color-gunmetal-500: #4c565c;
+  --color-gunmetal-600: #3d3f40;
+  --color-gunmetal-700: #292d30;
+  --color-gunmetal-800: #1b1d1f;
+  --color-gunmetal-900: #131416;
+  --color-gunmetal-950: #0b0b0c;
+
+  /* Primary: ultramarine enamel. */
+  --color-ultramarine-50: #eef4fc;
+  --color-ultramarine-100: #d8e5f7;
+  --color-ultramarine-200: #b3cbee;
+  --color-ultramarine-300: #82a9e1;
+  --color-ultramarine-400: #5a8fd6;
+  --color-ultramarine-500: #2f6db5;
+  --color-ultramarine-600: #275da0;
+  --color-ultramarine-700: #1f4e8c;
+  --color-ultramarine-800: #1b3f6f;
+  --color-ultramarine-900: #17335a;
+  --color-ultramarine-950: #0e1f38;
+
+  /* Secondary: tarnished gold trim and bronze. */
+  --color-gilt-50: #faf6ef;
+  --color-gilt-100: #f1e8d6;
+  --color-gilt-200: #e2d0ad;
+  --color-gilt-300: #cfb383;
+  --color-gilt-400: #bb9a68;
+  --color-gilt-500: #a57f53;
+  --color-gilt-600: #8a6844;
+  --color-gilt-700: #725941;
+  --color-gilt-800: #5a4533;
+  --color-gilt-900: #3f3125;
+  --color-gilt-950: #241b14;
+
+  /* Body text and parchment. */
+  --color-bone-50: #faf9f4;
+  --color-bone-100: #f0f0ea;
+  --color-bone-200: #e6e3d6;
+  --color-bone-300: #d6d3c3;
+  --color-bone-400: #bdb69f;
+  --color-bone-500: #999686;
+  --color-bone-600: #72726d;
+  --color-bone-700: #5a5953;
+  --color-bone-800: #42413d;
+  --color-bone-900: #2b2a27;
+  --color-bone-950: #181816;
+
+  /* Error / danger: crimson wax. */
+  --color-crimson-50: #fdf2f2;
+  --color-crimson-100: #fbe1e1;
+  --color-crimson-200: #f5c2c2;
+  --color-crimson-300: #ec9393;
+  --color-crimson-400: #e06464;
+  --color-crimson-500: #c53030;
+  --color-crimson-600: #a82222;
+  --color-crimson-700: #8e1b1b;
+  --color-crimson-800: #761a1a;
+  --color-crimson-900: #5f1919;
+  --color-crimson-950: #370909;
+
+  /* Info / focus glow: plasma cyan. */
+  --color-plasma-50: #effcff;
+  --color-plasma-100: #d9f7ff;
+  --color-plasma-200: #bff1ff;
+  --color-plasma-300: #9fe8ff;
+  --color-plasma-400: #5fd6f7;
+  --color-plasma-500: #27bde6;
+  --color-plasma-600: #1597c2;
+  --color-plasma-700: #12708f;
+  --color-plasma-800: #18627f;
+  --color-plasma-900: #19526b;
+  --color-plasma-950: #0b3447;
+
+  /* Success: cogitator phosphor green. */
+  --color-cogitator-50: #effef3;
+  --color-cogitator-100: #d8fbe2;
+  --color-cogitator-200: #b2f5c6;
+  --color-cogitator-300: #7deaa1;
+  --color-cogitator-400: #4fd982;
+  --color-cogitator-500: #22bb5a;
+  --color-cogitator-600: #17984a;
+  --color-cogitator-700: #13703a;
+  --color-cogitator-800: #165e34;
+  --color-cogitator-900: #134d2d;
+  --color-cogitator-950: #052b16;
+
+  /* Faction colours (chips, tiles, deck accents). */
+  --color-faction-space-marines: #2f6db5;
+  --color-faction-astra-militarum: #6b7340;
+  --color-faction-orks: #4d8a2a;
+  --color-faction-chaos: #9b1f1f;
+  --color-faction-dark-eldar: #5a2d72;
+  --color-faction-eldar: #1d7f7a;
+  --color-faction-tau: #c08a2e;
+  --color-faction-tyranids: #8e3d96;
+  --color-faction-necrons: #1a9a68;
+  --color-faction-neutral: #72726d;
+
+  --color-trim: #b3a78b;
+
+  --animate-flicker: flicker 6s steps(1, end) infinite;
+  --animate-hover-bob: hover-bob 3.2s ease-in-out infinite;
+  --animate-scan: scan 2.4s ease-in-out infinite;
+
+  @keyframes flicker {
+    0%,
+    92%,
+    100% {
+      opacity: 1;
+    }
+    93% {
+      opacity: 0.82;
+    }
+    95% {
+      opacity: 0.95;
+    }
+    97% {
+      opacity: 0.78;
+    }
+  }
+  @keyframes hover-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-6px) rotate(2deg);
+    }
+  }
+  @keyframes scan {
+    0%,
+    100% {
+      transform: rotate(-18deg);
+      opacity: 0.55;
+    }
+    50% {
+      transform: rotate(18deg);
+      opacity: 0.9;
+    }
+  }
+}
+
+/* Light mode: parchment and ink, with the same gold and ultramarine accents. */
+:root {
+  --ui-radius: 0.125rem;
+  --ui-header-height: 4rem;
+
+  /* Primary button fill and its text; colour themes (themes.css) swap these. */
+  --accent-fill: var(--color-ultramarine-600);
+  --accent-fill-hover: var(--color-ultramarine-500);
+  --accent-fill-active: var(--color-ultramarine-700);
+  --accent-ink: #ffffff;
+
+  --ui-primary: var(--ui-color-primary-700);
+  --ui-secondary: var(--ui-color-secondary-700);
+  --ui-success: var(--ui-color-success-700);
+  --ui-info: var(--ui-color-info-700);
+  --ui-warning: var(--ui-color-warning-800);
+  --ui-error: var(--ui-color-error-700);
+
+  --ui-bg: #e8e2cf;
+  --ui-bg-muted: #ded7c0;
+  --ui-bg-elevated: #f2edde;
+  --ui-bg-accented: #cfc6aa;
+  --ui-bg-inverted: #1b1d1f;
+
+  --ui-text-dimmed: #5f5848;
+  --ui-text-muted: #4f4a3e;
+  --ui-text-toned: #3a352c;
+  --ui-text: #2a2620;
+  --ui-text-highlighted: #14120e;
+  --ui-text-inverted: #f0f0ea;
+
+  --ui-border: #b9ad8c;
+  --ui-border-muted: #cfc6aa;
+  --ui-border-accented: #a57f53;
+  --ui-border-inverted: #1b1d1f;
+
+  /* Theme-specific tokens used by our own components. */
+  --plate-bg: #f2edde;
+  --plate-bg-2: #e3dcc6;
+  --plate-highlight: rgb(255 255 255 / 0.75);
+  --plate-shadow: rgb(60 45 25 / 0.35);
+  --plate-edge: #a57f53;
+  --rule: #8a6844;
+  --rule-soft: rgb(138 104 68 / 0.45);
+  --rivet-light: #f7f1e1;
+  --rivet-dark: #6e5a40;
+  --texture-opacity: 0.35;
+  --glow: rgb(31 78 140 / 0.35);
+  --haze: rgb(165 127 83 / 0.18);
+  --wordmark-top: #3b3a36;
+  --wordmark-bottom: #141311;
+  --wordmark-mid: #5b5850;
+}
+
+/* Dark mode (default): gunmetal plates on near-black. */
+.dark {
+  /* 300, not 400: ultramarine-400 falls under 4.5:1 on gunmetal plates. */
+  --ui-primary: var(--ui-color-primary-300);
+  --ui-secondary: var(--ui-color-secondary-400);
+  --ui-success: var(--ui-color-success-400);
+  --ui-info: var(--ui-color-info-300);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-error: var(--ui-color-error-400);
+
+  --ui-bg: #0b0b0c;
+  --ui-bg-muted: #16181a;
+  --ui-bg-elevated: #232629;
+  --ui-bg-accented: #3d3f40;
+  --ui-bg-inverted: #f0f0ea;
+
+  --ui-text-dimmed: #8f8c7e;
+  --ui-text-muted: #aaa795;
+  --ui-text-toned: #c3bea9;
+  --ui-text: #d6d3c3;
+  --ui-text-highlighted: #f0f0ea;
+  --ui-text-inverted: #0b0b0c;
+
+  --ui-border: #3d3f40;
+  --ui-border-muted: #292d30;
+  --ui-border-accented: #5a5f62;
+  --ui-border-inverted: #f0f0ea;
+
+  --plate-bg: #292d30;
+  --plate-bg-2: #1f2225;
+  --plate-highlight: rgb(255 255 255 / 0.1);
+  --plate-shadow: rgb(0 0 0 / 0.85);
+  --plate-edge: #725941;
+  --rule: #a57f53;
+  --rule-soft: rgb(165 127 83 / 0.4);
+  --rivet-light: #8d9296;
+  --rivet-dark: #0b0b0c;
+  --texture-opacity: 1;
+  --glow: rgb(159 232 255 / 0.45);
+  --haze: rgb(76 86 92 / 0.18);
+  --wordmark-top: #ffffff;
+  --wordmark-mid: #c9c6bb;
+  --wordmark-bottom: #8a857a;
+}
+
+html {
+  font-family: var(--font-sans);
+  color-scheme: dark;
+}
+html:not(.dark) {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ui-text-highlighted);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-plasma-300) 35%, transparent);
+  color: var(--ui-text-highlighted);
+}
+
+:focus-visible {
+  outline-color: var(--color-plasma-300);
+}
+html:not(.dark) :focus-visible {
+  outline-color: var(--color-ultramarine-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,383 @@
+/*
+ * T'au skin: everything here applies only under html[data-skin='tau'] (the T'au Sept theme).
+ * Clean, sleek Greater Good engineering: smooth rounded armour plates with recessed panel
+ * lines instead of rivets, sept-ochre stripes, rising-sun roundels and drone glyphs, and
+ * holographic readouts thrown by projectors in the screen edge.
+ *
+ * Readability rules: body text, card text, stats, tables and forms keep the site's body font
+ * and colours. Only headings (.stencil) and the wordmark use Michroma (SIL OFL 1.1,
+ * @fontsource/michroma), written as a literal font-family so @nuxt/fonts emits the
+ * @font-face; it is a wide face, so headings are optically scaled down with font-size-adjust.
+ * Motion is limited to a rare, brief shimmer on screens marked data-flicker=true, off under
+ * prefers-reduced-motion.
+ */
+
+html[data-skin='tau'] {
+  --tau-ochre: var(--color-ultramarine-500);
+  --tau-ochre-soft: color-mix(in srgb, var(--color-ultramarine-500) 55%, transparent);
+  --tau-holo: var(--color-plasma-300);
+  --tau-groove: rgb(0 0 0 / 0.38);
+  --tau-groove-light: rgb(255 255 255 / 0.06);
+  /* Long, shallow armour seams on the page. */
+  --tau-tex-panels: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='320'%3E%3Cg fill='none' stroke-width='1'%3E%3Cpath d='M0 80.5H200Q212 80.5 220 72L260 32Q268 24.5 280 24.5H480M120.5 80V320M340 24.5V200Q340 212 352 212H480M0 260.5H120' stroke='%23000' stroke-opacity='.22'/%3E%3Cpath d='M0 81.5H200Q212 81.5 220 73L260 33Q268 25.5 280 25.5H480M121.5 80V320M341 24.5V200Q341 213 352 213H480M0 261.5H120' stroke='%23fff' stroke-opacity='.035'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-skin='tau']:not(.dark) {
+  --tau-ochre: var(--color-ultramarine-600);
+  --tau-groove: rgb(60 50 30 / 0.2);
+  --tau-groove-light: rgb(255 255 255 / 0.7);
+}
+
+@layer components {
+  /* Page: smooth, softly lit armour with long seams. */
+  html[data-skin='tau'] .page-texture {
+    background-image:
+      radial-gradient(120% 70% at 50% -10%, rgb(255 230 190 / 0.06), transparent 60%),
+      radial-gradient(100% 80% at 50% 120%, var(--haze), transparent 60%), var(--tau-tex-panels);
+  }
+  html[data-skin='tau']:not(.dark) .page-texture {
+    background-image:
+      radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / 0.5), transparent 60%),
+      var(--tau-tex-panels);
+  }
+
+  /* Plates: smooth composite with a soft sheen and rounded corners. */
+  html[data-skin='tau'] .metal-texture {
+    background-image: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.06),
+      rgb(255 255 255 / 0.015) 30%,
+      transparent 55%,
+      rgb(0 0 0 / 0.18)
+    );
+  }
+  html[data-skin='tau']:not(.dark) .metal-texture {
+    background-image: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.65),
+      transparent 50%,
+      rgb(120 100 60 / 0.06)
+    );
+  }
+  html[data-skin='tau'] .plate {
+    border: 1px solid color-mix(in srgb, var(--plate-edge) 60%, #000);
+    border-radius: 14px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      inset 0 0 0 1px rgb(0 0 0 / 0.3),
+      0 1px 0 rgb(0 0 0 / 0.5),
+      0 14px 30px -16px var(--plate-shadow);
+  }
+  html[data-skin='tau']:not(.dark) .plate {
+    border-color: color-mix(in srgb, var(--plate-edge) 70%, #fff);
+    box-shadow:
+      inset 0 1px 0 var(--plate-highlight),
+      0 1px 2px rgb(60 45 25 / 0.15),
+      0 10px 22px -14px var(--plate-shadow);
+  }
+
+  /* Rivets become a recessed panel line with an ochre sept tab in the top corner. */
+  html[data-skin='tau'] .rivets::after {
+    inset: 5px;
+    border-radius: 10px;
+    border: 1px solid var(--tau-groove);
+    box-shadow: 0 1px 0 var(--tau-groove-light);
+    background: linear-gradient(var(--tau-ochre), var(--tau-ochre)) 18px 3px / 34px 3px no-repeat;
+    background-clip: padding-box;
+  }
+
+  /* Rules: a smooth rounded ochre bar over a fine hairline. */
+  html[data-skin='tau'] .gilt-rule {
+    height: 5px;
+    box-shadow: none;
+    border-radius: 9999px;
+    background:
+      linear-gradient(var(--tau-ochre), var(--tau-ochre)) center / 100% 3px no-repeat,
+      linear-gradient(var(--rule), var(--rule)) bottom / 100% 1px no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  /* Divider pips become small lens rings. */
+  html[data-skin='tau'] .divider-pip {
+    width: 0.5rem;
+    height: 0.5rem;
+    rotate: none;
+    opacity: 1;
+    border-radius: 9999px;
+    background: transparent;
+    border: 1.5px solid currentColor;
+  }
+
+  /* Band edges: a sept stripe under the header and hero, a segmented one over the footer. */
+  html[data-skin='tau'] .gilt-edge-b {
+    border-bottom: 3px solid var(--tau-ochre);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 0.55),
+      0 8px 20px -10px rgb(0 0 0 / 0.7);
+  }
+  html[data-skin='tau']:not(.dark) .gilt-edge-b {
+    box-shadow:
+      0 1px 0 rgb(60 45 25 / 0.25),
+      0 8px 18px -12px rgb(60 45 25 / 0.4);
+  }
+  html[data-skin='tau'] .gilt-edge-t {
+    position: relative;
+    border-top: 0;
+    padding-top: 6px;
+  }
+  html[data-skin='tau'] .gilt-edge-t::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--tau-ochre) 0 72px,
+      transparent 72px 80px,
+      var(--tau-ochre) 80px 92px,
+      transparent 92px 100px
+    );
+  }
+
+  /* Wordmark paint. */
+  .tau-wordmark__letters,
+  .tau-wordmark__sub text {
+    font-family: 'Michroma', 'Saira Variable', sans-serif;
+  }
+  .tau-wordmark__letters {
+    fill: #25282b;
+    stroke: #25282b;
+    stroke-width: 1.4px;
+  }
+  .tau-wordmark__sub text {
+    fill: #f1ead9;
+  }
+  .tau-wordmark__roundel {
+    color: #f8f4ea;
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.35));
+  }
+  .tau-wordmark {
+    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.35));
+  }
+
+  /* Screens: holographic projections in a smooth, rounded housing. */
+  html[data-skin='tau'] .cogitator {
+    --cog-fg: #a8e6ff;
+    --cog-glow: rgb(138 214 255 / 0.55);
+    --cog-bg: #041320;
+    border: 1px solid #33566e;
+    border-radius: 14px;
+    background:
+      radial-gradient(
+        110% 90% at 50% 110%,
+        color-mix(in srgb, var(--cog-fg) 14%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(circle, rgb(168 230 255 / 0.08) 0.8px, transparent 1.2px) 0 0 / 12px 12px,
+      var(--cog-bg);
+    box-shadow:
+      inset 0 0 0 3px #1c1f22,
+      inset 0 0 0 4px rgb(168 230 255 / 0.14),
+      inset 0 0 26px rgb(0 0 0 / 0.75),
+      0 1px 0 rgb(255 255 255 / 0.06),
+      0 10px 22px -14px rgb(0 0 0 / 0.8);
+  }
+  html[data-skin='tau'] .cogitator[data-tone='cyan'] {
+    --cog-fg: #ffd28f;
+    --cog-glow: rgb(255 210 143 / 0.5);
+    --cog-bg: #160f04;
+  }
+  html[data-skin='tau']:not(.dark) .cogitator {
+    border-color: #8c9aa3;
+    box-shadow:
+      inset 0 0 0 3px #3a3f43,
+      inset 0 0 0 4px rgb(168 230 255 / 0.18),
+      inset 0 0 26px rgb(0 0 0 / 0.75),
+      0 8px 18px -12px rgb(60 45 25 / 0.5);
+  }
+  /* Faint horizontal hologram bands instead of hard scanlines. */
+  html[data-skin='tau'] .cogitator::after {
+    border-radius: inherit;
+    background: repeating-linear-gradient(
+      180deg,
+      rgb(168 230 255 / 0.035) 0 1px,
+      transparent 1px 4px
+    );
+  }
+  html[data-skin='tau'] .cogitator__screen {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hologram furniture (ScreenOverlay part). */
+  .tau-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+    color: var(--cog-fg);
+  }
+  .tau-screen__arc {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    opacity: 0.6;
+    filter: drop-shadow(0 0 3px var(--cog-glow));
+  }
+  .tau-screen__arc[data-corner='tl'] {
+    top: 6px;
+    left: 6px;
+  }
+  .tau-screen__arc[data-corner='tr'] {
+    top: 6px;
+    right: 6px;
+    scale: -1 1;
+  }
+  .tau-screen__arc[data-corner='bl'] {
+    bottom: 6px;
+    left: 6px;
+    scale: 1 -1;
+  }
+  .tau-screen__arc[data-corner='br'] {
+    bottom: 6px;
+    right: 6px;
+    scale: -1 -1;
+  }
+  .tau-screen__emitter {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 46px;
+    height: 4px;
+    translate: -50% 0;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #2b2f33, var(--cog-fg), #2b2f33);
+    box-shadow: 0 0 8px var(--cog-glow);
+    opacity: 0.8;
+  }
+  .tau-screen__cone {
+    position: absolute;
+    inset: 8% 18% 0;
+    clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--cog-fg) 10%, transparent),
+      transparent 85%
+    );
+  }
+  .tau-screen__shimmer {
+    position: absolute;
+    inset: auto 0 -20%;
+    height: 16%;
+    opacity: 0;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--cog-fg) 18%, transparent),
+      transparent
+    );
+    mix-blend-mode: screen;
+  }
+
+  /* Loader colours. */
+  .tau-loader__ring {
+    color: var(--color-ultramarine-400, #d9a050);
+  }
+  .tau-loader__drone {
+    color: var(--color-gilt-200, #ece7dc);
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.8));
+  }
+  html:not(.dark) .tau-loader__ring {
+    color: var(--color-ultramarine-700, #8a5a1e);
+  }
+  html:not(.dark) .tau-loader__drone {
+    color: #33373a;
+    filter: none;
+  }
+}
+
+/* Headings: wide, smooth machine lettering. Body text is untouched. Unlayered, because
+   theme.css sets the display font on h1-h3 outside any layer. */
+html[data-skin='tau'] .stencil {
+  font-family: 'Michroma', 'Saira Variable', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-size-adjust: 0.46;
+  letter-spacing: 0.04em;
+  /* Michroma has one light weight: a hairline stroke in the text colour gives headings body. */
+  -webkit-text-stroke: 0.03em currentColor;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.8);
+}
+html[data-skin='tau']:not(.dark) .stencil {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+/* Buttons: smoothly rounded with a soft sheen. Unlayered so it beats Nuxt UI's utility classes. */
+html[data-skin='tau'] .skin-btn {
+  border-radius: 0.6rem;
+}
+html[data-skin='tau'] .skin-btn.bevel {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 rgb(0 0 0 / 0.2),
+    0 1px 0 rgb(0 0 0 / 0.4),
+    0 4px 10px -6px rgb(0 0 0 / 0.6);
+}
+html[data-skin='tau'] .skin-btn.bevel:not(.metal-texture) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
+}
+
+/* Hologram shimmer: rare and brief, only on screens that flicker and only when motion is
+   allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='tau'] .tau-screen__shimmer {
+    animation: tau-shimmer 10s ease-in-out infinite;
+  }
+  html[data-skin='tau'] .cogitator[data-flicker='true'] .cogitator__screen {
+    animation: tau-holo 10s steps(1, end) infinite;
+  }
+}
+
+@keyframes tau-shimmer {
+  0%,
+  88% {
+    bottom: -20%;
+    opacity: 0;
+  }
+  89% {
+    opacity: 1;
+  }
+  95% {
+    bottom: 105%;
+    opacity: 1;
+  }
+  95.5%,
+  100% {
+    bottom: 105%;
+    opacity: 0;
+  }
+}
+
+@keyframes tau-holo {
+  0%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  90.6% {
+    opacity: 0.82;
+    transform: translateX(1px);
+  }
+  91.2% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Badges and buttons set inside a heading keep the plain sans face: the display face is too
+   ornate to read at badge size. */
+html[data-skin='tau'] .stencil [data-slot='base'] {
+  font-family: var(--font-sans);
+  text-shadow: none;
+}

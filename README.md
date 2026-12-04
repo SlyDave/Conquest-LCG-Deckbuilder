@@ -2,6 +2,22 @@
 
 Repo for the Warhammer 40k Conquest deckbuilder website using Python Django.
 
+# Running the new app (Nuxt rewrite)
+
+The rewrite lives in `web/` and runs in Docker. Copy `.env.example` to `.env`, fill in
+`FONTAWESOME_PACKAGE_TOKEN`, then:
+
+```
+docker compose up --build
+docker compose port web 3000
+```
+
+The second command prints the address to open, for example `0.0.0.0:3001`; open
+`http://localhost:3001`. The app takes the first free port from 3000 to 3010, so it still starts
+when something else already uses port 3000. Set `WEB_PORT` in `.env` to choose a different port
+or range. The startup log inside the container always says port 3000; that is the container's own
+port, not the one on your machine.
+
 # What is this?
 
 Warhammer 40k Conquest card game deckbuilder. See the Board Game Geek page:

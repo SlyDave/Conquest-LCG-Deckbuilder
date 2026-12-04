@@ -9,3 +9,5 @@
 conquestdb/card_views.csv
 conquestdb/views_dates.csv
 conquestdb/users_list.txt
+
+.env
