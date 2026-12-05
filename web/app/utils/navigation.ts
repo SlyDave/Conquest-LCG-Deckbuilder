@@ -18,7 +18,7 @@ export const MAIN_NAV: NavItem[] = [
     icon: 'i-fas-ellipsis',
     children: [
       { label: 'Planets', to: '/planets', icon: 'i-fas-earth-europe' },
-      { label: 'Packs & cycles', to: '/packs', icon: 'i-fas-layer-group' },
+      { label: 'Packs & cycles', to: '/packs', icon: 'i-fas-boxes-stacked' },
       { label: 'Card creator', to: '/card-creator', icon: 'i-fas-paintbrush' },
       { label: 'Print proxies', to: '/print', icon: 'i-fas-print' },
       { label: 'Recent comments', to: '/comments', icon: 'i-fas-comments' },

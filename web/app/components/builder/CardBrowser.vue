@@ -66,9 +66,13 @@ function toggleType(type: CardType) {
 }
 const pledgesOnly = computed(() => state.value.isPledge === true)
 
+// The collection filter needs an account (the builder can be used signed out).
+const { loggedIn } = useUser()
+const apiState = computed(() => (loggedIn.value ? state.value : { ...state.value, owned: null }))
+
 const query = computed(() => {
   const d = draft.value
-  const base = searchStateToApiQuery(state.value)
+  const base = searchStateToApiQuery(apiState.value)
   return {
     ...base,
     pageSize: PAGE_SIZE,
@@ -89,7 +93,7 @@ const { data, status, error, refresh } = useFetch<LegalPage>('/api/v1/cards/lega
 const deckFormat = computed(() => draft.value?.format ?? 'apoka')
 // Trait and keyword counts follow the filters and the deck's format.
 const facetQuery = computed(() => ({
-  ...searchStateToFacetQuery(state.value),
+  ...searchStateToFacetQuery(apiState.value),
   format: deckFormat.value,
 }))
 const { data: facets } = useLazyFetch<CardFacets>('/api/v1/card-facets', {

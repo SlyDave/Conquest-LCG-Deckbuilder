@@ -232,6 +232,9 @@ export const CardSearchQuery = z.object({
   shieldsMax: queryInt(),
   isPledge: queryBoolean(),
   unique: queryBoolean(),
+  owned: queryBoolean().describe(
+    '`true`: only cards in packs in your collection; `false`: only cards in packs you do not own. Needs sign-in.',
+  ),
   sort: z
     .enum(CARD_SORTS)
     .optional()
@@ -254,6 +257,7 @@ export const searchCards = defineContract({
   tags: ['Cards'],
   query: CardSearchQuery,
   response: CardPage,
+  problems: [401],
 })
 
 const facetCounts = {
@@ -298,6 +302,7 @@ export const listCardFacets = defineContract({
   tags: ['Cards'],
   query: CardFacetsQuery,
   response: CardFacets,
+  problems: [401],
 })
 
 export const getCard = defineContract({

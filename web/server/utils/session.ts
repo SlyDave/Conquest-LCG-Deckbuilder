@@ -88,6 +88,20 @@ export async function requireUser(event: RequestEvent): Promise<SessionUser> {
   return user
 }
 
+/**
+ * For card filters with `owned`: the signed-in user whose collection it means. Asking for
+ * owned (or not-owned) cards needs an account; without the filter nobody need be signed in.
+ */
+export async function collectionOwner(
+  event: RequestEvent,
+  owned: boolean | undefined,
+): Promise<{ ownerId?: string }> {
+  if (owned === undefined) return {}
+  const user = await getSessionUser(event)
+  if (!user) throw problems.unauthenticated('Sign in to filter by the cards you own.')
+  return { ownerId: user.id }
+}
+
 const ROLE_RANK: Record<UserRole, number> = { user: 0, moderator: 1, admin: 2 }
 
 /** The signed-in user, who must hold at least `role` (admin > moderator > user). */

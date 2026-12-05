@@ -131,6 +131,19 @@ const uniqueOnly = computed({
   set: (on: boolean) => emit('update', { unique: on ? true : null }),
 })
 
+// Collection: only for signed-in users, whose owned packs the API looks up.
+const { loggedIn } = useUser()
+const ownedItems = [
+  { label: 'Any card', value: 'any' },
+  { label: 'Cards I own', value: 'owned' },
+  { label: 'Cards I’m missing', value: 'missing' },
+]
+const ownedModel = computed({
+  get: () => (props.state.owned === null ? 'any' : props.state.owned ? 'owned' : 'missing'),
+  set: (value: string) =>
+    emit('update', { owned: value === 'owned' ? true : value === 'missing' ? false : null }),
+})
+
 const activeCount = computed(() => activeFilterCount(props.state))
 const ids = { faction: useId(), type: useId(), loyalty: useId(), stats: useId() }
 const formatDescription = computed(() =>
@@ -234,6 +247,25 @@ const formatDescription = computed(() =>
         :format="format"
         @update="setRelease"
       />
+    </UFormField>
+
+    <UFormField
+      v-if="loggedIn"
+      label="My collection"
+      :ui="{ label: 'filter-label', container: 'mt-2' }"
+    >
+      <USelect
+        v-model="ownedModel"
+        :items="ownedItems"
+        value-key="value"
+        class="w-full"
+        data-testid="owned-filter"
+      />
+      <template #help>
+        <NuxtLink to="/collection" class="text-xs text-muted hover:text-primary"
+          >Choose the packs you own</NuxtLink
+        >
+      </template>
     </UFormField>
 
     <UFormField label="Traits" hint="Has all" :ui="{ label: 'filter-label', container: 'mt-2' }">

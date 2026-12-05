@@ -41,9 +41,17 @@ function toSummary(row: PlanetRow): PlanetSummary {
   }
 }
 
-export function listPlanets(db: Db, filter: { cycle?: string[] } = {}): PlanetSummary[] {
+export function listPlanets(
+  db: Db,
+  filter: { cycle?: string[]; pack?: string[] } = {},
+): PlanetSummary[] {
   const query = planetQuery(db)
-  const rows = (filter.cycle ? query.where(inArray(cycles.slug, filter.cycle)) : query)
+  const where = filter.cycle
+    ? inArray(cycles.slug, filter.cycle)
+    : filter.pack
+      ? inArray(packs.slug, filter.pack)
+      : undefined
+  const rows = (where ? query.where(where) : query)
     .orderBy(asc(cycles.releaseOrder), asc(planets.name))
     .all()
   return rows.map(toSummary)

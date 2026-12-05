@@ -38,6 +38,7 @@ const userItems = computed(() => {
       { label: 'Profile', icon: 'i-fas-user', to: `/users/${encodeURIComponent(username)}` },
       { label: 'My decks', icon: 'i-fas-book', to: '/me/decks' },
       { label: 'Liked decks', icon: 'i-fas-heart', to: '/me/liked' },
+      { label: 'My collection', icon: 'i-fas-box-open', to: '/collection' },
       { label: 'Account', icon: 'i-fas-gear', to: '/account' },
     ],
     [{ label: 'Sign out', icon: 'i-fas-right-from-bracket', onSelect: () => void signOut() }],
@@ -196,6 +197,14 @@ function isActive(to: string) {
                 icon="i-fas-book"
                 label="My decks"
                 to="/me/decks"
+                color="neutral"
+                variant="outline"
+              />
+              <UButton
+                block
+                icon="i-fas-box-open"
+                label="My collection"
+                to="/collection"
                 color="neutral"
                 variant="outline"
               />

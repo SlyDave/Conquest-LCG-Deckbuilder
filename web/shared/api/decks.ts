@@ -584,5 +584,5 @@ export const listLegalCards = defineContract({
   tags: ['Decks'],
   query: LegalCardsQuery,
   response: LegalCardPage,
-  problems: [404],
+  problems: [401, 404],
 })

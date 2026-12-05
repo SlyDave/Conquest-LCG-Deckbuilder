@@ -15,6 +15,7 @@ import {
   DECK_VISIBILITY,
   FACTIONS,
   LOYALTIES,
+  PACK_KINDS,
   USER_ROLES,
 } from '../../shared/domain'
 
@@ -35,7 +36,16 @@ const updatedAt = () =>
     .$defaultFn(() => new Date())
     .$onUpdateFn(() => new Date())
 
-export { CARD_TYPES, DECK_SECTIONS, DECK_TAGS, DECK_VISIBILITY, FACTIONS, LOYALTIES, USER_ROLES }
+export {
+  CARD_TYPES,
+  DECK_SECTIONS,
+  DECK_TAGS,
+  DECK_VISIBILITY,
+  FACTIONS,
+  LOYALTIES,
+  PACK_KINDS,
+  USER_ROLES,
+}
 export type { CardType, Faction, Loyalty } from '../../shared/domain'
 
 // ---------------------------------------------------------------------------
@@ -61,6 +71,8 @@ export const packs = sqliteTable(
       .notNull()
       .references(() => cycles.id),
     releaseOrder: integer('release_order').notNull(),
+    /** The kind of product: Core Set, deluxe expansion or war pack. */
+    kind: text('kind', { enum: PACK_KINDS }).notNull().default('war-pack'),
     /** Published by Fantasy Flight Games (false for community content). */
     official: integer('official', { mode: 'boolean' }).notNull().default(true),
   },
@@ -399,6 +411,28 @@ export const deckLikes = sqliteTable(
   (t) => [primaryKey({ columns: [t.deckId, t.userId] }), index('deck_likes_user_idx').on(t.userId)],
 )
 
+/**
+ * The packs a user owns, and how many copies of each (e.g. three Core Sets). A pack missing
+ * from the table is not owned.
+ */
+export const userPacks = sqliteTable(
+  'user_packs',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    packId: text('pack_id')
+      .notNull()
+      .references(() => packs.id, { onDelete: 'cascade' }),
+    quantity: integer('quantity').notNull().default(1),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.packId] }),
+    check('user_packs_quantity_range', sql`${t.quantity} between 1 and 3`),
+  ],
+)
+
 // ---------------------------------------------------------------------------
 // Community
 // ---------------------------------------------------------------------------
@@ -524,6 +558,12 @@ export const clarificationsRelations = relations(clarifications, ({ one }) => ({
 export const usersRelations = relations(users, ({ many }) => ({
   identities: many(authIdentities),
   decks: many(decks),
+  packs: many(userPacks),
+}))
+
+export const userPacksRelations = relations(userPacks, ({ one }) => ({
+  user: one(users, { fields: [userPacks.userId], references: [users.id] }),
+  pack: one(packs, { fields: [userPacks.packId], references: [packs.id] }),
 }))
 
 export const authIdentitiesRelations = relations(authIdentities, ({ one }) => ({

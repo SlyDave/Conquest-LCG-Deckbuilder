@@ -20,14 +20,17 @@ import {
 
 const route = useRoute()
 const state = computed(() => searchStateFromQuery(route.query))
-const apiQuery = computed(() => searchStateToApiQuery(state.value))
+// The collection filter needs an account; signed out, a shared `owned` link shows every card.
+const { loggedIn } = useUser()
+const apiState = computed(() => (loggedIn.value ? state.value : { ...state.value, owned: null }))
+const apiQuery = computed(() => searchStateToApiQuery(apiState.value))
 
 const { data, status, error, refresh } = await useFetch<CardPage>('/api/v1/cards', {
   key: 'card-search',
   query: apiQuery,
 })
 // Trait and keyword counts follow the other filters.
-const facetQuery = computed(() => searchStateToFacetQuery(state.value))
+const facetQuery = computed(() => searchStateToFacetQuery(apiState.value))
 const { data: facets } = useLazyFetch<CardFacets>('/api/v1/card-facets', {
   key: 'card-facets',
   query: facetQuery,

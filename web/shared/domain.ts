@@ -79,3 +79,16 @@ export const DECK_TAG_NAMES: Record<DeckTag, string> = {
   competitive: 'Competitive',
   historical: 'Historical',
 }
+
+/** What a pack is as a product: the Core Set, a deluxe expansion, or a war pack in a cycle. */
+export const PACK_KINDS = ['core-set', 'deluxe-expansion', 'war-pack'] as const
+export type PackKind = (typeof PACK_KINDS)[number]
+
+export const PACK_KIND_NAMES: Record<PackKind, string> = {
+  'core-set': 'Core Set',
+  'deluxe-expansion': 'Deluxe expansion',
+  'war-pack': 'War pack',
+}
+
+/** The most copies of one product a collection records (three Core Sets is the usual maximum). */
+export const COLLECTION_MAX_COPIES = 3

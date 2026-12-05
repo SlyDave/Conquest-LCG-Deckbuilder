@@ -20,6 +20,7 @@ import {
   formats,
   packs,
   signatureSquads,
+  userPacks,
   warlordDetails,
 } from '../db/schema'
 import { getRulesData } from './rules-data'
@@ -186,8 +187,13 @@ const STAT_FILTERS = [
   ['shields', cards.shields],
 ] as const
 
+/** Context a search needs besides its query: whose collection `owned` refers to. */
+export interface CardFilterOptions {
+  ownerId?: string
+}
+
 /** The filters of a card search, as a join (`from`) and a where clause; `fts` is the text query. */
-function cardFilter(db: Db, query: CardFacetsQuery) {
+function cardFilter(db: Db, query: CardFacetsQuery, options: CardFilterOptions = {}) {
   const where: SQL[] = []
   const fts = query.q ? toFtsQuery(query.q) : null
 
@@ -221,6 +227,11 @@ function cardFilter(db: Db, query: CardFacetsQuery) {
   }
   if (query.isPledge !== undefined) where.push(eq(cards.isPledge, query.isPledge))
   if (query.unique !== undefined) where.push(eq(cards.unique, query.unique))
+  if (query.owned !== undefined) {
+    // The handler resolves the signed-in user; without one, nothing counts as owned.
+    const owned = sql`${cards.packId} in (select ${userPacks.packId} from ${userPacks} where ${userPacks.userId} = ${options.ownerId ?? ''})`
+    where.push(query.owned ? owned : sql`not (${owned})`)
+  }
 
   const from = sql`${cards}
     inner join ${packs} on ${packs.id} = ${cards.packId}
@@ -234,8 +245,12 @@ function cardFilter(db: Db, query: CardFacetsQuery) {
   return { from, whereClause, fts }
 }
 
-export function searchCards(db: Db, query: CardSearchQuery): CardPage {
-  const { from, whereClause, fts } = cardFilter(db, query)
+export function searchCards(
+  db: Db,
+  query: CardSearchQuery,
+  options: CardFilterOptions = {},
+): CardPage {
+  const { from, whereClause, fts } = cardFilter(db, query, options)
   const exactSlug = query.q ? slugify(query.q) : ''
 
   const total =
@@ -447,7 +462,11 @@ function traitMentions(db: Db, traits: readonly string[]): Map<string, number> {
  * (`count`), how many cards have it at all (`total`) and, for traits, how many cards name it in
  * their text (`mentions`).
  */
-export function listCardFacets(db: Db, query: CardFacetsQuery = {}): CardFacets {
+export function listCardFacets(
+  db: Db,
+  query: CardFacetsQuery = {},
+  options: CardFilterOptions = {},
+): CardFacets {
   const totals = {
     traits: db
       .select({ name: cardTraits.trait, total: count() })
@@ -462,7 +481,7 @@ export function listCardFacets(db: Db, query: CardFacetsQuery = {}): CardFacets 
       .orderBy(asc(cardKeywords.keyword))
       .all(),
   }
-  const { from, whereClause } = cardFilter(db, query)
+  const { from, whereClause } = cardFilter(db, query, options)
   const matching = sql`select ${cards.id} from ${from}${whereClause}`
   const traitCounts = new Map(
     db

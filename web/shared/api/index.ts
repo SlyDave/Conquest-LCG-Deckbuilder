@@ -1,6 +1,7 @@
 import * as auth from './auth'
 import * as cards from './cards'
 import * as catalogue from './catalogue'
+import * as collection from './collection'
 import * as community from './community'
 import type { ApiContract } from './contract'
 import * as decks from './decks'
@@ -14,7 +15,19 @@ export * from './common'
 export * from './contract'
 export * from './problem'
 export * from './registry'
-export { auth, cards, catalogue, community, decks, legacy, meta, planets, rulings, users }
+export {
+  auth,
+  cards,
+  catalogue,
+  collection,
+  community,
+  decks,
+  legacy,
+  meta,
+  planets,
+  rulings,
+  users,
+}
 
 /** Every route the server exposes. The OpenAPI document and the drift tests read this list. */
 export const contracts: readonly ApiContract[] = [
@@ -28,6 +41,7 @@ export const contracts: readonly ApiContract[] = [
   planets.listPlanets,
   planets.getPlanet,
   catalogue.listPacks,
+  catalogue.getPack,
   catalogue.listCycles,
   catalogue.listFormats,
   catalogue.getFormat,
@@ -40,6 +54,8 @@ export const contracts: readonly ApiContract[] = [
   users.updateMe,
   users.uploadAvatar,
   users.deleteAvatar,
+  collection.getMyCollection,
+  collection.updateMyCollection,
   decks.createDeck,
   decks.getDeck,
   decks.updateDeck,
@@ -86,7 +102,10 @@ export const API_TAGS = [
     name: 'Community',
     description: 'Comments, card ratings and view counts.',
   },
-  { name: 'Users', description: 'Profiles and your own account settings.' },
+  {
+    name: 'Users',
+    description: 'Profiles, your own account settings and your card collection.',
+  },
   {
     name: 'Legacy',
     description:

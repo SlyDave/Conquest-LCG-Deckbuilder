@@ -87,6 +87,7 @@ export function loadSeedData(db: Db, data: SeedData): SeedSummary {
         name: pack.name,
         cycleId,
         releaseOrder: pack.releaseOrder,
+        kind: pack.kind,
         official: isOfficialPack({ slug: pack.slug, cycle: pack.cycle }),
       }
       const [row] = tx
