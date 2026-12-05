@@ -82,6 +82,21 @@ useSeoMeta({ title: 'Account · Conquest Deckbuilder', robots: 'noindex' })
         />
       </PlatePanel>
 
+      <PlatePanel title="Collection" eyebrow="Munitorum ledger">
+        <p class="text-sm text-muted">
+          Mark the Core Sets, deluxe expansions and war packs you own, then filter the card list and
+          deck builder to the cards you have.
+        </p>
+        <UButton
+          class="mt-4"
+          to="/collection"
+          icon="i-fas-box-open"
+          label="Manage my collection"
+          color="neutral"
+          variant="outline"
+        />
+      </PlatePanel>
+
       <PlatePanel title="Sign-in" eyebrow="Credentials">
         <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
           <dt class="text-muted">Username</dt>

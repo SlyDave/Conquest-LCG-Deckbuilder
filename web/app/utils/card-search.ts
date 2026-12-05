@@ -53,6 +53,8 @@ export interface CardSearchState {
   ranges: Record<StatKey, StatRange>
   isPledge: boolean | null
   unique: boolean | null
+  /** Cards in packs the signed-in user owns (true) or does not own (false); null for all. */
+  owned: boolean | null
   sort: CardSort | null
   order: 'asc' | 'desc'
   page: number
@@ -76,6 +78,7 @@ export function emptySearchState(): CardSearchState {
     >,
     isPledge: null,
     unique: null,
+    owned: null,
     sort: null,
     order: 'asc',
     page: 1,
@@ -129,6 +132,7 @@ export function searchStateFromQuery(query: LocationQuery): CardSearchState {
   }
   state.isPledge = bool(first(query.isPledge))
   state.unique = bool(first(query.unique))
+  state.owned = bool(first(query.owned))
   const sort = first(query.sort)
   state.sort =
     sort && (CARD_SORT_KEYS as readonly string[]).includes(sort) ? (sort as CardSort) : null
@@ -154,6 +158,7 @@ function filterQuery(state: CardSearchState): Record<string, string> {
   }
   if (state.isPledge !== null) out.isPledge = String(state.isPledge)
   if (state.unique !== null) out.unique = String(state.unique)
+  if (state.owned !== null) out.owned = String(state.owned)
   if (state.sort) out.sort = state.sort
   if (state.order === 'desc') out.order = 'desc'
   return out
@@ -194,6 +199,7 @@ export function activeFilterCount(state: CardSearchState): number {
   }
   if (state.isPledge !== null) n++
   if (state.unique !== null) n++
+  if (state.owned !== null) n++
   return n
 }
 

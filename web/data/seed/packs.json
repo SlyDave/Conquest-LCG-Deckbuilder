@@ -3,210 +3,245 @@
     "slug": "a-mask-falls-off",
     "name": "A Mask Falls Off",
     "cycle": "confrontation-cycle",
-    "releaseOrder": 29
+    "releaseOrder": 29,
+    "kind": "war-pack"
   },
   {
     "slug": "against-the-great-enemy",
     "name": "Against the Great Enemy",
     "cycle": "death-world-cycle",
-    "releaseOrder": 20
+    "releaseOrder": 20,
+    "kind": "war-pack"
   },
   {
     "slug": "aligned-stars",
     "name": "Aligned Stars",
     "cycle": "navida-prime-cycle",
-    "releaseOrder": 24
+    "releaseOrder": 24,
+    "kind": "war-pack"
   },
   {
     "slug": "boundless-hate",
     "name": "Boundless Hate",
     "cycle": "planetfall-cycle",
-    "releaseOrder": 10
+    "releaseOrder": 10,
+    "kind": "war-pack"
   },
   {
     "slug": "breaching-the-veil",
     "name": "Breaching the Veil",
     "cycle": "navida-prime-cycle",
-    "releaseOrder": 26
+    "releaseOrder": 26,
+    "kind": "war-pack"
   },
   {
     "slug": "by-imperial-decree",
     "name": "By Imperial Decree",
     "cycle": "confrontation-cycle",
-    "releaseOrder": 28
+    "releaseOrder": 28,
+    "kind": "war-pack"
   },
   {
     "slug": "chronicles-of-heroes",
     "name": "Chronicles of Heroes",
     "cycle": "chronicles-of-heroes",
-    "releaseOrder": 31
+    "releaseOrder": 31,
+    "kind": "deluxe-expansion"
   },
   {
     "slug": "core-set",
     "name": "Core Set",
     "cycle": "core-set",
-    "releaseOrder": 1
+    "releaseOrder": 1,
+    "kind": "core-set"
   },
   {
     "slug": "deadly-salvage",
     "name": "Deadly Salvage",
     "cycle": "planetfall-cycle",
-    "releaseOrder": 11
+    "releaseOrder": 11,
+    "kind": "war-pack"
   },
   {
     "slug": "decree-of-ruin",
     "name": "Decree of Ruin",
     "cycle": "planetfall-cycle",
-    "releaseOrder": 9
+    "releaseOrder": 9,
+    "kind": "war-pack"
   },
   {
     "slug": "defenders-of-the-faith",
     "name": "Defenders of the Faith",
     "cycle": "defenders-of-the-faith",
-    "releaseOrder": 27
+    "releaseOrder": 27,
+    "kind": "deluxe-expansion"
   },
   {
     "slug": "descendants-of-isha",
     "name": "Descendants of Isha",
     "cycle": "warlord-cycle",
-    "releaseOrder": 7
+    "releaseOrder": 7,
+    "kind": "war-pack"
   },
   {
     "slug": "enemy-territory",
     "name": "Enemy Territory",
     "cycle": "navida-prime-cycle",
-    "releaseOrder": 22
+    "releaseOrder": 22,
+    "kind": "war-pack"
   },
   {
     "slug": "for-the-enclaves",
     "name": "For the Enclaves",
     "cycle": "bloodied-path-cycle",
-    "releaseOrder": 34
+    "releaseOrder": 34,
+    "kind": "war-pack"
   },
   {
     "slug": "gift-of-the-ethereals",
     "name": "Gift of the Ethereals",
     "cycle": "warlord-cycle",
-    "releaseOrder": 4
+    "releaseOrder": 4,
+    "kind": "war-pack"
   },
   {
     "slug": "herald-of-the-plague-god",
     "name": "Herald of the Plague God",
     "cycle": "bloodied-path-cycle",
-    "releaseOrder": 33
+    "releaseOrder": 33,
+    "kind": "war-pack"
   },
   {
     "slug": "jungles-of-nectavus",
     "name": "Jungles of Nectavus",
     "cycle": "death-world-cycle",
-    "releaseOrder": 16
+    "releaseOrder": 16,
+    "kind": "war-pack"
   },
   {
     "slug": "last-stand",
     "name": "Last Stand",
     "cycle": "bloodied-path-cycle",
-    "releaseOrder": 35
+    "releaseOrder": 35,
+    "kind": "war-pack"
   },
   {
     "slug": "legions-of-death",
     "name": "Legions of Death",
     "cycle": "legions-of-death",
-    "releaseOrder": 15
+    "releaseOrder": 15,
+    "kind": "deluxe-expansion"
   },
   {
     "slug": "overrun",
     "name": "Overrun",
     "cycle": "navida-prime-cycle",
-    "releaseOrder": 25
+    "releaseOrder": 25,
+    "kind": "war-pack"
   },
   {
     "slug": "promise-of-war",
     "name": "Promise of War",
     "cycle": "navida-prime-cycle",
-    "releaseOrder": 23
+    "releaseOrder": 23,
+    "kind": "war-pack"
   },
   {
     "slug": "searching-for-truth",
     "name": "Searching for Truth",
     "cycle": "death-world-cycle",
-    "releaseOrder": 19
+    "releaseOrder": 19,
+    "kind": "war-pack"
   },
   {
     "slug": "slash-and-burn",
     "name": "Slash and Burn",
     "cycle": "death-world-cycle",
-    "releaseOrder": 18
+    "releaseOrder": 18,
+    "kind": "war-pack"
   },
   {
     "slug": "the-final-gambit",
     "name": "The Final Gambit",
     "cycle": "planetfall-cycle",
-    "releaseOrder": 14
+    "releaseOrder": 14,
+    "kind": "war-pack"
   },
   {
     "slug": "the-great-devourer",
     "name": "The Great Devourer",
     "cycle": "the-great-devourer",
-    "releaseOrder": 8
+    "releaseOrder": 8,
+    "kind": "deluxe-expansion"
   },
   {
     "slug": "the-howl-of-blackmane",
     "name": "The Howl of Blackmane",
     "cycle": "warlord-cycle",
-    "releaseOrder": 2
+    "releaseOrder": 2,
+    "kind": "war-pack"
   },
   {
     "slug": "the-laughing-god",
     "name": "The Laughing God",
     "cycle": "confrontation-cycle",
-    "releaseOrder": 30
+    "releaseOrder": 30,
+    "kind": "war-pack"
   },
   {
     "slug": "the-scourge",
     "name": "The Scourge",
     "cycle": "warlord-cycle",
-    "releaseOrder": 3
+    "releaseOrder": 3,
+    "kind": "war-pack"
   },
   {
     "slug": "the-shadow-in-the-warp",
     "name": "The Shadow in the Warp",
     "cycle": "bloodied-path-cycle",
-    "releaseOrder": 32
+    "releaseOrder": 32,
+    "kind": "war-pack"
   },
   {
     "slug": "the-threat-beyond",
     "name": "The Threat Beyond",
     "cycle": "warlord-cycle",
-    "releaseOrder": 6
+    "releaseOrder": 6,
+    "kind": "war-pack"
   },
   {
     "slug": "the-warp-unleashed",
     "name": "The Warp Unleashed",
     "cycle": "death-world-cycle",
-    "releaseOrder": 21
+    "releaseOrder": 21,
+    "kind": "war-pack"
   },
   {
     "slug": "unforgiven",
     "name": "Unforgiven",
     "cycle": "death-world-cycle",
-    "releaseOrder": 17
+    "releaseOrder": 17,
+    "kind": "war-pack"
   },
   {
     "slug": "what-lurks-below",
     "name": "What Lurks Below",
     "cycle": "planetfall-cycle",
-    "releaseOrder": 12
+    "releaseOrder": 12,
+    "kind": "war-pack"
   },
   {
     "slug": "wrath-of-the-crusaders",
     "name": "Wrath of the Crusaders",
     "cycle": "planetfall-cycle",
-    "releaseOrder": 13
+    "releaseOrder": 13,
+    "kind": "war-pack"
   },
   {
     "slug": "zogworts-curse",
     "name": "Zogwort's Curse",
     "cycle": "warlord-cycle",
-    "releaseOrder": 5
+    "releaseOrder": 5,
+    "kind": "war-pack"
   }
 ]

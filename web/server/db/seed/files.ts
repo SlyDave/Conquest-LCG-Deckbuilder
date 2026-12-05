@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { CARD_TYPES, FACTIONS, LOYALTIES } from '../schema'
+import { CARD_TYPES, FACTIONS, LOYALTIES, PACK_KINDS } from '../schema'
 
 const uuid = z.uuid({ version: 'v7' })
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -19,6 +19,7 @@ export const seedPack = z.object({
   name: z.string(),
   cycle: slug,
   releaseOrder: z.number().int(),
+  kind: z.enum(PACK_KINDS),
 })
 
 export const seedCard = z.object({

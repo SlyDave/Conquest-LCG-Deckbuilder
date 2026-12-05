@@ -3,7 +3,7 @@ import type { LegalCard, LegalCardsQuery } from '../../shared/api/decks'
 import { canInclude, requiresSynapse, type Inclusion } from '../../shared/rules'
 import type { Db } from '../db/client'
 import { problems } from '../utils/problem'
-import { searchCards } from './cards'
+import { searchCards, type CardFilterOptions } from './cards'
 import { getRulesData, type ServerCard } from './rules-data'
 
 type LegalCardItem = z.infer<typeof LegalCard>
@@ -12,7 +12,7 @@ type LegalCardItem = z.infer<typeof LegalCard>
  * The builder's card filter: the card search, then `canInclude` for the deck context. Legality
  * is checked before paging, so pages hold only the cards asked for.
  */
-export function listLegalCards(db: Db, query: LegalCardsQuery) {
+export function listLegalCards(db: Db, query: LegalCardsQuery, options: CardFilterOptions = {}) {
   const data = getRulesData(db)
   const warlord = data.bySlug.get(query.warlord)
   if (!warlord || warlord.type !== 'warlord') {
@@ -38,7 +38,7 @@ export function listLegalCards(db: Db, query: LegalCardsQuery) {
     ...search
   } = query
   // Every matching card, in the requested order (the catalogue is ~1,000 cards).
-  const all = searchCards(db, { ...search, page: 1, pageSize: 5000 }).items
+  const all = searchCards(db, { ...search, page: 1, pageSize: 5000 }, options).items
 
   const checked: LegalCardItem[] = []
   for (const card of all) {
