@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AVATAR_MAX_BYTES, AVATAR_MEDIA_TYPES } from '#shared/api/users'
+import { AVATAR_MAX_BYTES, AVATAR_MEDIA_TYPES } from '#shared/api/limits'
 import type { ClientProblem } from '~/utils/problem'
 
 /** Avatar upload (POST /api/v1/me/avatar, multipart `file`) and removal. */

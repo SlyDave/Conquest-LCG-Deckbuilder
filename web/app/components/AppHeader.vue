@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { MAIN_NAV } from '~/utils/navigation'
 
+/** `focusin` (unlike the default `focus`) bubbles from the input, so keyboard users hydrate it too. */
+const SEARCH_HYDRATE_ON: (keyof HTMLElementEventMap)[] = ['pointerenter', 'focusin', 'click']
+
 const route = useRoute()
 const { user, loggedIn, signOut } = useUser()
 // Come back here after signing in (but not to the sign-in pages themselves).
@@ -91,7 +94,11 @@ function isActive(to: string) {
       </nav>
 
       <div class="ms-auto flex items-center gap-2">
-        <HeaderCardSearch class="hidden w-56 xl:block" />
+        <!-- The search menu's code (input menu, virtualiser) loads on first hover, click or focus. -->
+        <LazyHeaderCardSearch
+          class="hidden w-56 xl:block"
+          :hydrate-on-interaction="SEARCH_HYDRATE_ON"
+        />
         <UButton
           to="/cards"
           icon="i-fas-magnifying-glass"
@@ -157,7 +164,7 @@ function isActive(to: string) {
         class="metal-texture gilt-edge-b absolute inset-x-0 top-full max-h-[calc(100dvh-var(--ui-header-height))] overflow-y-auto lg:hidden"
       >
         <div class="mx-auto max-w-(--ui-container) space-y-4 px-4 py-4 sm:px-6">
-          <HeaderCardSearch size="lg" />
+          <LazyHeaderCardSearch size="lg" :hydrate-on-interaction="SEARCH_HYDRATE_ON" />
           <div class="sm:hidden"><ThemePicker block /></div>
           <nav aria-label="Main (mobile)">
             <ul class="divide-y divide-(--rule-soft) border-y border-(--rule-soft)">

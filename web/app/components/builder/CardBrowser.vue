@@ -70,6 +70,23 @@ const pledgesOnly = computed(() => state.value.isPledge === true)
 const { loggedIn } = useUser()
 const apiState = computed(() => (loggedIn.value ? state.value : { ...state.value, owned: null }))
 
+// "Owned cards only" is remembered between visits, so a player building from their own
+// collection does not have to switch it on for every deck.
+const ownedOnlyCookie = useCookie<boolean>('builder-owned-only', {
+  default: () => false,
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: 'lax',
+})
+if (ownedOnlyCookie.value) state.value.owned = true
+const ownedOnly = computed({
+  get: () => state.value.owned === true,
+  set: (on: boolean) => update({ owned: on ? true : null }),
+})
+watch(
+  () => state.value.owned,
+  (owned) => (ownedOnlyCookie.value = owned === true),
+)
+
 const query = computed(() => {
   const d = draft.value
   const base = searchStateToApiQuery(apiState.value)
@@ -213,13 +230,21 @@ watch(
         :aria-pressed="state.type.includes('synapse') ? 'true' : 'false'"
         @click="toggleType('synapse')"
       />
-      <USwitch
-        v-model="showIllegal"
-        size="sm"
-        label="Show illegal cards"
-        class="ms-auto"
-        data-testid="show-illegal"
-      />
+      <div class="ms-auto flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <USwitch
+          v-if="loggedIn"
+          v-model="ownedOnly"
+          size="sm"
+          label="Owned cards only"
+          data-testid="owned-only"
+        />
+        <USwitch
+          v-model="showIllegal"
+          size="sm"
+          label="Show illegal cards"
+          data-testid="show-illegal"
+        />
+      </div>
     </div>
 
     <div ref="listTop" class="scroll-mt-24" />
@@ -235,6 +260,14 @@ watch(
     <div v-else-if="!data && pending" class="grid place-items-center py-16">
       <ServoSkullLoader size="sm" label="Consulting the archive…" />
     </div>
+    <p
+      v-else-if="data && total === 0 && apiState.owned === true"
+      class="py-10 text-center text-sm text-muted"
+      data-testid="owned-empty"
+    >
+      No card you own matches. Try fewer filters, turn off “Owned cards only”, or
+      <NuxtLink to="/collection" class="link">choose the packs you own</NuxtLink>.
+    </p>
     <p v-else-if="data && total === 0" class="py-10 text-center text-sm text-muted">
       No card matches. Try fewer filters, or show illegal cards to see why one is missing.
     </p>

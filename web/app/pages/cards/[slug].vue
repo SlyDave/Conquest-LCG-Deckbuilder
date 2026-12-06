@@ -570,6 +570,7 @@ useHead({
               <dd><ReleaseBadge :cycle="c.cycle" size="xs" /></dd>
               <dt>Pack</dt>
               <dd>
+                <ReleaseSymbol :cycle="c.cycle.slug" class="me-1" data-testid="pack-symbol" />
                 <NuxtLink
                   :to="{ path: '/cards', query: { pack: c.pack.slug } }"
                   class="text-primary hover:underline"
@@ -579,6 +580,7 @@ useHead({
               </dd>
               <dt>Cycle</dt>
               <dd>
+                <ReleaseSymbol :cycle="c.cycle.slug" class="me-1" data-testid="cycle-symbol" />
                 <NuxtLink
                   :to="{ path: '/cards', query: { cycle: c.cycle.slug } }"
                   class="text-primary hover:underline"

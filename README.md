@@ -94,6 +94,11 @@ and set `NUXT_TRUST_PROXY=true` only when the app sits behind a reverse proxy yo
 | `web/test`         | Unit and component tests                                               |
 | `conquestdb`       | The original Django site, kept as the source of the card data          |
 
+Pack box art is optional: put an image named after the pack's slug in
+`web/data/images/packs/` (for example `the-scourge.jpg`; jpg, png or webp) and the packs page
+shows it on that pack's tile. Slugs are in `web/data/seed/packs.json`. The image pipeline
+converts it on the next start.
+
 The Django code in `conquestdb/` and `requirements.txt` is not run any more.
 `web/scripts/legacy/extract_cards.py` reads the card data from it and writes `web/data`; its
 header explains how to rerun it.

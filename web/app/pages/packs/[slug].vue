@@ -35,7 +35,7 @@ const p = computed(() => pack.value!)
 // ---- Contents ------------------------------------------------------------------------------
 
 type GroupBy = 'faction' | 'type'
-const groupBy = ref<GroupBy>('faction')
+const groupBy = ref<GroupBy>('type')
 const view = ref<'grid' | 'list'>('grid')
 
 const typeRank = (e: Entry) => CARD_TYPES.indexOf(e.card.type)
@@ -68,8 +68,8 @@ const groups = computed(() => {
 const copies = (entries: Entry[]) => entries.reduce((n, e) => n + (e.quantity ?? 0), 0)
 
 const groupItems = [
-  { label: 'Faction', value: 'faction' },
   { label: 'Card type', value: 'type' },
+  { label: 'Faction', value: 'faction' },
 ]
 
 // ---- Collection ----------------------------------------------------------------------------
@@ -139,7 +139,9 @@ useSeoMeta({
           <template v-if="p.siblings.length > 1"> · {{ p.cycle.name }}</template>
           <template v-if="!p.cycle.official"> {{ unofficialTag(p.cycle) }}</template>
         </p>
-        <h1 class="stencil text-3xl sm:text-4xl">{{ p.name }}</h1>
+        <h1 class="stencil text-3xl sm:text-4xl">
+          <ReleaseSymbol :cycle="p.cycle.slug" class="me-1 text-primary" />{{ p.name }}
+        </h1>
         <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm">
           <div class="flex gap-1.5">
             <dt class="text-muted">Cards</dt>

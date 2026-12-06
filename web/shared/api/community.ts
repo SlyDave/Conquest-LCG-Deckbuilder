@@ -4,8 +4,9 @@ import { Timestamp, pagination, paginated } from './common'
 import { defineContract } from './contract'
 import { DeckKeyParams } from './decks'
 import { component } from './registry'
+import { COMMENT_BODY_MAX } from './limits'
 
-export const COMMENT_BODY_MAX = 5000
+export { COMMENT_BODY_MAX }
 
 export const CommentBody = z
   .string()

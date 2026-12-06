@@ -4,6 +4,7 @@ import type { Cycle, Pack } from '#shared/api/catalogue'
 import { PACK_KIND_NAMES } from '#shared/domain'
 import { releaseSections, unofficialTag } from '~/utils/card-filters'
 import { copiesLabel } from '~/utils/collection'
+import { cardImageSrcset, cardImageUrl, hasCardImage } from '~/utils/card-images'
 
 type PackItem = z.infer<typeof Pack>
 
@@ -151,6 +152,7 @@ useSeoMeta({
             <GiltDivider glyph="none" class="mb-2" />
             <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 :id="`cycle-${cycle.slug}`" class="stencil text-xl sm:text-2xl">
+                <ReleaseSymbol :cycle="cycle.slug" class="me-1 text-primary" />
                 {{ cycle.name }}
                 <span
                   v-if="!cycle.official"
@@ -193,8 +195,23 @@ useSeoMeta({
                   </div>
                   <span
                     class="stencil text-lg leading-tight text-highlighted group-hover:text-primary"
-                    >{{ pack.name }}</span
+                    ><ReleaseSymbol
+                      :cycle="pack.cycle.slug"
+                      class="me-1.5 text-primary"
+                      data-testid="pack-symbol"
+                    />{{ pack.name }}</span
                   >
+                  <img
+                    v-if="hasCardImage(pack.slug, { kind: 'packs' })"
+                    :src="cardImageUrl(pack.slug, { kind: 'packs' })!"
+                    :srcset="cardImageSrcset(pack.slug, { kind: 'packs' })!"
+                    sizes="(min-width: 1280px) 18rem, (min-width: 640px) 45vw, 90vw"
+                    :alt="`${pack.name} box art`"
+                    loading="lazy"
+                    decoding="async"
+                    class="my-1 h-44 w-full object-contain"
+                    data-testid="pack-art"
+                  />
                   <span class="mt-auto font-mono text-xs text-muted">
                     {{ pack.cardCount }} cards · {{ pack.copyCount }} in the box
                     <template v-if="pack.planetCount"> · {{ pack.planetCount }} planets</template>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { BIO_MAX, DISPLAY_NAME_MAX, type PublicProfile } from '#shared/api/users'
+import { BIO_MAX, DISPLAY_NAME_MAX } from '#shared/api/limits'
+import type { PublicProfile } from '#shared/api/users'
 import type { ClientProblem } from '~/utils/problem'
 
 /** Display name and bio, saved with PATCH /api/v1/me. */
