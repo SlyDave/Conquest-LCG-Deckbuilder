@@ -152,6 +152,7 @@ useSeoMeta({
             <GiltDivider glyph="none" class="mb-2" />
             <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 :id="`cycle-${cycle.slug}`" class="stencil text-xl sm:text-2xl">
+                <ReleaseSymbol :cycle="cycle.slug" class="me-1 text-primary" />
                 {{ cycle.name }}
                 <span
                   v-if="!cycle.official"
@@ -194,7 +195,11 @@ useSeoMeta({
                   </div>
                   <span
                     class="stencil text-lg leading-tight text-highlighted group-hover:text-primary"
-                    >{{ pack.name }}</span
+                    ><ReleaseSymbol
+                      :cycle="pack.cycle.slug"
+                      class="me-1.5 text-primary"
+                      data-testid="pack-symbol"
+                    />{{ pack.name }}</span
                   >
                   <img
                     v-if="hasCardImage(pack.slug, { kind: 'packs' })"

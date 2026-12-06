@@ -86,4 +86,16 @@ describe('card page', () => {
     await flushPromises()
     expect(useRouter().currentRoute.value.path).toBe('/cards/captain-cato-sicarius')
   })
+
+  it('shows the set symbol of the card’s cycle beside its pack and cycle', async () => {
+    const wrapper = await mountSuspended(withApp(CardPage), {
+      route: '/cards/captain-cato-sicarius',
+    })
+    for (const id of ['pack-symbol', 'cycle-symbol']) {
+      const symbol = wrapper.get(`svg[data-testid="${id}"]`)
+      expect(symbol.attributes('data-cycle')).toBe('core-set')
+      // The pack and cycle names are printed beside it, so it is not read out.
+      expect(symbol.attributes('aria-hidden')).toBe('true')
+    }
+  })
 })

@@ -139,7 +139,9 @@ useSeoMeta({
           <template v-if="p.siblings.length > 1"> · {{ p.cycle.name }}</template>
           <template v-if="!p.cycle.official"> {{ unofficialTag(p.cycle) }}</template>
         </p>
-        <h1 class="stencil text-3xl sm:text-4xl">{{ p.name }}</h1>
+        <h1 class="stencil text-3xl sm:text-4xl">
+          <ReleaseSymbol :cycle="p.cycle.slug" class="me-1 text-primary" />{{ p.name }}
+        </h1>
         <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm">
           <div class="flex gap-1.5">
             <dt class="text-muted">Cards</dt>

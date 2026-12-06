@@ -102,3 +102,107 @@ export const GAME_SYMBOLS: Record<GameSymbolName, Glyph> = {
     ],
   },
 }
+
+// ---- Release symbols ------------------------------------------------------------------------
+
+/** `n` spokes from radius `r1` to `r2` around the centre, as one stroked path. */
+function spokes(n: number, r1: number, r2: number, offset = 0): string {
+  return Array.from({ length: n }, (_, i) => {
+    const a = offset + (i * Math.PI * 2) / n
+    const p = (r: number) =>
+      `${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`
+    return `M${p(r1)}L${p(r2)}`
+  }).join('')
+}
+
+/** `n` arrowheads pointing outwards, tips at radius `tip`. */
+function arrowheads(n: number, tip: number, length = 3.6, half = 2): string {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i * Math.PI * 2) / n - Math.PI / 2
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    const at = (along: number, across: number) =>
+      `${(12 + along * c - across * s).toFixed(2)} ${(12 + along * s + across * c).toFixed(2)}`
+    return `M${at(tip, 0)}L${at(tip - length, half)}L${at(tip - length, -half)}Z`
+  }).join(' ')
+}
+
+const circle = (cx: number, cy: number, r: number) =>
+  `M${cx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0Z`
+
+/**
+ * The set symbol printed beside each card's number, one per cycle (a deluxe expansion and the
+ * Core Set count as their own cycle). Redrawn as simple 24 × 24 marks after the printed symbols,
+ * which are too small in the card scans to reuse. Keyed by cycle slug.
+ */
+export const RELEASE_SYMBOLS: Record<string, Glyph> = {
+  // A hammer.
+  'core-set': { fill: ['M4 3.5h16l1 1.5v4.5l-1 1.5h-6.2V21h-3.6V11H4L3 9.5V5Z'] },
+  // A horned skull.
+  'warlord-cycle': {
+    fill: [
+      'M1.5 2c.3 4.6 2.4 7.6 6 8.6l1-2.1C5.6 7.6 3.3 5.6 1.5 2Z',
+      'M22.5 2c-.3 4.6-2.4 7.6-6 8.6l-1-2.1c2.9-.9 5.2-2.9 7-6.5Z',
+      'M12 6.5c-3.9 0-6.4 2.5-6.4 6 0 2 .9 3.5 2.4 4.4V21h2v-1.6h1.3V21h1.4v-1.6H14V21h2v-4.1c1.5-.9 2.4-2.4 2.4-4.4 0-3.5-2.5-6-6.4-6Z' +
+        circle(9.4, 12.8, 1.7) +
+        circle(14.6, 12.8, 1.7) +
+        'M12 15.4l1 1.7h-2Z',
+    ],
+  },
+  // A coil, closing on itself.
+  'the-great-devourer': {
+    fill: [circle(12, 12, 9.5) + circle(9.6, 14.4, 6.8) + circle(7.4, 15.4, 2.1)],
+  },
+  // A planet with a lit crescent.
+  'planetfall-cycle': {
+    fill: [circle(12, 12, 9) + 'M17.6 9.4A6.6 6.6 0 0 1 9.4 17.6A9.2 9.2 0 0 0 17.6 9.4Z'],
+  },
+  // A domed tower with a doorway.
+  'legions-of-death': {
+    fill: [
+      'M12 2.5a2.2 2.2 0 0 1 2.2 2.2V6l2.3 3v4l2.5 2.5V21H5v-5.5L7.5 13V9l2.3-3V4.7A2.2 2.2 0 0 1 12 2.5Z' +
+        'M10.4 15.5h3.2V21h-3.2Z M11.2 8.6h1.6v3.6h-1.6Z',
+    ],
+  },
+  // An eight-spoked wheel.
+  'death-world-cycle': {
+    fill: [circle(12, 12, 10) + circle(12, 12, 8) + circle(12, 12, 2.4)],
+    stroke: [spokes(8, 2, 8.6, Math.PI / 8)],
+  },
+  // A stepped block with an N cut out.
+  'navida-prime-cycle': {
+    fill: [
+      'M3 3h7v3h11v15H3Z M5.5 12.5v6.5H7.2v-3.7l2.6 3.7h1.6v-6.5H9.7v3.7l-2.6-3.7Z M15 8.5v5h1.8v-5Z',
+    ],
+  },
+  // A fleur-de-lis.
+  'defenders-of-the-faith': {
+    fill: [
+      'M12 1.5c-2.4 3.2-3.4 6.2-2 10.5h4c1.4-4.3.4-7.3-2-10.5Z',
+      'M9.6 12.6C7.4 8.6 3.3 8.6 2.4 11.4c-.7 2.3 1.6 4 3.6 2.9-1-.2-1.6-1-1.3-1.9.5-1.4 2.7-1.2 4.9.2Z',
+      'M14.4 12.6c2.2-4 6.3-4 7.2-1.2.7 2.3-1.6 4-3.6 2.9 1-.2 1.6-1 1.3-1.9-.5-1.4-2.7-1.2-4.9.2Z',
+      'M6.5 12.6h11v2.2h-11Z',
+      'M10.4 14.8h3.2l.5 3.6c.7 1 1.9 1.5 3.2 1.6-1.6 1.4-3.6 1.3-5.3.1-1.7 1.2-3.7 1.3-5.3-.1 1.3-.1 2.5-.6 3.2-1.6Z',
+    ],
+  },
+  // Eight arrows from a hub.
+  'confrontation-cycle': {
+    fill: [circle(12, 12, 2.6), arrowheads(8, 11.5)],
+    stroke: [spokes(8, 2, 8.4, -Math.PI / 2)],
+  },
+  // A ribbed column.
+  'chronicles-of-heroes': {
+    fill: [
+      'M6.5 2.5h11v3h-3.8v13h3.8v3h-11v-3h3.8v-13H6.5Z',
+      'M6.3 8h3.2v1.4H6.3Z M6.3 10.8h3.2v1.4H6.3Z M6.3 13.6h3.2V15H6.3Z',
+    ],
+  },
+  // A banded disc beneath a ring.
+  'bloodied-path-cycle': {
+    fill: [
+      circle(12, 12, 9.5) +
+        circle(12, 7.4, 2.8) +
+        circle(12, 7.4, 1.6) +
+        'M3.2 11.6h17.6v1.1H3.2Z M4 15.2h16v1.1H4Z M6.2 18.6h11.6v1.1H6.2Z',
+    ],
+  },
+}

@@ -63,6 +63,13 @@ describe('packs page', () => {
     expect(title).toBeLessThan(image)
     expect(image).toBeLessThan(counts)
 
+    // Each pack shows its cycle's set symbol beside its name.
+    const symbols = wrapper.findAll('svg[data-testid="pack-symbol"]')
+    expect(symbols.map((s) => s.attributes('data-cycle'))).toEqual([
+      'warlord-cycle',
+      'warlord-cycle',
+    ])
+
     // No art for a pack: no empty image.
     expect(wrapper.get('[data-pack="the-howl-of-blackmane"]').find('img').exists()).toBe(false)
   })
