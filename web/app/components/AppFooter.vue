@@ -22,14 +22,22 @@
             <h2 id="footer-credits" class="eyebrow mb-2">Credits</h2>
             <ul class="space-y-1 text-muted">
               <li>
-                A rewrite of the open-source
+                Source code on
+                <a
+                  class="link"
+                  href="https://github.com/SlyDave/warhammer-conquest-manager"
+                  rel="noopener"
+                  target="_blank"
+                  >GitHub</a
+                >. A rewrite of the open-source
                 <a
                   class="link"
                   href="https://github.com/C-C-Coalback/Conquest-LCG-Deckbuilder"
                   rel="noopener"
                   target="_blank"
                   >Conquest LCG Deckbuilder</a
-                >.
+                >
+                by C-C-Coalback.
               </li>
               <li>
                 Icons by Font Awesome. Typefaces Black Ops One, Saira, Share Tech Mono and Rubik

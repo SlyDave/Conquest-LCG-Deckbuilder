@@ -43,13 +43,13 @@ jobs:
           context: web
           target: prod
           push: false
-          tags: conquest-deckbuilder:ci
+          tags: warhammer-conquest-manager:ci
           load: true
           secrets: |
             fontawesome_token=${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
       - name: Smoke test
         run: |
-          docker run -d --name app -p 3000:3000 -e NUXT_APP_SECRET="$(openssl rand -hex 32)" conquest-deckbuilder:ci
+          docker run -d --name app -p 3000:3000 -e NUXT_APP_SECRET="$(openssl rand -hex 32)" warhammer-conquest-manager:ci
           for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
           curl -fsS 'http://localhost:3000/api/v1/cards?q=sicarius&pageSize=1' | grep -q captain-cato-sicarius
           curl -fsS http://localhost:3000/ | grep -qi 'conquest'

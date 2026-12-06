@@ -1,4 +1,4 @@
-name: conquest-deckbuilder
+name: warhammer-conquest-manager
 
 services:
   web:

@@ -1,99 +1,124 @@
-# Conquest-LCG-Deckbuilder
+# warhammer-conquest-manager
 
-Repo for the Warhammer 40k Conquest deckbuilder website using Python Django.
+A deckbuilder and collection manager for **Warhammer 40,000: Conquest**, the living card game
+from Fantasy Flight Games. See the game on
+[BoardGameGeek](https://boardgamegeek.com/boardgame/156776/warhammer-40000-conquest), or learn
+to play with [The Hive Tyrant's tutorial](https://www.youtube.com/watch?v=NE8NL9PfjXU).
 
-# Running the new app (Nuxt rewrite)
+It is a rewrite of C-C-Coalback's
+[Conquest LCG Deckbuilder](https://github.com/C-C-Coalback/Conquest-LCG-Deckbuilder), a Python
+Django site, in Nuxt, Bun and TypeScript.
 
-The rewrite lives in `web/` and runs in Docker. Copy `.env.example` to `.env`, fill in
-`FONTAWESOME_PACKAGE_TOKEN`, then:
+## Features
+
+- Search cards and planets, with rulings, FAQs and errata on each card's page.
+- Build decks for a chosen warlord, publish them, and like and comment on other people's decks.
+- See deck statistics, and print proxies.
+- Track which packs you own, then search only the cards you own or are missing.
+- Browse the packs and cycles, the formats and their ban lists, and the rules.
+- Make your own cards with the card creator.
+- Import decks from ConquestDB text or Tabletop Simulator, and export them as text, OCTGN or
+  Tabletop Simulator files.
+- A JSON API, with an interactive reference at `/api/docs`.
+
+## Tech stack
+
+Nuxt 4 with Nuxt UI, running on Bun. SQLite through Drizzle ORM. Zod for validation,
+nuxt-auth-utils for sessions, Vitest for tests. Icons come from Font Awesome Pro, which needs a
+paid registry token.
+
+## Running it locally
+
+You need Docker and a [Font Awesome Pro](https://fontawesome.com/account) package token.
+
+1. Copy `.env.example` to `.env` and set `FONTAWESOME_PACKAGE_TOKEN`. The other settings are
+   explained in that file and can stay as they are for development.
+2. Start the app:
+
+   ```
+   docker compose up --build
+   ```
+
+3. Find the address to open:
+
+   ```
+   docker compose port web 3000
+   ```
+
+   It prints something like `0.0.0.0:3001`; open `http://localhost:3001`.
+
+The app takes the first free port from 3000 to 3010, so it still starts when something else
+already uses port 3000. Set `WEB_PORT` in `.env` to choose a different port or range. The
+startup log inside the container always says port 3000; that is the container's own port, not
+the one on your machine.
+
+The code in `web/` is mounted into the container, so the page reloads when you edit it. The
+database lives in a Docker volume and survives restarts. On every start the server loads the
+card data from `web/data/seed` and `web/data/rules` into it (set `SEED_ON_START=false` to skip
+that).
+
+## Checks
+
+CI runs the same checks on every pull request and on pushes to `main`. Run them inside the
+container:
 
 ```
-docker compose up --build
-docker compose port web 3000
+docker compose exec web bun run check
 ```
 
-The second command prints the address to open, for example `0.0.0.0:3001`; open
-`http://localhost:3001`. The app takes the first free port from 3000 to 3010, so it still starts
-when something else already uses port 3000. Set `WEB_PORT` in `.env` to choose a different port
-or range. The startup log inside the container always says port 3000; that is the container's own
-port, not the one on your machine.
+That runs Prettier, ESLint, the TypeScript type check and the Vitest tests. Each also has its
+own script (`fmt:check`, `lint`, `typecheck`, `test`); see `web/package.json`.
 
-# What is this?
+## Production image
 
-Warhammer 40k Conquest card game deckbuilder. See the Board Game Geek page:
-https://boardgamegeek.com/boardgame/156776/warhammer-40000-conquest
-
-Here is a link to The Hive Tyrant's tutorial for the game:
-https://www.youtube.com/watch?v=NE8NL9PfjXU
-
-# What is the current progress?
-
-Really makes you FEEL like a heretic.
-
-Trying to switch to models and away from dataframes, got some disgustingly hacky thing running for card data pages. Is it good? Hope so.
-
-# How can I run it myself?
-
-Runs python 3.9.7. You will need to already have git and python 
-installed on your machine.
+`web/Dockerfile` has a `prod` target that builds a self-contained image:
 
 ```
-git clone https://github.com/C-C-Coalback/Conquest-LCG-Deckbuilder conquestdbrepo
-cd conquestdbrepo
-pip install -r "requirements.txt"
-cd conquestdb
-py manage.py makemigrations
-py manage.py migrate
+docker build --target prod --secret id=fontawesome_token,env=FONTAWESOME_PACKAGE_TOKEN -t warhammer-conquest-manager web
+docker run -p 3000:3000 -e NUXT_APP_SECRET=<32+ random characters> -v conquest-data:/var/lib/conquest warhammer-conquest-manager
 ```
 
-As we are running this for the first time, we need to populate the models with the card data/rules clarifications data.
+The database and uploads are stored in `/var/lib/conquest`; mount a volume there to keep them.
+Set `NUXT_APP_SECRET` (for example from `openssl rand -base64 32`) so sign-ins survive restarts,
+and set `NUXT_TRUST_PROXY=true` only when the app sits behind a reverse proxy you control.
 
-```
-py manage.py import_cards conquestdb_card_data.csv
-py manage.py import_cards conquest_planet_data.csv
-py manage.py import_rules rules/
-```
+## Project layout
 
-The website is ready to launch. There are not tests to run (yet). 
-To run the website, 
+| Path               | What it holds                                                          |
+| ------------------ | ---------------------------------------------------------------------- |
+| `web/app`          | Pages, components and styles                                           |
+| `web/server`       | API routes, services and the database schema and migrations            |
+| `web/shared`       | API contracts and game vocabulary used by both the browser and server |
+| `web/data`         | Card and planet data, rulings, the ban list and card images            |
+| `web/scripts`      | Asset builds (icons, images, API docs) and the seed script             |
+| `web/test`         | Unit and component tests                                               |
+| `conquestdb`       | The original Django site, kept as the source of the card data          |
 
-```
-py manage.py runserver
-```
-and navigate to "http://127.0.0.1:8000/" in your browser
+The Django code in `conquestdb/` and `requirements.txt` is not run any more.
+`web/scripts/legacy/extract_cards.py` reads the card data from it and writes `web/data`; its
+header explains how to rerun it.
 
-Replace "py"s with "python" or "python3" if needed.
-You should really probably be installing the requirements in a
-virtual environment but that is not necessary so is left as an 
-exercise to the reader.
+## Tabletop Simulator
 
-# Other userful functionality
+Decks can be played with the
+[Tabletop Simulator add-on](https://steamcommunity.com/sharedfiles/filedetails/?id=2471847304).
+On a deck's page, open the export menu and choose **Deck key for Tabletop Simulator**, then
+paste the key into the add-on's text field. The deck appears from the centre of the table.
 
-The website supports exporting decks to the
-[Tabletop Simulator](https://steamcommunity.com/sharedfiles/filedetails/?id=2471847304) addon.
-Copy your Deck Key, found on the page for the deck or in the 
-search results, then paste it into the text field in the addon. 
-Your deck will appear from the centre of the table.
+Rarely, the add-on spawns two decks in the same place when both are imported at the same time.
+To avoid it, move the first deck to your HQ or deck area before importing the second.
 
-Please note that it is possible, though very rare, for the addon to spawn 
-two decks in the same place if both are imported at the same time. 
-This does not impact gameplay much, but it is a bit annoying when it happens,
-since you will need to split the decks. To avoid this, move your deck 
-to your HQ/deck area before importing the second one, 
-and this will not be able to occur.
+To import from your local copy instead of the live site, open the add-on's scripting section
+and change the site URL from `conquestdb.com/api/tts/` to `localhost:<port>/api/tts/`, using
+the port from `docker compose port web 3000`.
 
-Additional APIs can be added as requested.
+## Credits
 
-# Adjusting the TTS addon to request decks from your local host
+Built on C-C-Coalback's
+[Conquest LCG Deckbuilder](https://github.com/C-C-Coalback/Conquest-LCG-Deckbuilder). Thanks
+to warder808 for letting the Tabletop Simulator add-on import decks from the site, and to
+[zzorba](https://github.com/zzorba), creator of the previous conquestdb site.
 
-Download the TTS addon. In the scripting section, there will be a text entry area. Here, 
-change the site url from "conquestdb.com/api/tts/" to
-"127.0.0.1:8000/api/tts/". Save this addon. You will now be able to 
-import decks from your locally hosted conquestdb into the addon.
-
-# Additional credits
-
-Faction icon SVGs stolen from [zzorba](https://github.com/zzorba), creator of the previous conquestdb site.
-
-Many thanks to warder808 for allowing me to configure his TTS addon to 
-support importing decks from the site.
+This is an unofficial fan project. It is not produced, endorsed or supported by, or affiliated
+with, Games Workshop or Fantasy Flight Games. Warhammer 40,000 and all related marks, names and
+images are trademarks of Games Workshop Ltd.
