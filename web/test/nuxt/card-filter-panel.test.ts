@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import CardFilterPanel from '~/components/CardFilterPanel.vue'
 import type { CardFacets } from '../../shared/api/cards'
@@ -65,6 +65,10 @@ async function mountPanel(state = emptySearchState()) {
   return { wrapper, updates }
 }
 
+afterEach(() => {
+  useUser().setUser(null)
+})
+
 describe('card filter panel', () => {
   it('disables pledges under a format without them, and says why', async () => {
     const state = emptySearchState()
@@ -121,5 +125,24 @@ describe('card filter panel', () => {
     expect(
       document.body.querySelector('[data-help^="Soldier: a trait."]')!.getAttribute('data-help'),
     ).toContain('24 cards have it, and 7 name it in their text.')
+  })
+
+  it('offers the collection filter only to signed-in users', async () => {
+    const { wrapper: signedOut } = await mountPanel()
+    expect(signedOut.find('[data-testid="owned-filter"]').exists()).toBe(false)
+
+    useUser().setUser({
+      id: '01a22c00-0000-7000-8000-000000000003',
+      username: 'Gaunt',
+      role: 'user',
+      displayName: null,
+      avatar: null,
+    })
+    const state = emptySearchState()
+    state.owned = true
+    const { wrapper } = await mountPanel(state)
+    const select = wrapper.get('[data-testid="owned-filter"]')
+    expect(select.text()).toContain('Cards I own')
+    expect(wrapper.get('a[href="/collection"]').text()).toContain('Choose the packs you own')
   })
 })
