@@ -25,7 +25,13 @@ const faCollections = ['fas', 'far', 'fal', 'fad'].map((prefix) => ({
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-30',
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@nuxt/eslint', '@nuxt/test-utils/module', 'nuxt-auth-utils'],
+  modules: [
+    '@nuxt/devtools',
+    '@nuxt/ui',
+    '@nuxt/eslint',
+    '@nuxt/test-utils/module',
+    'nuxt-auth-utils',
+  ],
   runtimeConfig: {
     // Sealed session cookie (nuxt-auth-utils); the seal key derives from NUXT_APP_SECRET.
     session: { maxAge: 60 * 60 * 24 * 30 },
