@@ -1,7 +1,7 @@
 /**
  * Card image pipeline.
  *
- * Converts data/images/{cards,planets,backs}/*.jpg into WebP at two sizes and writes them,
+ * Converts data/images/{cards,planets,backs,packs}/*.{jpg,png,webp} into WebP at two sizes and writes them,
  * with content-hashed names, to .generated/images/ (git-ignored). Nitro serves that folder
  * at /images/ with `Cache-Control: public, max-age=31536000, immutable` (see nuxt.config.ts),
  * which is safe because every URL changes when its source image changes.
@@ -26,7 +26,9 @@ import sharp from 'sharp'
 /** Bump when sizes or encoder settings change so every URL (and cache entry) changes. */
 const PIPELINE_VERSION = 2
 
-export const IMAGE_KINDS = ['cards', 'planets', 'backs'] as const
+export const IMAGE_KINDS = ['cards', 'planets', 'backs', 'packs'] as const
+/** Source formats; the extension is dropped from the manifest key. */
+const SOURCE_EXTENSION = /\.(jpe?g|png|webp)$/i
 export const IMAGE_SIZES = {
   thumb: { width: 240, quality: 74 },
   full: { width: 730, quality: 74 },
@@ -90,10 +92,13 @@ async function main() {
 
   for (const kind of IMAGE_KINDS) {
     await mkdir(join(OUT_DIR, kind), { recursive: true })
-    const files = (await readdir(join(SOURCE_DIR, kind))).filter((f) => f.endsWith('.jpg')).sort()
+    // A kind's folder may not exist yet (pack box art is added by hand).
+    const files = (await readdir(join(SOURCE_DIR, kind)).catch(() => []))
+      .filter((f) => SOURCE_EXTENSION.test(f))
+      .sort()
     for (const file of files) {
       const source = join(SOURCE_DIR, kind, file)
-      const key = `${kind}/${file.slice(0, -4)}`
+      const key = `${kind}/${file.replace(SOURCE_EXTENSION, '')}`
       const info = await stat(source)
       const cached = cache.entries[key]
       if (

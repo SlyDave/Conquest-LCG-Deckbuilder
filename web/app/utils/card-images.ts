@@ -12,7 +12,8 @@
  */
 import manifestData from '#image-manifest'
 
-export type ImageKind = 'cards' | 'planets' | 'backs'
+/** `packs` is box art, keyed by pack slug; it is optional, so check `hasCardImage` first. */
+export type ImageKind = 'cards' | 'planets' | 'backs' | 'packs'
 export type CardImageSize = 'thumb' | 'full'
 export type CardImageVariant = 'front' | 'bloodied' | 'errata-apoka'
 
