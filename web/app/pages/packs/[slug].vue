@@ -35,7 +35,7 @@ const p = computed(() => pack.value!)
 // ---- Contents ------------------------------------------------------------------------------
 
 type GroupBy = 'faction' | 'type'
-const groupBy = ref<GroupBy>('faction')
+const groupBy = ref<GroupBy>('type')
 const view = ref<'grid' | 'list'>('grid')
 
 const typeRank = (e: Entry) => CARD_TYPES.indexOf(e.card.type)
@@ -68,8 +68,8 @@ const groups = computed(() => {
 const copies = (entries: Entry[]) => entries.reduce((n, e) => n + (e.quantity ?? 0), 0)
 
 const groupItems = [
-  { label: 'Faction', value: 'faction' },
   { label: 'Card type', value: 'type' },
+  { label: 'Faction', value: 'faction' },
 ]
 
 // ---- Collection ----------------------------------------------------------------------------
