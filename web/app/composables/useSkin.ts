@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import { defineAsyncComponent, type Component } from 'vue'
 import {
   SKIN_PARTS,
   isSkinId,
@@ -10,20 +10,19 @@ import {
 
 /**
  * Skin parts discovered by file name: app/components/skins/<skin>/<Part>.vue, where <Part>
- * is one of SKIN_PARTS. Eager, so the server renders the skinned markup and hydration matches.
+ * is one of SKIN_PARTS. Each part is its own chunk, loaded only when its skin is in use, so a
+ * visitor downloads one faction's artwork rather than all of them. Async components render
+ * on the server and hydrate once their chunk arrives, so the skinned markup still matches.
  */
-const modules = import.meta.glob<Component>('../components/skins/*/*.vue', {
-  eager: true,
-  import: 'default',
-})
+const modules = import.meta.glob<Component>('../components/skins/*/*.vue', { import: 'default' })
 
 const PARTS: Partial<Record<SkinId, Partial<Record<SkinPart, Component>>>> = {}
-for (const [path, component] of Object.entries(modules)) {
+for (const [path, load] of Object.entries(modules)) {
   const match = /skins\/([^/]+)\/([^/]+)\.vue$/.exec(path)
   if (!match) continue
   const [, skin, part] = match
   if (!isSkinId(skin) || !(SKIN_PARTS as readonly string[]).includes(part!)) continue
-  ;(PARTS[skin] ??= {})[part as SkinPart] = component
+  ;(PARTS[skin] ??= {})[part as SkinPart] = defineAsyncComponent(load)
 }
 
 /** The part a skin supplies, or undefined so the caller renders its imperial default. */

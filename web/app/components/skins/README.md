@@ -19,7 +19,8 @@ files; no shared file needs editing.
    literal `font-family` (not through a custom property) so `@nuxt/fonts` emits the
    `@font-face`; register the npm package in `fonts.families` without `global`.
 2. `app/components/skins/<skin>/<Part>.vue`: optional replacement parts, found by file name
-   (`useSkin.ts`, `import.meta.glob`). Only `.vue` files here: a `.ts` file would be
+   (`useSkin.ts`, `import.meta.glob`). Each part is loaded on demand as an async component,
+   so only the active skin's parts are downloaded. Only `.vue` files here: a `.ts` file would be
    registered as a component. A missing part falls back to the imperial markup.
 
 ## Parts (props they receive)

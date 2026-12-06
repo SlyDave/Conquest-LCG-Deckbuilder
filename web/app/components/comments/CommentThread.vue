@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Comment } from '#shared/api/community'
-import { COMMENT_BODY_MAX } from '#shared/api/community'
+import { COMMENT_BODY_MAX } from '#shared/api/limits'
 
 interface CommentPage {
   items: Comment[]

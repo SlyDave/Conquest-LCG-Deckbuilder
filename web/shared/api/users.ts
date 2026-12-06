@@ -3,11 +3,9 @@ import { Faction, Timestamp } from './common'
 import { defineContract } from './contract'
 import { DeckSummary } from './decks'
 import { component } from './registry'
+import { AVATAR_MAX_BYTES, AVATAR_MEDIA_TYPES, BIO_MAX, DISPLAY_NAME_MAX } from './limits'
 
-export const BIO_MAX = 500
-export const DISPLAY_NAME_MAX = 50
-export const AVATAR_MAX_BYTES = 2 * 1024 * 1024
-export const AVATAR_MEDIA_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
+export { AVATAR_MAX_BYTES, AVATAR_MEDIA_TYPES, BIO_MAX, DISPLAY_NAME_MAX }
 
 export const ProfileStats = component(
   'ProfileStats',
